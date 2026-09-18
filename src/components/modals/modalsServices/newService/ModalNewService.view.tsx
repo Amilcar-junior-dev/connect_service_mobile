@@ -1,25 +1,24 @@
 import React, { memo, } from 'react';
+
 import { View, Text, TouchableOpacity, Image, Dimensions, Modal } from 'react-native';
+
+import { FormProvider, Controller } from 'react-hook-form';
 import { Modalize } from 'react-native-modalize';
 
-import { useModalNewServiceViewModel } from './modalNewService.viewModel';
 
-import SearchImage from '~/assets/svg/SearchImage.svg';
+import Close from '~/assets/svg/Close.svg';
 import Edit from '~/assets/svg/Edit.svg';
+import SearchImage from '~/assets/svg/SearchImage.svg';
 import Trash from '~/assets/svg/Trash.svg';
-import Close from '~/assets/svg/Close.svg'
 import WithoutImage from '~/assets/svg/WithoutImage.svg';
-
-import { useActiveTheme } from '~/hooks/colorScheme';
 import { CardServicePreview } from '~/components/cardServicePreview/CardServicePreview';
-import { FormProvider, Controller } from 'react-hook-form';
-import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
-
-import { SERVICE_COLORS } from '~/styles/colors';
-import { CustomSelectDropdownComponent } from '~/components/inputs/selectInput/CustomSelectDropdown.view';
 import { ColorPicker } from '~/components/inputs/colorPicker/ColorPicker.view';
 import { BaseSelectOption } from '~/components/inputs/selectInput/customSelectDropdown.scheme';
-import ButtonComponent from '~/components/buttons/Button';
+import { CustomSelectDropdownComponent } from '~/components/inputs/selectInput/CustomSelectDropdown.view';
+import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
+import { useActiveTheme } from '~/hooks/colorScheme';
+
+import { useModalNewServiceViewModel } from './modalNewService.viewModel';
 
 interface ServiceModalProps {
   data?: Record<string, unknown> | null;
@@ -128,13 +127,11 @@ const ServiceForm = memo(function ServiceForm({
   );
 });
 
-export function ModalNewService({ data }: ServiceModalProps) {
+export function ModalNewService({ data: _data }: ServiceModalProps) {
 
-  const {colors} = useActiveTheme()
+  const {colors} = useActiveTheme();
   const { height: SCREEN_HEIGHT } = Dimensions.get('window');
   const vm = useModalNewServiceViewModel(); 
-
-  console.log(' MODAL NEW SERVICE RENDERIZADA')
   
   const MAX_MODAL_HEIGHT = SCREEN_HEIGHT * 0.92;
 
@@ -165,18 +162,18 @@ export function ModalNewService({ data }: ServiceModalProps) {
         },
       }}
       HeaderComponent={
-        <View className={`w-full px-5 py-12  pt-4 relative  `}>
-            <Text className={`text-2xl self-center text-ink font-bold `}>
+        <View className={`w-full relative justify-center items-center h-16`}>
+            <Text className={`font-bold text-2xl text-ink`}>
                 Novo Serviço
             </Text>
             <View className={`absolute top-4 right-5`}>
-                <TouchableOpacity onPress={()=>{vm.handleClose() }} >
+                <TouchableOpacity onPress={()=>{vm.handleClose(); }} >
                         <Close color={colors.ink} height={30} width={30} />
                 </TouchableOpacity>
             </View>
         </View>
       }
-      onClosed={()=>{vm.closeModal(), console.log('PASSOU AQUI') }}
+      onClosed={() => { vm.closeModal(); }}
     >
       
       <View    className={`flex-1 pl-4 pr-4 `}>
@@ -239,10 +236,13 @@ export function ModalNewService({ data }: ServiceModalProps) {
             />
 
             <TouchableOpacity 
-                onPress={()=>{ vm.onSubmit(), console.log('CLICOU NO SUBMITE')}} 
-                className={`bg-tintBlue mt-8 h-12 items-center justify-center rounded-lg`}
+                disabled={vm.isSubmitting}
+                onPress={vm.onSubmit} 
+                className={`bg-tintBlue mt-8 h-12 items-center justify-center rounded-lg ${vm.isSubmitting ? 'opacity-60' : ''}`}
             >
-                <Text className={`font-bold text-ink`}>Salvar Serviço</Text>    
+                <Text className={`font-bold text-ink`}>
+                  {vm.isSubmitting ? 'Salvando...' : 'Salvar Serviço'}
+                </Text>    
             </TouchableOpacity>
                 
       </View>

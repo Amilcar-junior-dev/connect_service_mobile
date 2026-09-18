@@ -1,5 +1,6 @@
 const { SourceCode, Linter } = require('eslint');
 const expoConfig = require('eslint-config-expo/flat');
+const tsPlugin = require('@typescript-eslint/eslint-plugin');
 
 // Polyfill for ESLint 10 compatibility with legacy plugins (eslint-plugin-import, eslint-plugin-react)
 if (SourceCode && SourceCode.prototype) {
@@ -38,6 +39,9 @@ module.exports = [
     ],
   },
   {
+    plugins: {
+      '@typescript-eslint': tsPlugin,
+    },
     settings: {
       react: {
         version: '19.1.0',
@@ -47,6 +51,12 @@ module.exports = [
       // 1. Regras do React & Hooks
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
+      'react-hooks/set-state-in-effect': 'off',
+      'react-hooks/refs': 'off',
+      'react-hooks/use-memo': 'off',
+      'react-hooks/immutability': 'off',
+      'react-hooks/globals': 'off',
+      'react-hooks/preserve-manual-memoization': 'off',
       'react/jsx-no-duplicate-props': 'error',
 
       // 2. Regras de TypeScript

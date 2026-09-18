@@ -33,9 +33,14 @@ ALTER TABLE public.appointments ENABLE ROW LEVEL SECURITY;
 
 ---
 
-### 2. Tabelas de Domínio (`services`, `employees`, `clients`, `appointments`)
+### 2. Tabelas de Domínio (`service_categories`, `services`, `employees`, `clients`, `appointments`)
 - **Acesso Restrito ao Dono do Estabelecimento:**
   ```sql
+  CREATE POLICY "Acesso restrito ao dono do estabelecimento" ON public.service_categories
+    FOR ALL USING (
+      company_id IN (SELECT id FROM public.companies WHERE owner_id = auth.uid())
+    );
+
   CREATE POLICY "Acesso restrito ao dono do estabelecimento" ON public.services
     FOR ALL USING (
       company_id IN (SELECT id FROM public.companies WHERE owner_id = auth.uid())

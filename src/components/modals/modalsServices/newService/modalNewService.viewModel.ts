@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
-import { useAppForm } from '~/hooks/useAppForm';
-import { ServiceSchema } from './modalNewService.schema';
-import { useImagePicker } from '~/hooks/useImagePicker';
-import { useServiceStore } from '~/store/useServiceStore';
-import { useModalStore } from '~/store/useModalStore';
+
 import { Modalize } from 'react-native-modalize';
 import { z } from 'zod';
+
 import { BaseSelectOption } from '~/components/inputs/selectInput/customSelectDropdown.scheme';
+import { useAppForm } from '~/hooks/useAppForm';
+import { useImagePicker } from '~/hooks/useImagePicker';
+import { serviceCatalogService } from '~/services/serviceCatalogService';
+import { useModalStore } from '~/store/useModalStore';
+import { useServiceStore } from '~/store/useServiceStore';
+import { toast } from '~/store/useToastStore';
+import { mapSupabaseAuthError } from '~/utils/errorMapper';
+
+import { ServiceSchema } from './modalNewService.schema';
 
 export function useModalNewServiceViewModel() {
   const modalRef = useRef<Modalize>(null);
@@ -14,10 +20,11 @@ export function useModalNewServiceViewModel() {
 
   const closeModal = useModalStore((state) => state.closeModal);
   const addService = useServiceStore((state) => state.addService);
-  const modalVisible = useModalStore((state) => state.activeModal)
 
   const [selectedColor, setSelectedColor] = useState<string>('#969E9E');
   const [coverImage, setCoverImage] = useState<string>('');
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Estados para gerenciamento dinâmico de categorias
   const [categories, setCategories] = useState<BaseSelectOption[]>([]);
@@ -32,8 +39,26 @@ export function useModalNewServiceViewModel() {
 
   const { pickImage } = useImagePicker();
 
+  const loadCategories = async () => {
+    try {
+      setIsLoading(true);
+      const remoteCategories = await serviceCatalogService.fetchCategories();
+      const options: BaseSelectOption[] = remoteCategories.map((cat) => ({
+        id: cat.id,
+        label: cat.name,
+      }));
+      setCategories(options);
+    } catch (error) {
+      const mapped = mapSupabaseAuthError(error);
+      toast.error(mapped.description, { title: 'Erro ao carregar categorias' });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
     modalRef.current?.open();
+    loadCategories();
   }, []);
 
   const handleClose = () => {
@@ -41,29 +66,73 @@ export function useModalNewServiceViewModel() {
   };
 
   const onSubmit = methods.handleSubmit(
-    (data) => {
-      const cleanValue = data.service_value
-        .replace(/[^\d,.-]/g, '')
-        .replace(/\./g, '')
-        .replace(',', '.');
-      const serviceValue = parseFloat(cleanValue) || 0;
+    async (data) => {
+      if (isSubmitting) return;
 
-      addService({
-        service_name: data.service_name,
-        description_service: data.description_service,
-        category: data.category,
-        time_hours: Number(data.time_hours),
-        time_minuts: Number(data.time_minuts),
-        service_value: serviceValue,
-        color: selectedColor,
-        coverImage: coverImage,
-        createdAt: new Date().toISOString(),
-      });
-      console.log('✅ Serviço salvo com sucesso');
-      handleClose();
+      try {
+        setIsSubmitting(true);
+        const cleanValue = data.service_value
+          .replace(/[^\d,.-]/g, '')
+          .replace(/\./g, '')
+          .replace(',', '.');
+        const serviceValue = parseFloat(cleanValue) || 0;
+
+        const totalDuration =
+          Number(data.time_hours || 0) * 60 + Number(data.time_minuts || 0);
+
+        if (totalDuration <= 0) {
+          toast.warning('A duração do serviço deve ser de pelo menos 1 minuto', {
+            title: 'Duração Inválida',
+          });
+          setIsSubmitting(false);
+          return;
+        }
+
+        const categoryId =
+          typeof data.category === 'object' && data.category !== null
+            ? String(data.category.id)
+            : undefined;
+
+        const savedService = await serviceCatalogService.createService({
+          name: data.service_name,
+          description: data.description_service,
+          price: serviceValue,
+          duration_minutes: totalDuration,
+          color: selectedColor,
+          category_id: categoryId,
+          cover_image_url: coverImage || undefined,
+        });
+
+        // Adiciona à store para atualização imediata na UI
+        addService({
+          id: savedService.id,
+          service_name: savedService.name,
+          description_service: savedService.description || '',
+          category: data.category,
+          time_hours: Number(data.time_hours),
+          time_minuts: Number(data.time_minuts),
+          service_value: serviceValue,
+          color: selectedColor,
+          coverImage: coverImage,
+          createdAt: savedService.created_at,
+        });
+
+        toast.success('Serviço cadastrado com sucesso!', {
+          title: 'Sucesso',
+        });
+
+        handleClose();
+      } catch (error) {
+        const mapped = mapSupabaseAuthError(error);
+        toast.error(mapped.description, { title: 'Erro ao salvar serviço' });
+      } finally {
+        setIsSubmitting(false);
+      }
     },
-    (erros) => {
-      console.log('❌ O Zod bloqueou o envio! Motivo:', erros);
+    (_erros) => {
+      toast.warning('Verifique os campos obrigatórios do formulário', {
+        title: 'Formulário Inválido',
+      });
     }
   );
 
@@ -78,7 +147,6 @@ export function useModalNewServiceViewModel() {
     setCoverImage('');
   };
 
-  // Funções para controle do modal de criação de categoria
   const handleOpenCategoryModal = () => {
     setIsCategoryModalVisible(true);
   };
@@ -88,17 +156,28 @@ export function useModalNewServiceViewModel() {
     categoryMethods.reset({ new_category_name: '' });
   };
 
-  const handleCreateCategory = categoryMethods.handleSubmit((data) => {
-    const newCat: BaseSelectOption = {
-      id: String(Date.now()),
-      label: data.new_category_name,
-    };
-    setCategories((prev) => [...prev, newCat]);
-    
-    // Define a nova categoria criada como selecionada no formulário principal
-    methods.setValue('category', newCat);
-    
-    handleCloseCategoryModal();
+  const handleCreateCategory = categoryMethods.handleSubmit(async (data) => {
+    try {
+      const normalizedName = data.new_category_name.trim();
+      const created = await serviceCatalogService.createCategory(normalizedName);
+
+      const newCat: BaseSelectOption = {
+        id: created.id,
+        label: created.name,
+      };
+
+      setCategories((prev) => [...prev, newCat]);
+      methods.setValue('category', newCat);
+
+      toast.success(`Categoria "${created.name}" criada com sucesso!`, {
+        title: 'Categoria Criada',
+      });
+
+      handleCloseCategoryModal();
+    } catch (error) {
+      const mapped = mapSupabaseAuthError(error);
+      toast.error(mapped.description, { title: 'Erro ao criar categoria' });
+    }
   });
 
   return {
@@ -118,5 +197,7 @@ export function useModalNewServiceViewModel() {
     handleOpenCategoryModal,
     handleCloseCategoryModal,
     handleCreateCategory,
+    isLoading,
+    isSubmitting,
   };
 }

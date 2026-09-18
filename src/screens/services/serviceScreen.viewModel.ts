@@ -1,5 +1,10 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useCallback, useEffect } from 'react';
+
+import { Service } from '~/models/service.model';
+import { serviceCatalogService } from '~/services/serviceCatalogService';
 import { useServiceStore } from '~/store/useServiceStore';
+import { toast } from '~/store/useToastStore';
+import { mapSupabaseAuthError } from '~/utils/errorMapper';
 
 export interface ServiceItem {
   id: string;
@@ -15,6 +20,58 @@ export interface ServiceItem {
 
 export function useServiceScreenViewModel() {
   const storeServices = useServiceStore((state) => state.services);
+  const setServices = useServiceStore((state) => state.setServices);
+
+  const [searchTerm, setSearchTerm] = useState('');
+  const [customFiltered, setCustomFiltered] = useState<ServiceItem[] | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const loadServices = useCallback(async (isRefresh = false) => {
+    try {
+      if (isRefresh) {
+        setIsRefreshing(true);
+      } else {
+        setIsLoading(true);
+      }
+
+      const remoteRecords = await serviceCatalogService.fetchServices();
+
+      const mappedServices: Service[] = remoteRecords.map((rec) => {
+        const hours = Math.floor((rec.duration_minutes || 0) / 60);
+        const minutes = (rec.duration_minutes || 0) % 60;
+        const categoryLabel = rec.service_categories?.name || 'Outros';
+
+        return {
+          id: rec.id,
+          service_name: rec.name,
+          description_service: rec.description || '',
+          time_hours: hours,
+          time_minuts: minutes,
+          service_value: rec.price,
+          color: rec.color || '#189143',
+          category: {
+            id: rec.category_id || 'outros',
+            label: categoryLabel,
+          },
+          coverImage: rec.cover_image_url || undefined,
+          createdAt: rec.created_at,
+        };
+      });
+
+      setServices(mappedServices);
+    } catch (error) {
+      const mapped = mapSupabaseAuthError(error);
+      toast.error(mapped.description, { title: 'Erro ao carregar serviços' });
+    } finally {
+      setIsLoading(false);
+      setIsRefreshing(false);
+    }
+  }, [setServices]);
+
+  useEffect(() => {
+    loadServices();
+  }, [loadServices]);
 
   const initialServices = useMemo<ServiceItem[]>(() => {
     return storeServices.map((service) => {
@@ -37,11 +94,29 @@ export function useServiceScreenViewModel() {
     });
   }, [storeServices]);
 
-  const [filteredServices, setFilteredServices] = useState<ServiceItem[]>(initialServices);
+  const filteredServices = useMemo<ServiceItem[]>(() => {
+    if (customFiltered !== null) return customFiltered;
+    if (!searchTerm.trim()) return initialServices;
+    const term = searchTerm.toLowerCase().trim();
+    return initialServices.filter(
+      (item) =>
+        item.service_name.toLowerCase().includes(term) ||
+        item.category.toLowerCase().includes(term)
+    );
+  }, [initialServices, searchTerm, customFiltered]);
+
+  const setFilteredServices = useCallback((filtered: ServiceItem[]) => {
+    setCustomFiltered(filtered);
+  }, []);
 
   return {
     initialServices,
     filteredServices,
     setFilteredServices,
+    searchTerm,
+    setSearchTerm,
+    isLoading,
+    isRefreshing,
+    loadServices,
   };
 }

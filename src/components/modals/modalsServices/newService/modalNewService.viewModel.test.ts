@@ -1,0 +1,106 @@
+import { renderHook, act } from '@testing-library/react-native';
+
+import { serviceCatalogService } from '~/services/serviceCatalogService';
+
+import { useModalNewServiceViewModel } from './modalNewService.viewModel';
+
+jest.mock('~/services/serviceCatalogService', () => ({
+  serviceCatalogService: {
+    fetchCategories: jest.fn(),
+    createCategory: jest.fn(),
+    createService: jest.fn(),
+  },
+}));
+
+describe('useModalNewServiceViewModel', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('deve carregar as categorias do Supabase ao inicializar o modal', async () => {
+    const mockCategories = [
+      { id: 'cat-1', company_id: 'comp-1', name: 'Barbearia', created_at: '2026-01-01' },
+      { id: 'cat-2', company_id: 'comp-1', name: 'Estética', created_at: '2026-01-01' },
+    ];
+
+    (serviceCatalogService.fetchCategories as jest.Mock).mockResolvedValueOnce(mockCategories);
+
+    const { result } = await renderHook(() => useModalNewServiceViewModel());
+
+    await act(async () => {});
+
+    expect(result.current.categories).toEqual([
+      { id: 'cat-1', label: 'Barbearia' },
+      { id: 'cat-2', label: 'Estética' },
+    ]);
+  });
+
+  it('deve criar uma nova categoria no Supabase e selecioná-la no formulário', async () => {
+    (serviceCatalogService.fetchCategories as jest.Mock).mockResolvedValueOnce([]);
+    (serviceCatalogService.createCategory as jest.Mock).mockResolvedValueOnce({
+      id: 'cat-new',
+      company_id: 'comp-1',
+      name: 'Massagem',
+      created_at: '2026-01-01',
+    });
+
+    const { result } = await renderHook(() => useModalNewServiceViewModel());
+
+    await act(async () => {
+      result.current.categoryMethods.setValue('new_category_name', 'Massagem');
+    });
+
+    await act(async () => {
+      await result.current.handleCreateCategory();
+    });
+
+    expect(serviceCatalogService.createCategory).toHaveBeenCalledWith('Massagem');
+    expect(result.current.categories).toContainEqual({
+      id: 'cat-new',
+      label: 'Massagem',
+    });
+  });
+
+  it('deve submeter o formulário calculando duration_minutes consolidado e salvando no Supabase', async () => {
+    (serviceCatalogService.fetchCategories as jest.Mock).mockResolvedValueOnce([]);
+    (serviceCatalogService.createService as jest.Mock).mockResolvedValueOnce({
+      id: 'srv-1',
+      company_id: 'comp-1',
+      category_id: 'cat-1',
+      name: 'Corte Degradê',
+      description: 'Corte tesoura e máquina',
+      price: 60,
+      duration_minutes: 90,
+      color: '#189143',
+      cover_image_url: null,
+      active: true,
+      created_at: '2026-01-01',
+      updated_at: '2026-01-01',
+    });
+
+    const { result } = await renderHook(() => useModalNewServiceViewModel());
+
+    await act(async () => {
+      result.current.methods.setValue('service_name', 'Corte Degradê');
+      result.current.methods.setValue('description_service', 'Corte tesoura e máquina');
+      result.current.methods.setValue('category', { id: 'cat-1', label: 'Barbearia' });
+      result.current.methods.setValue('time_hours', 1);
+      result.current.methods.setValue('time_minuts', 30);
+      result.current.methods.setValue('service_value', 'R$ 60,00');
+    });
+
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+
+    expect(serviceCatalogService.createService).toHaveBeenCalledWith({
+      name: 'Corte Degradê',
+      description: 'Corte tesoura e máquina',
+      price: 60,
+      duration_minutes: 90,
+      color: '#969E9E',
+      category_id: 'cat-1',
+      cover_image_url: undefined,
+    });
+  });
+});

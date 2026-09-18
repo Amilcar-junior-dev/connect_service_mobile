@@ -64,6 +64,7 @@ jest.mock('~/lib/supabase', () => {
   return {
     supabase: {
       auth: {
+        getUser: jest.fn().mockResolvedValue({ data: { user: { id: 'user-1' } } }),
         signInWithPassword: jest.fn(),
         signUp: jest.fn(),
         signOut: jest.fn(),
@@ -83,6 +84,7 @@ jest.mock('~/lib/supabase', () => {
           };
         }),
       },
+      from: jest.fn(),
     },
     // Exportamos o array de callbacks para que os arquivos de teste consigam simular eventos
     __triggerAuthStateChange: (event, session) => {

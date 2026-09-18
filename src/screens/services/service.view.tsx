@@ -1,21 +1,21 @@
 import React, { useMemo } from "react";
-import { View, Text, TouchableOpacity, FlatList, Alert, Clipboard } from "react-native";
-import { useColorScheme } from "nativewind";
-import { Theme } from "~/styles/colors";
+import { View, Text, TouchableOpacity, FlatList, Clipboard, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useServiceScreenViewModel, ServiceItem } from "./serviceScreen.viewModel";
-import { useModalStore } from "~/store/useModalStore";
-import { ResearchBar } from "~/components/researchBar/ResearchBar.view";
+
+import PageAgendLink from "~/assets/svg/PageAgendLink.svg";
+import Plus from "~/assets/svg/Plus.svg";
 import { CardService } from "~/components/cardService/CardService.view";
 import { CategoryContainer } from "~/components/categoryContainer/CategoryContainer.view";
+import { ResearchBar } from "~/components/researchBar/ResearchBar.view";
 import { useActiveTheme } from "~/hooks/colorScheme";
-import Plus from "~/assets/svg/Plus.svg";
-import PageAgendLink from "~/assets/svg/PageAgendLink.svg";
+import { useModalStore } from "~/store/useModalStore";
+import { toast } from "~/store/useToastStore";
+
+import { useServiceScreenViewModel, ServiceItem } from "./serviceScreen.viewModel";
 
 const FILTER_KEYS: (keyof ServiceItem)[] = ["service_name", "description_service"];
 
 export default function ServiceScreen() {
-  const { colorScheme } = useColorScheme();
   const openModal = useModalStore((state) => state?.openModal);
   const vm = useServiceScreenViewModel();
   const { colors, vars } = useActiveTheme();
@@ -23,7 +23,7 @@ export default function ServiceScreen() {
   // Group services by category
   const groupedServices = useMemo(() => {
     const groups: Record<string, ServiceItem[]> = {};
-    vm?.filteredServices?.forEach((service) => {
+    vm.filteredServices.forEach((service) => {
       const cat = service?.category || "Outros";
       if (!groups[cat]) {
         groups[cat] = [];
@@ -31,16 +31,16 @@ export default function ServiceScreen() {
       groups[cat]?.push(service);
     });
     return groups;
-  }, [vm?.filteredServices]);
+  }, [vm.filteredServices]);
 
   // Sorted list of category keys
   const categoriesList = useMemo(() => {
-    return Object?.keys(groupedServices)?.sort();
+    return Object.keys(groupedServices).sort();
   }, [groupedServices]);
 
   const handleSharePage = () => {
-    Clipboard?.setString?.("https://connectservice.com.br/agendamento/empresa123");
-    Alert?.alert("Sucesso", "Link da página de agendamento copiado para a área de transferência!");
+    Clipboard?.setString?.("https://connectservice.com.br/agendamento");
+    toast?.success?.("Link da página de agendamento copiado para a área de transferência!");
   };
 
   return (
@@ -93,6 +93,13 @@ export default function ServiceScreen() {
           keyExtractor={(item) => item}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 40 }}
+          refreshControl={
+            <RefreshControl
+              refreshing={vm.isRefreshing}
+              onRefresh={() => vm.loadServices(true)}
+              tintColor={colors?.muted}
+            />
+          }
           ListEmptyComponent={
             <View className={`flex-1 items-center justify-center mt-10`}>
               <Text className={`text-muted text-base font-robotoMedium`}>
