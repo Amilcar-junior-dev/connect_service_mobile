@@ -1,7 +1,9 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
+import { Clipboard } from 'react-native';
 
 import { Service } from '~/models/service.model';
 import { serviceCatalogService } from '~/services/serviceCatalogService';
+import { companyService } from '~/services/companyService';
 import { useServiceStore } from '~/store/useServiceStore';
 import { toast } from '~/store/useToastStore';
 import { mapSupabaseAuthError } from '~/utils/errorMapper';
@@ -26,6 +28,7 @@ export function useServiceScreenViewModel() {
   const [customFiltered, setCustomFiltered] = useState<ServiceItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [companySlug, setCompanySlug] = useState<string | null>(null);
 
   const loadServices = useCallback(async (isRefresh = false) => {
     try {
@@ -69,9 +72,21 @@ export function useServiceScreenViewModel() {
     }
   }, [setServices]);
 
+  const loadCompany = useCallback(async () => {
+    try {
+      const company = await companyService.getCompanyByOwner();
+      if (company?.slug) {
+        setCompanySlug(company.slug);
+      }
+    } catch (error) {
+      // ignore
+    }
+  }, []);
+
   useEffect(() => {
     loadServices();
-  }, [loadServices]);
+    loadCompany();
+  }, [loadServices, loadCompany]);
 
   const initialServices = useMemo<ServiceItem[]>(() => {
     return storeServices.map((service) => {
@@ -109,6 +124,20 @@ export function useServiceScreenViewModel() {
     setCustomFiltered(filtered);
   }, []);
 
+  const handleShareCompanyLink = useCallback(() => {
+    const slug = companySlug || 'agendamento';
+    const link = `https://connectservice.com.br/${slug}`;
+    Clipboard.setString(link);
+    toast.success('Link da página de agendamento copiado! (Disponível em breve)');
+  }, [companySlug]);
+
+  const handleShareServiceLink = useCallback((serviceId: string) => {
+    const slug = companySlug || 'agendamento';
+    const link = `https://connectservice.com.br/${slug}?service=${serviceId}`;
+    Clipboard.setString(link);
+    toast.success('Link do serviço copiado! (Disponível em breve)');
+  }, [companySlug]);
+
   return {
     initialServices,
     filteredServices,
@@ -118,5 +147,7 @@ export function useServiceScreenViewModel() {
     isLoading,
     isRefreshing,
     loadServices,
+    handleShareCompanyLink,
+    handleShareServiceLink,
   };
 }

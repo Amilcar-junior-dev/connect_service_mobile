@@ -1,5 +1,5 @@
 import React, { useMemo } from "react";
-import { View, Text, TouchableOpacity, FlatList, Clipboard, RefreshControl } from "react-native";
+import { View, Text, TouchableOpacity, FlatList, RefreshControl } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import PageAgendLink from "~/assets/svg/PageAgendLink.svg";
@@ -9,7 +9,6 @@ import { CategoryContainer } from "~/components/categoryContainer/CategoryContai
 import { ResearchBar } from "~/components/researchBar/ResearchBar.view";
 import { useActiveTheme } from "~/hooks/colorScheme";
 import { useModalStore } from "~/store/useModalStore";
-import { toast } from "~/store/useToastStore";
 
 import { useServiceScreenViewModel, ServiceItem } from "./serviceScreen.viewModel";
 
@@ -37,11 +36,6 @@ export default function ServiceScreen() {
   const categoriesList = useMemo(() => {
     return Object.keys(groupedServices).sort();
   }, [groupedServices]);
-
-  const handleSharePage = () => {
-    Clipboard?.setString?.("https://connectservice.com.br/agendamento");
-    toast?.success?.("Link da página de agendamento copiado para a área de transferência!");
-  };
 
   return (
     <View style={[vars]} className={`flex-1 bg-surface pl-4 pr-4`}>
@@ -71,7 +65,7 @@ export default function ServiceScreen() {
         {/* Share Button Row */}
         <View className={`w-full flex-row justify-end mb-4`}>
           <TouchableOpacity
-            onPress={handleSharePage}
+            onPress={vm.handleShareCompanyLink}
             className={`flex-row items-center px-4 py-2 bg-tabBar rounded-lg active:opacity-80`}
             activeOpacity={0.7}
           >
@@ -121,6 +115,7 @@ export default function ServiceScreen() {
                       minutes={service?.time_minuts}
                       value={Number(service?.service_value)}
                       cardImage={service?.coverImage}
+                      onCopyLink={() => vm.handleShareServiceLink(service?.id)}
                     />
                   ))}
                 </View>

@@ -80,10 +80,7 @@ export function useModalNewServiceViewModel() {
         const totalDuration =
           Number(data.time_hours || 0) * 60 + Number(data.time_minuts || 0);
 
-        if (totalDuration <= 0) {
-          toast.warning('A duração do serviço deve ser de pelo menos 1 minuto', {
-            title: 'Duração Inválida',
-          });
+        if (totalDuration <= 0 || totalDuration > 720) {
           setIsSubmitting(false);
           return;
         }
@@ -93,6 +90,14 @@ export function useModalNewServiceViewModel() {
             ? String(data.category.id)
             : undefined;
 
+        let finalImageUrl: string | undefined = undefined;
+
+        if (coverImage && (coverImage.startsWith('file://') || coverImage.startsWith('ph://') || coverImage.startsWith('content://'))) {
+          finalImageUrl = await serviceCatalogService.uploadServiceImage(coverImage);
+        } else if (coverImage && coverImage.startsWith('http')) {
+          finalImageUrl = coverImage;
+        }
+
         const savedService = await serviceCatalogService.createService({
           name: data.service_name,
           description: data.description_service,
@@ -100,7 +105,7 @@ export function useModalNewServiceViewModel() {
           duration_minutes: totalDuration,
           color: selectedColor,
           category_id: categoryId,
-          cover_image_url: coverImage || undefined,
+          cover_image_url: finalImageUrl || undefined,
         });
 
         // Adiciona à store para atualização imediata na UI
@@ -113,7 +118,7 @@ export function useModalNewServiceViewModel() {
           time_minuts: Number(data.time_minuts),
           service_value: serviceValue,
           color: selectedColor,
-          coverImage: coverImage,
+          coverImage: finalImageUrl || undefined,
           createdAt: savedService.created_at,
         });
 
@@ -158,7 +163,18 @@ export function useModalNewServiceViewModel() {
 
   const handleCreateCategory = categoryMethods.handleSubmit(async (data) => {
     try {
-      const normalizedName = data.new_category_name.trim();
+      const normalizedName = data.new_category_name?.trim() || '';
+
+      const alreadyExists = categories.some(
+        (cat) => cat.label?.trim()?.toLowerCase() === normalizedName.toLowerCase()
+      );
+      if (alreadyExists) {
+        toast.warning('Você já possui uma categoria com este nome', {
+          title: 'Categoria Duplicada',
+        });
+        return;
+      }
+
       const created = await serviceCatalogService.createCategory(normalizedName);
 
       const newCat: BaseSelectOption = {

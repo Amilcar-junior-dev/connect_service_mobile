@@ -7,4 +7,5 @@ export interface CardServiceProps  {
     minutes?: number
     value?: number
     cardImage?: string
+    onCopyLink?: () => void
 }

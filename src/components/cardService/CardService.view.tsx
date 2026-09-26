@@ -4,7 +4,6 @@ import Copy from '../../assets/svg/Copy.svg';
 import { CardServiceProps } from "./carService.scheme";
 import { formatCurrency } from "~/utils/masks";
 import { useActiveTheme } from "~/hooks/colorScheme";
-import { useFormContext, useWatch } from "react-hook-form";
 
 import WithoutImage from '~/assets/svg/WithoutImage.svg';
 
@@ -14,7 +13,8 @@ export function CardService ({
     hours,
     minutes,
     value,
-    cardImage 
+    cardImage,
+    onCopyLink
 }:CardServiceProps){
     const {colors} = useActiveTheme();
     
@@ -47,7 +47,7 @@ export function CardService ({
                             <Text className={`ml-2 text-sm`}    numberOfLines={1}  >{formatCurrency(value)}</Text>
                         </View>
                         <View className={ `w-6/12 justify-end `}>
-                            <TouchableOpacity className={`w-11/12 px-5 flex-row self-end h-6 rounded-full items-center justify-around`}  style={{backgroundColor: color}} >
+                            <TouchableOpacity onPress={onCopyLink} className={`w-11/12 px-5 flex-row self-end h-6 rounded-full items-center justify-around`}  style={{backgroundColor: color}} >
                                 <Copy color={colors.surface} height={15} width={15}/>
                                 <Text className={`text-sm text-surface`}>Copiar Link</Text>
                             </TouchableOpacity>

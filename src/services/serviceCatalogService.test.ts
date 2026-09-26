@@ -197,4 +197,85 @@ describe('serviceCatalogService', () => {
       });
     });
   });
+
+  describe('uploadServiceImage', () => {
+    it('deve fazer upload de uma imagem e retornar a URL pública', async () => {
+      (supabase.auth.getUser as jest.Mock).mockResolvedValueOnce({
+        data: { user: { id: 'user-1' } },
+        error: null,
+      });
+
+      const maybeSingleMock = jest.fn().mockResolvedValueOnce({
+        data: { id: 'comp-1' },
+        error: null,
+      });
+
+      (supabase.from as jest.Mock).mockImplementation((table: string) => {
+        if (table === 'companies') {
+          return {
+            select: jest.fn().mockReturnValue({
+              eq: jest.fn().mockReturnValue({
+                maybeSingle: maybeSingleMock,
+              }),
+            }),
+          };
+        }
+        return {};
+      });
+
+      global.fetch = jest.fn().mockResolvedValueOnce({
+        blob: jest.fn().mockResolvedValueOnce(new Blob()),
+      } as unknown as Response);
+
+      const uploadMock = jest.fn().mockResolvedValueOnce({ error: null });
+      const getPublicUrlMock = jest.fn().mockReturnValueOnce({
+        data: { publicUrl: 'https://mock.url/comp-1/services/mock.jpg' },
+      });
+
+      (supabase.storage = {
+        from: jest.fn().mockReturnValue({
+          upload: uploadMock,
+          getPublicUrl: getPublicUrlMock,
+        }),
+      } as any);
+
+      const url = await serviceCatalogService.uploadServiceImage('file:///fake/path/image.jpg');
+
+      expect(url).toBe('https://mock.url/comp-1/services/mock.jpg');
+      expect(uploadMock).toHaveBeenCalled();
+    });
+
+    it('deve falhar se usuário não estiver autenticado', async () => {
+      (supabase.auth.getUser as jest.Mock).mockResolvedValueOnce({
+        data: { user: null },
+        error: null,
+      });
+
+      await expect(serviceCatalogService.uploadServiceImage('file:///fake/path/image.jpg')).rejects.toThrow('Usuário não autenticado');
+    });
+  });
+
+  describe('deleteService', () => {
+    it('deve realizar soft-delete do serviço (active: false)', async () => {
+      const eqMock = jest.fn().mockResolvedValueOnce({ error: null });
+      const updateMock = jest.fn().mockReturnValue({
+        eq: eqMock,
+      });
+
+      (supabase.from as jest.Mock).mockImplementation((table: string) => {
+        if (table === 'services') {
+          return {
+            update: updateMock,
+          };
+        }
+        return {};
+      });
+
+      await serviceCatalogService.deleteService('srv-1');
+
+      expect(supabase.from).toHaveBeenCalledWith('services');
+      expect(updateMock).toHaveBeenCalledWith({ active: false });
+      expect(eqMock).toHaveBeenCalledWith('id', 'srv-1');
+    });
+  });
 });

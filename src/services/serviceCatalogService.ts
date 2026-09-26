@@ -162,6 +162,45 @@ export const serviceCatalogService = {
   },
 
   /**
+   * Upload de Imagem de Capa no Supabase Storage
+   */
+  async uploadServiceImage(localUri: string): Promise<string> {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData?.user) throw new Error('Usuário não autenticado');
+
+    const { data: company } = await supabase
+      .from('companies')
+      .select('id')
+      .eq('owner_id', userData.user.id)
+      .maybeSingle();
+
+    if (!company?.id) throw new Error('Empresa não encontrada');
+
+    const response = await fetch(localUri);
+    const blob = await response.blob();
+
+    const extMatch = localUri.match(/\.([^.]+)$/);
+    const ext = extMatch ? extMatch[1] : 'jpg';
+
+    const filePath = `${company.id}/services/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('company-assets')
+      .upload(filePath, blob, {
+        contentType: ext === 'png' ? 'image/png' : 'image/jpeg',
+        upsert: true,
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data: publicUrlData } = supabase.storage
+      .from('company-assets')
+      .getPublicUrl(filePath);
+
+    return publicUrlData.publicUrl;
+  },
+
+  /**
    * Remove (ou inativa) um serviço existente.
    */
   async deleteService(id: string): Promise<void> {
