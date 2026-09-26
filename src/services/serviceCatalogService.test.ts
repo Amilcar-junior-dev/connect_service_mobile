@@ -278,4 +278,58 @@ describe('serviceCatalogService', () => {
       expect(eqMock).toHaveBeenCalledWith('id', 'srv-1');
     });
   });
+
+  describe('updateService', () => {
+    it('deve atualizar um serviço existente', async () => {
+      const singleMock = jest.fn().mockResolvedValueOnce({ data: { id: 'srv-1' }, error: null });
+      const selectMock = jest.fn().mockReturnValue({ single: singleMock });
+      const eqMock = jest.fn().mockReturnValue({ select: selectMock });
+      const updateMock = jest.fn().mockReturnValue({ eq: eqMock });
+
+      (supabase.from as jest.Mock).mockImplementation((table) => {
+        if (table === 'services') return { update: updateMock };
+        return {};
+      });
+
+      await serviceCatalogService.updateService('srv-1', { name: 'Novo Nome', price: 100 });
+      expect(updateMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('updateCategory', () => {
+    it('deve atualizar o nome da categoria', async () => {
+      const singleMock = jest.fn().mockResolvedValueOnce({ data: { id: 'cat-1' }, error: null });
+      const selectMock = jest.fn().mockReturnValue({ single: singleMock });
+      const eqMock = jest.fn().mockReturnValue({ select: selectMock });
+      const updateMock = jest.fn().mockReturnValue({ eq: eqMock });
+
+      (supabase.from as jest.Mock).mockImplementation((table) => {
+        if (table === 'service_categories') return { update: updateMock };
+        return {};
+      });
+
+      await serviceCatalogService.updateCategory('cat-1', 'Novo Nome');
+      expect(updateMock).toHaveBeenCalledWith({ name: 'Novo Nome' });
+    });
+  });
+
+  describe('deleteCategory', () => {
+    it('deve excluir a categoria e reatribuir serviços', async () => {
+      const eqMockUpdate = jest.fn().mockResolvedValueOnce({ error: null });
+      const updateMock = jest.fn().mockReturnValue({ eq: eqMockUpdate });
+
+      const eqMockDelete = jest.fn().mockResolvedValueOnce({ error: null });
+      const deleteMock = jest.fn().mockReturnValue({ eq: eqMockDelete });
+
+      (supabase.from as jest.Mock).mockImplementation((table) => {
+        if (table === 'services') return { update: updateMock };
+        if (table === 'service_categories') return { delete: deleteMock };
+        return {};
+      });
+
+      await serviceCatalogService.deleteCategory('cat-1');
+      expect(updateMock).toHaveBeenCalledWith({ category_id: null });
+      expect(deleteMock).toHaveBeenCalled();
+    });
+  });
 });

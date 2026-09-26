@@ -14,7 +14,7 @@ export interface CreateServicePayload {
   duration_minutes: number;
   color?: string;
   category_id?: string;
-  cover_image_url?: string;
+  cover_image_url?: string | null;
 }
 
 export interface ServiceRecord {
@@ -210,5 +210,71 @@ export const serviceCatalogService = {
       .eq('id', id);
 
     if (error) throw error;
+  },
+
+  /**
+   * Atualiza os dados de um serviço existente.
+   */
+  async updateService(id: string, payload: Partial<CreateServicePayload>): Promise<ServiceRecord> {
+    const updateData: any = { updated_at: new Date().toISOString() };
+
+    if (payload.name !== undefined) updateData.name = payload.name.trim();
+    if (payload.description !== undefined) updateData.description = payload.description || null;
+    if (payload.price !== undefined) updateData.price = payload.price;
+    if (payload.duration_minutes !== undefined) updateData.duration_minutes = payload.duration_minutes;
+    if (payload.color !== undefined) updateData.color = payload.color;
+    if (payload.category_id !== undefined) updateData.category_id = payload.category_id || null;
+    if (payload.cover_image_url !== undefined) updateData.cover_image_url = payload.cover_image_url || null;
+
+    const { data, error } = await supabase
+      .from('services')
+      .update(updateData)
+      .eq('id', id)
+      .select(`
+        *,
+        service_categories (
+          name
+        )
+      `)
+      .single();
+
+    if (error) throw error;
+    return data as unknown as ServiceRecord;
+  },
+
+  /**
+   * Atualiza o nome de uma categoria.
+   */
+  async updateCategory(id: string, name: string): Promise<ServiceCategory> {
+    const { data, error } = await supabase
+      .from('service_categories')
+      .update({ name: name.trim() })
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) throw error;
+    return data as ServiceCategory;
+  },
+
+  /**
+   * Exclui uma categoria, reatribuindo seus serviços para "Outros" (category_id = null).
+   */
+  async deleteCategory(id: string): Promise<void> {
+    // 1. Reatribuir serviços da categoria para null (Outros)
+    const { error: updateError } = await supabase
+      .from('services')
+      .update({ category_id: null })
+      .eq('category_id', id);
+
+    if (updateError) throw updateError;
+
+    // 2. Excluir a categoria
+    const { error: deleteError } = await supabase
+      .from('service_categories')
+      .delete()
+      .eq('id', id);
+
+    if (deleteError) throw deleteError;
   },
 };

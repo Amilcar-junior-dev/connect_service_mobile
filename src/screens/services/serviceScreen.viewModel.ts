@@ -17,6 +17,7 @@ export interface ServiceItem {
   service_value: string | number;
   color: string;
   category: string;
+  categoryId?: string;
   coverImage?: string;
 }
 
@@ -95,6 +96,10 @@ export function useServiceScreenViewModel() {
           ? service.category.label
           : String(service.category || 'Outros');
 
+      const categoryId = typeof service.category === 'object' && service.category !== null 
+          ? String(service.category.id)
+          : undefined;
+
       return {
         id: service.id,
         service_name: service.service_name,
@@ -104,6 +109,7 @@ export function useServiceScreenViewModel() {
         service_value: service.service_value,
         color: service.color,
         category: categoryName,
+        categoryId,
         coverImage: service.coverImage,
       };
     });
@@ -138,6 +144,28 @@ export function useServiceScreenViewModel() {
     toast.success('Link do serviço copiado! (Disponível em breve)');
   }, [companySlug]);
 
+  const handleRenameCategory = useCallback(async (categoryId: string, newName: string) => {
+    try {
+      await serviceCatalogService.updateCategory(categoryId, newName);
+      // update local state mapping
+      useServiceStore.getState().updateCategoryLabel(categoryId, newName);
+      toast.success('Categoria renomeada com sucesso!');
+    } catch (error) {
+      toast.error('Erro ao renomear categoria');
+    }
+  }, []);
+
+  const handleDeleteCategory = useCallback(async (categoryId: string) => {
+    try {
+      await serviceCatalogService.deleteCategory(categoryId);
+      // update local state
+      useServiceStore.getState().reassignCategoryToOthers(categoryId);
+      toast.success('Categoria excluída com sucesso!');
+    } catch (error) {
+      toast.error('Erro ao excluir categoria');
+    }
+  }, []);
+
   return {
     initialServices,
     filteredServices,
@@ -149,5 +177,7 @@ export function useServiceScreenViewModel() {
     loadServices,
     handleShareCompanyLink,
     handleShareServiceLink,
+    handleRenameCategory,
+    handleDeleteCategory,
   };
 }

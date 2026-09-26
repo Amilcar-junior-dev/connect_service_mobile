@@ -14,12 +14,18 @@ import { mapSupabaseAuthError } from '~/utils/errorMapper';
 
 import { ServiceSchema } from './modalNewService.schema';
 
-export function useModalNewServiceViewModel() {
+import { Alert } from 'react-native';
+
+export function useModalNewServiceViewModel(initialData?: Record<string, any> | null) {
   const modalRef = useRef<Modalize>(null);
   const methods = useAppForm({ schema: ServiceSchema });
 
   const closeModal = useModalStore((state) => state.closeModal);
   const addService = useServiceStore((state) => state.addService);
+  const updateServiceStore = useServiceStore((state) => state.updateService);
+  const removeService = useServiceStore((state) => state.removeService);
+
+  const isEditing = Boolean(initialData?.id);
 
   const [selectedColor, setSelectedColor] = useState<string>('#969E9E');
   const [coverImage, setCoverImage] = useState<string>('');
@@ -59,7 +65,23 @@ export function useModalNewServiceViewModel() {
   useEffect(() => {
     modalRef.current?.open();
     loadCategories();
-  }, []);
+
+    if (isEditing && initialData) {
+      methods.setValue('service_name', initialData.service_name || '');
+      methods.setValue('description_service', initialData.description_service || '');
+      if (initialData.category) {
+        methods.setValue('category', initialData.category);
+      }
+      methods.setValue('time_hours', String(initialData.time_hours || 0));
+      methods.setValue('time_minuts', String(initialData.time_minuts || 0));
+      
+      const val = initialData.service_value != null ? initialData.service_value.toFixed(2).replace('.', ',') : '0,00';
+      methods.setValue('service_value', val);
+
+      if (initialData.color) setSelectedColor(initialData.color);
+      if (initialData.coverImage) setCoverImage(initialData.coverImage);
+    }
+  }, [initialData, isEditing]);
 
   const handleClose = () => {
     modalRef.current?.close();
@@ -90,7 +112,7 @@ export function useModalNewServiceViewModel() {
             ? String(data.category.id)
             : undefined;
 
-        let finalImageUrl: string | undefined = undefined;
+        let finalImageUrl: string | null = null;
 
         if (coverImage && (coverImage.startsWith('file://') || coverImage.startsWith('ph://') || coverImage.startsWith('content://'))) {
           finalImageUrl = await serviceCatalogService.uploadServiceImage(coverImage);
@@ -98,38 +120,62 @@ export function useModalNewServiceViewModel() {
           finalImageUrl = coverImage;
         }
 
-        const savedService = await serviceCatalogService.createService({
-          name: data.service_name,
-          description: data.description_service,
-          price: serviceValue,
-          duration_minutes: totalDuration,
-          color: selectedColor,
-          category_id: categoryId,
-          cover_image_url: finalImageUrl || undefined,
-        });
+        if (isEditing && initialData?.id) {
+          const savedService = await serviceCatalogService.updateService(initialData.id, {
+            name: data.service_name,
+            description: data.description_service,
+            price: serviceValue,
+            duration_minutes: totalDuration,
+            color: selectedColor,
+            category_id: categoryId,
+            cover_image_url: coverImage ? (finalImageUrl || null) : null,
+          });
 
-        // Adiciona à store para atualização imediata na UI
-        addService({
-          id: savedService.id,
-          service_name: savedService.name,
-          description_service: savedService.description || '',
-          category: data.category,
-          time_hours: Number(data.time_hours),
-          time_minuts: Number(data.time_minuts),
-          service_value: serviceValue,
-          color: selectedColor,
-          coverImage: finalImageUrl || undefined,
-          createdAt: savedService.created_at,
-        });
+          updateServiceStore({
+            id: initialData.id,
+            service_name: savedService.name,
+            description_service: savedService.description || '',
+            category: data.category as any,
+            time_hours: Number(data.time_hours),
+            time_minuts: Number(data.time_minuts),
+            service_value: serviceValue,
+            color: selectedColor,
+            coverImage: savedService.cover_image_url || undefined,
+            createdAt: savedService.created_at,
+          });
 
-        toast.success('Serviço cadastrado com sucesso!', {
-          title: 'Sucesso',
-        });
+          toast.success('Serviço atualizado com sucesso!', { title: 'Sucesso' });
+        } else {
+          const savedService = await serviceCatalogService.createService({
+            name: data.service_name,
+            description: data.description_service,
+            price: serviceValue,
+            duration_minutes: totalDuration,
+            color: selectedColor,
+            category_id: categoryId,
+            cover_image_url: finalImageUrl || undefined,
+          });
+
+          addService({
+            id: savedService.id,
+            service_name: savedService.name,
+            description_service: savedService.description || '',
+            category: data.category as any,
+            time_hours: Number(data.time_hours),
+            time_minuts: Number(data.time_minuts),
+            service_value: serviceValue,
+            color: selectedColor,
+            coverImage: finalImageUrl || undefined,
+            createdAt: savedService.created_at,
+          });
+
+          toast.success('Serviço cadastrado com sucesso!', { title: 'Sucesso' });
+        }
 
         handleClose();
       } catch (error) {
         const mapped = mapSupabaseAuthError(error);
-        toast.error(mapped.description, { title: 'Erro ao salvar serviço' });
+        toast.error(mapped.description, { title: isEditing ? 'Erro ao atualizar serviço' : 'Erro ao salvar serviço' });
       } finally {
         setIsSubmitting(false);
       }
@@ -140,6 +186,36 @@ export function useModalNewServiceViewModel() {
       });
     }
   );
+
+  const handleDeleteService = () => {
+    if (!initialData?.id) return;
+
+    Alert.alert(
+      'Excluir Serviço',
+      'Tem certeza que deseja excluir este serviço? O histórico de agendamentos será preservado.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              setIsSubmitting(true);
+              await serviceCatalogService.deleteService(initialData.id);
+              removeService(initialData.id);
+              toast.success('Serviço excluído com sucesso!', { title: 'Sucesso' });
+              handleClose();
+            } catch (error) {
+              const mapped = mapSupabaseAuthError(error);
+              toast.error(mapped.description, { title: 'Erro ao excluir serviço' });
+            } finally {
+              setIsSubmitting(false);
+            }
+          },
+        },
+      ]
+    );
+  };
 
   const handleSelectOrEditImage = async () => {
     const uri = await pickImage();
@@ -215,5 +291,7 @@ export function useModalNewServiceViewModel() {
     handleCreateCategory,
     isLoading,
     isSubmitting,
+    isEditing,
+    handleDeleteService,
   };
 }

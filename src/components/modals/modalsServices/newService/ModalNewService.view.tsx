@@ -131,7 +131,7 @@ export function ModalNewService({ data: _data }: ServiceModalProps) {
 
   const {colors} = useActiveTheme();
   const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-  const vm = useModalNewServiceViewModel(); 
+  const vm = useModalNewServiceViewModel(_data); 
   
   const MAX_MODAL_HEIGHT = SCREEN_HEIGHT * 0.92;
 
@@ -164,7 +164,7 @@ export function ModalNewService({ data: _data }: ServiceModalProps) {
       HeaderComponent={
         <View className={`w-full relative justify-center items-center h-16`}>
             <Text className={`font-bold text-2xl text-ink`}>
-                Novo Serviço
+                {vm.isEditing ? 'Editar Serviço' : 'Novo Serviço'}
             </Text>
             <View className={`absolute top-4 right-5`}>
                 <TouchableOpacity onPress={()=>{vm.handleClose(); }} >
@@ -241,9 +241,20 @@ export function ModalNewService({ data: _data }: ServiceModalProps) {
                 className={`bg-tintBlue mt-8 h-12 items-center justify-center rounded-lg ${vm.isSubmitting ? 'opacity-60' : ''}`}
             >
                 <Text className={`font-bold text-ink`}>
-                  {vm.isSubmitting ? 'Salvando...' : 'Salvar Serviço'}
+                  {vm.isSubmitting ? 'Salvando...' : (vm.isEditing ? 'Salvar Alterações' : 'Salvar Serviço')}
                 </Text>    
             </TouchableOpacity>
+
+            {vm.isEditing && (
+              <TouchableOpacity
+                onPress={vm.handleDeleteService}
+                className={`mt-4 flex-row items-center justify-center py-2 active:opacity-70`}
+                activeOpacity={0.7}
+              >
+                <Trash color={colors.danger} height={20} width={20} />
+                <Text className={`text-danger font-semibold text-base ml-2`}>Excluir Serviço</Text>
+              </TouchableOpacity>
+            )}
                 
       </View>
 

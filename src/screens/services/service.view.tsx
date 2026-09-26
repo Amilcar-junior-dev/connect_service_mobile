@@ -11,6 +11,7 @@ import { useActiveTheme } from "~/hooks/colorScheme";
 import { useModalStore } from "~/store/useModalStore";
 
 import { useServiceScreenViewModel, ServiceItem } from "./serviceScreen.viewModel";
+import { useServiceStore } from "~/store/useServiceStore";
 
 const FILTER_KEYS: (keyof ServiceItem)[] = ["service_name", "description_service"];
 
@@ -103,21 +104,35 @@ export default function ServiceScreen() {
           }
           renderItem={({ item: categoryName }) => {
             const services = groupedServices[categoryName] || [];
+            const sampleService = services[0];
+            const categoryId = sampleService?.categoryId;
+            
             return (
-              <CategoryContainer title={categoryName} count={services?.length}>
+              <CategoryContainer 
+                title={categoryName} 
+                count={services?.length}
+                onRename={categoryId ? (newName) => vm.handleRenameCategory(categoryId, newName) : undefined}
+                onDelete={categoryId ? () => vm.handleDeleteCategory(categoryId) : undefined}
+              >
                 <View className={`gap-4`}>
-                  {services?.map((service) => (
-                    <CardService
-                      key={service?.id}
-                      color={service?.color}
-                      title={service?.service_name}
-                      hours={service?.time_hours}
-                      minutes={service?.time_minuts}
-                      value={Number(service?.service_value)}
-                      cardImage={service?.coverImage}
-                      onCopyLink={() => vm.handleShareServiceLink(service?.id)}
-                    />
-                  ))}
+                  {services?.map((service) => {
+                    return (
+                      <CardService
+                        key={service?.id}
+                        color={service?.color}
+                        title={service?.service_name}
+                        hours={service?.time_hours}
+                        minutes={service?.time_minuts}
+                        value={Number(service?.service_value)}
+                        cardImage={service?.coverImage}
+                        onCopyLink={() => vm.handleShareServiceLink(service?.id)}
+                        onPress={() => {
+                          const originalService = useServiceStore.getState().services.find(s => s.id === service.id);
+                          openModal?.('SERVICE', originalService as unknown as Record<string, unknown>);
+                        }}
+                      />
+                    );
+                  })}
                 </View>
               </CategoryContainer>
             );

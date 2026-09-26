@@ -14,12 +14,16 @@ export function CardService ({
     minutes,
     value,
     cardImage,
-    onCopyLink
+    onCopyLink,
+    onPress
 }:CardServiceProps){
     const {colors} = useActiveTheme();
     
     return (
-        <View className={`w-full rounded-lg  flex-row border`}
+        <TouchableOpacity 
+            activeOpacity={0.8} 
+            onPress={onPress}
+            className={`w-full rounded-lg  flex-row border`}
             style={{borderColor: color}}
         >
             <View className={`w-[8px] rounded-l-lg bg-red-600`}   style={{backgroundColor: color}} />
@@ -55,6 +59,6 @@ export function CardService ({
                     </View>
                 </View>
             </View>
-        </View>
+        </TouchableOpacity>
     )
 }

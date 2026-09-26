@@ -8,4 +8,5 @@ export interface CardServiceProps  {
     value?: number
     cardImage?: string
     onCopyLink?: () => void
+    onPress?: () => void
 }
