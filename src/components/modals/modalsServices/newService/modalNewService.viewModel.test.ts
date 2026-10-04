@@ -15,7 +15,7 @@ jest.mock('~/services/serviceCatalogService', () => ({
 
 jest.mock('~/hooks/useImagePicker', () => ({
   useImagePicker: () => ({
-    pickImage: jest.fn().mockResolvedValue('file:///test.jpg'),
+    pickImage: jest.fn().mockResolvedValue({ uri: 'file:///test.jpg', base64: undefined }),
   }),
 }));
 
@@ -185,7 +185,7 @@ describe('useModalNewServiceViewModel', () => {
       await result.current.onSubmit();
     });
 
-    expect(serviceCatalogService.uploadServiceImage).toHaveBeenCalledWith('file:///test.jpg');
+    expect(serviceCatalogService.uploadServiceImage).toHaveBeenCalledWith('file:///test.jpg', undefined);
     expect(serviceCatalogService.createService).toHaveBeenCalledWith(
       expect.objectContaining({
         cover_image_url: 'https://mock.url/comp-1/services/mock.jpg',

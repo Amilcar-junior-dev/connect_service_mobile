@@ -135,8 +135,11 @@ export function CategoryContainer({
             <TouchableOpacity onPress={() => { setIsMenuOpen(false); setIsRenameModalOpen(true); }} className={`py-3 border-b border-stone/20`}>
               <Text className={`text-ink text-base text-center`}>Renomear Categoria</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={() => { setIsMenuOpen(false); handleDelete(); }} className={`py-3`}>
+            <TouchableOpacity onPress={() => { setIsMenuOpen(false); handleDelete(); }} className={`py-3 border-b border-stone/20`}>
               <Text className={`text-danger text-base text-center font-bold`}>Excluir Categoria</Text>
+            </TouchableOpacity>
+            <TouchableOpacity onPress={() => { setIsMenuOpen(false); }} className={`py-3`}>
+              <Text className={`text-muted text-base text-center font-medium`}>Cancelar</Text>
             </TouchableOpacity>
           </View>
         </TouchableOpacity>

@@ -20,7 +20,8 @@ export function CoverImageInput({
   const { pickImage } = useImagePicker();
 
   const handlePick = async () => {
-    const uri = await pickImage();
+    const result = await pickImage();
+    const uri = result?.uri;
     if (uri) {
       onChangeImage(uri);
     }

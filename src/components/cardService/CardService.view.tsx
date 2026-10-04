@@ -34,6 +34,7 @@ export function CardService ({
                             <Image 
                                 source={{ uri: cardImage  }} 
                                 className={`w-full h-full`} 
+                                style={{ width: '100%', height: '100%' }}
                                 resizeMode="cover" 
                             />
                         ) : (

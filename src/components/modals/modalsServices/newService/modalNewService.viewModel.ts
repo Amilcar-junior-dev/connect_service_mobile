@@ -29,6 +29,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
 
   const [selectedColor, setSelectedColor] = useState<string>('#969E9E');
   const [coverImage, setCoverImage] = useState<string>('');
+  const [coverImageBase64, setCoverImageBase64] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -115,7 +116,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
         let finalImageUrl: string | null = null;
 
         if (coverImage && (coverImage.startsWith('file://') || coverImage.startsWith('ph://') || coverImage.startsWith('content://'))) {
-          finalImageUrl = await serviceCatalogService.uploadServiceImage(coverImage);
+          finalImageUrl = await serviceCatalogService.uploadServiceImage(coverImage, coverImageBase64 || undefined);
         } else if (coverImage && coverImage.startsWith('http')) {
           finalImageUrl = coverImage;
         }
@@ -218,14 +219,18 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
   };
 
   const handleSelectOrEditImage = async () => {
-    const uri = await pickImage();
+    const result = await pickImage();
+    const uri = result?.uri;
+    const base64 = result?.base64;
     if (uri) {
       setCoverImage(uri);
+      setCoverImageBase64(base64 || null);
     }
   };
 
   const handleRemoveImage = () => {
     setCoverImage('');
+    setCoverImageBase64(null);
   };
 
   const handleOpenCategoryModal = () => {
@@ -245,9 +250,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
         (cat) => cat.label?.trim()?.toLowerCase() === normalizedName.toLowerCase()
       );
       if (alreadyExists) {
-        toast.warning('Você já possui uma categoria com este nome', {
-          title: 'Categoria Duplicada',
-        });
+        categoryMethods.setError('new_category_name', { type: 'manual', message: 'Você já possui uma categoria com este nome' });
         return;
       }
 
@@ -260,10 +263,6 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
 
       setCategories((prev) => [...prev, newCat]);
       methods.setValue('category', newCat);
-
-      toast.success(`Categoria "${created.name}" criada com sucesso!`, {
-        title: 'Categoria Criada',
-      });
 
       handleCloseCategoryModal();
     } catch (error) {

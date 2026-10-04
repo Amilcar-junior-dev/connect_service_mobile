@@ -1,6 +1,6 @@
 import React, { memo, } from 'react';
 
-import { View, Text, TouchableOpacity, Image, Dimensions, Modal } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Dimensions, Modal, ActivityIndicator } from 'react-native';
 
 import { FormProvider, Controller } from 'react-hook-form';
 import { Modalize } from 'react-native-modalize';
@@ -240,9 +240,13 @@ export function ModalNewService({ data: _data }: ServiceModalProps) {
                 onPress={vm.onSubmit} 
                 className={`bg-tintBlue mt-8 h-12 items-center justify-center rounded-lg ${vm.isSubmitting ? 'opacity-60' : ''}`}
             >
-                <Text className={`font-bold text-ink`}>
-                  {vm.isSubmitting ? 'Salvando...' : (vm.isEditing ? 'Salvar Alterações' : 'Salvar Serviço')}
-                </Text>    
+                {vm.isSubmitting ? (
+                  <ActivityIndicator size="small" color={colors.ink} />
+                ) : (
+                  <Text className={`font-bold text-ink`}>
+                    {vm.isEditing ? 'Salvar Alterações' : 'Salvar Serviço'}
+                  </Text>
+                )}
             </TouchableOpacity>
 
             {vm.isEditing && (

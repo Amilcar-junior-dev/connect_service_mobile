@@ -164,7 +164,7 @@ export const serviceCatalogService = {
   /**
    * Upload de Imagem de Capa no Supabase Storage
    */
-  async uploadServiceImage(localUri: string): Promise<string> {
+  async uploadServiceImage(localUri: string, base64Data?: string): Promise<string> {
     const { data: userData } = await supabase.auth.getUser();
     if (!userData?.user) throw new Error('Usuário não autenticado');
 
@@ -176,8 +176,19 @@ export const serviceCatalogService = {
 
     if (!company?.id) throw new Error('Empresa não encontrada');
 
-    const response = await fetch(localUri);
-    const blob = await response.blob();
+    let fileBody: Blob | ArrayBuffer;
+    
+    if (base64Data) {
+      const { decodeBase64ToArrayBuffer } = await import('~/utils/base64');
+      fileBody = decodeBase64ToArrayBuffer(base64Data);
+    } else if (localUri.startsWith('data:image')) {
+      const { decodeBase64ToArrayBuffer } = await import('~/utils/base64');
+      const b64 = localUri.split(',')[1];
+      fileBody = decodeBase64ToArrayBuffer(b64);
+    } else {
+      const response = await fetch(localUri);
+      fileBody = await response.blob();
+    }
 
     const extMatch = localUri.match(/\.([^.]+)$/);
     const ext = extMatch ? extMatch[1] : 'jpg';
@@ -186,7 +197,7 @@ export const serviceCatalogService = {
 
     const { error: uploadError } = await supabase.storage
       .from('company-assets')
-      .upload(filePath, blob, {
+      .upload(filePath, fileBody, {
         contentType: ext === 'png' ? 'image/png' : 'image/jpeg',
         upsert: true,
       });
