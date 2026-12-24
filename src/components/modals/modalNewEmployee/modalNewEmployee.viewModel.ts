@@ -46,7 +46,8 @@ export function useModalNewEmployeeViewModel() {
   );
 
   const handleSelectOrEditImage = async () => {
-    const uri = await pickImage();
+    const result = await pickImage();
+    const uri = result?.uri;
     if (uri) {
       setProfileImage(uri);
     }

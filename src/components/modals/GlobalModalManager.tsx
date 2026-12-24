@@ -7,9 +7,12 @@ import { ModalSelectDateTime } from './modalSelectDateTime/ModalSelectDateTime.v
 import { ModalNewEmployee } from './modalNewEmployee/ModalNewEmployee.view';
 import { ModalRecoverPassword } from './modalRecoverPassword/ModalRecoverPassword.view';
 
+import { ModalClientProfile } from './modalClientProfile/ModalClientProfile.view';
+
 const MODAL_REGISTRY: Record<NonNullable<ModalType>, React.ElementType> = {
   SERVICE: ModalNewService,
   CLIENT: ModalNewClient,
+  CLIENT_PROFILE: ModalClientProfile,
   FILTER: () => null,
   SELECT_DATE_TIME: ModalSelectDateTime,
   EMPLOYEE: ModalNewEmployee,

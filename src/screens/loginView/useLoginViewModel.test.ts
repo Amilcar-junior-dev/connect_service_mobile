@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { Alert } from 'react-native';
 import { companyService } from '~/services/companyService';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
+import { useAuthStore } from '~/store/useAuthStore';
 import { useToastStore } from '~/store/useToastStore';
 
 jest.mock('~/services/companyService', () => ({
@@ -74,6 +75,56 @@ describe('useLoginViewModel', () => {
     });
 
     expect(router.push).toHaveBeenCalledWith('/onboarding');
+  });
+
+  const signIn = async () => {
+    (supabase.auth.signInWithPassword as jest.Mock).mockResolvedValue({ data: { session: {} }, error: null });
+    const { result } = await renderHook(() => useLoginViewModel());
+    await act(async () => {
+      result.current.methods.setValue('email', 'ana@example.com');
+      result.current.methods.setValue('password', 'senha123');
+    });
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+    return result;
+  };
+
+  it('[TDD-19] avisa e não navega quando a consulta da empresa falha', async () => {
+    (companyService.getCompanyByOwner as jest.Mock).mockRejectedValueOnce(new Error('sem rede'));
+    useAuthStore.setState({ token: 'token-a' });
+    await signIn();
+    expect(useAuthStore.getState().token).toBeNull();
+    expect(router.push).not.toHaveBeenCalled();
+    expect(useToastStore.getState()).toMatchObject({ visible: true, type: 'error' });
+  });
+
+  it.each([
+    ['https://cdn/ana.jpg', 'https://cdn/ana.jpg'],
+    ['file:///ana.jpg', ''],
+  ])('[TDD-20] preenche nome e foto da empresa ao entrar (%s)', async (avatar_url, expected) => {
+    (companyService.getCompanyByOwner as jest.Mock).mockResolvedValueOnce({
+      onboarding_completed: true,
+      first_name: 'Ana',
+      company_name: 'Barbearia da Ana',
+      avatar_url,
+    });
+    await signIn();
+    expect(useOnboardingStore.getState()).toMatchObject({
+      firstName: 'Ana',
+      workplaceName: 'Barbearia da Ana',
+      avatarUrl: expected,
+      isOnboardingCompleted: true,
+    });
+  });
+
+  it('[TDD-06] não entra enquanto a saída anterior não termina', async () => {
+    useAuthStore.setState({ isSigningOut: true });
+    const result = await signIn();
+    expect(result.current.isLoading).toBe(true);
+    expect(supabase.auth.signInWithPassword).not.toHaveBeenCalled();
+    await act(async () => useAuthStore.setState({ isSigningOut: false }));
+    expect(result.current.isLoading).toBe(false);
   });
 
   it('deve exibir um Toast de erro amigável quando a API do Supabase retornar erro', async () => {

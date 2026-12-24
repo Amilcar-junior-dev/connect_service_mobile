@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useAppForm } from '~/hooks/useAppForm';
 import { RegisterFormData, registerScheme } from './register.scheme';
 import { supabase } from '~/lib/supabase';
+import { useAuthStore } from '~/store/useAuthStore';
 import { toast } from '~/store/useToastStore';
 import { mapSupabaseAuthError } from '~/utils/errorMapper';
 
@@ -11,6 +12,7 @@ export default function useRegisterViewModel() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isConfirmPasswordVisible, setIsConfirmPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const isSigningOut = useAuthStore((state) => state.isSigningOut);
 
   const methods = useAppForm({
     schema: registerScheme,
@@ -30,6 +32,7 @@ export default function useRegisterViewModel() {
   };
 
   const onSubmit = methods.handleSubmit(async (registerData) => {
+    if (useAuthStore.getState().isSigningOut) return;
     setIsLoading(true);
     try {
       const { data, error } = await supabase.auth.signUp({
@@ -68,7 +71,7 @@ export default function useRegisterViewModel() {
     isConfirmPasswordVisible,
     togglePasswordVisibility,
     toggleConfirmPasswordVisibility,
-    isLoading,
+    isLoading: isLoading || isSigningOut,
     onSubmit,
   };
 }

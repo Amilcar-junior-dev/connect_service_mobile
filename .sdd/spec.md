@@ -32,7 +32,7 @@ O projeto utiliza **Expo Router v6** com a seguinte organização de arquivos de
   - **`(tabs)/`**: Navegação em abas (Bottom Tabs):
     - **`home.tsx`**: Dashboard principal.
     - **`appointment.tsx`**: Gestão e visualização de agendamentos.
-    - **`financial.tsx`**: Controle financeiro (receitas, despesas, faturamento).
+    - **`clients.tsx`**: Clientes (lista, busca, cadastro e perfil).
     - **`services.tsx`**: Lista e cadastro de serviços prestados.
     - **`more.tsx`**: Opções adicionais (perfil, configurações, sair).
 
@@ -52,7 +52,7 @@ O projeto utiliza **Expo Router v6** com a seguinte organização de arquivos de
   - **`FloatingMenu`**: Menu flutuante inferior para ações rápidas de criação (ex: agendar, criar serviço).
 - **ViewModel**: Gerencia o estado de transição/altura da `TopSheet` (`translateY` via shared values do Reanimated) e a sincronia com a data do calendário.
 
-### 4.3 Demais Telas (`appointments`, `financial`, `services`, `more`)
+### 4.3 Demais Telas (`appointments`, `clients`, `services`, `more`)
 - Seguem a mesma convenção MVVM com lógica isolada em ViewModels (`use...ViewModel`) e interfaces limpas baseadas em NativeWind.
 
 ---

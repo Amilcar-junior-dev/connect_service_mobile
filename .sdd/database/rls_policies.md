@@ -1,58 +1,14 @@
-# Catálogo de Segurança & RLS (Row Level Security)
+# Regras de acesso (RLS)
 
-Este documento centraliza todas as políticas de segurança a nível de linha (RLS) do Supabase para garantir que um estabelecimento nunca acesse ou modifique os dados de outro estabelecimento.
+Fonte: `supabase/migrations/`. Este arquivo só explica a intenção.
 
----
+- Toda tabela tem RLS ligado e uma regra `to authenticated`, com `using` e `with check`: cada dono só acessa a própria empresa.
+- **Não existe leitura pública.** A página de agendamento usará funções próprias, que devolvem só o necessário.
+- `services` só aceita categoria da mesma empresa; `appointments` só aceita cliente e profissional da mesma empresa.
+- `schedule_blocks` (folgas) só aceita profissional da mesma empresa; visitantes não têm acesso.
+- Arquivos: ver `storage_buckets.md`.
 
-## 🛡️ Habilitação de RLS em Todas as Tabelas
-
-```sql
-ALTER TABLE public.companies ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.service_categories ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.services ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.employees ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.clients ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.appointments ENABLE ROW LEVEL SECURITY;
-```
-
----
-
-## 📜 Políticas de Acesso
-
-### 1. Tabela `companies`
-- **Dono do Estabelecimento:**
-  ```sql
-  CREATE POLICY "Dono gerencia sua empresa" ON public.companies
-    FOR ALL USING (auth.uid() = owner_id);
-  ```
-- **Leitura Pública para Agendamentos Online (Slugs):**
-  ```sql
-  CREATE POLICY "Leitura pública da empresa por slug" ON public.companies
-    FOR SELECT USING (true);
-  ```
-
----
-
-### 2. Tabelas de Domínio (`services`, `employees`, `clients`, `appointments`)
-- **Acesso Restrito ao Dono do Estabelecimento:**
-  ```sql
-  CREATE POLICY "Acesso restrito ao dono do estabelecimento" ON public.services
-    FOR ALL USING (
-      company_id IN (SELECT id FROM public.companies WHERE owner_id = auth.uid())
-    );
-
-  CREATE POLICY "Acesso restrito ao dono do estabelecimento" ON public.employees
-    FOR ALL USING (
-      company_id IN (SELECT id FROM public.companies WHERE owner_id = auth.uid())
-    );
-
-  CREATE POLICY "Acesso restrito ao dono do estabelecimento" ON public.clients
-    FOR ALL USING (
-      company_id IN (SELECT id FROM public.companies WHERE owner_id = auth.uid())
-    );
-
-  CREATE POLICY "Acesso restrito ao dono do estabelecimento" ON public.appointments
-    FOR ALL USING (
-      company_id IN (SELECT id FROM public.companies WHERE owner_id = auth.uid())
-    );
-  ```
+## Teste
+`supabase/tests/rodar.sh` cria um Postgres local descartável, aplica as migrations duas vezes e roda `isolamento.sql` com duas contas e um visitante. Também confirma que o teste acusa as regras antigas.
+Tabela nova precisa de `grant` para `authenticated` e `service_role`: projetos novos do Supabase não liberam sozinhos.
+Toda tabela nova entra em uma migration e em `isolamento.sql`.

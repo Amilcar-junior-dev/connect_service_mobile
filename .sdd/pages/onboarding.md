@@ -17,7 +17,7 @@
 - **Input de Especialização Customizada**: Permite ao usuário buscar ou digitar uma área de atuação que não esteja listada.
 - **Radio List de Especializações Padrão**: Seleção visual de especialidade (Cabeleireiro, Manicure, Barbeiro, Esteticista, etc.).
 - **Formulário de Endereço**: Inputs de endereço inicializados vazios com autocompletar via ViaCEP.
-- **Lista de Horários Semanais & TimePickerModal**: Toggles por dia da semana (Dom a Sáb) com badges clicáveis de horário inicial e final integrando o modal [TimePickerModal.view.tsx](file:///Users/junioroliveira/Documents/Junior/ProjetosSoftware/connect_service_mobile/src/components/modals/timePicker/TimePickerModal.view.tsx).
+- **Lista de Horários Semanais & TimePickerModal**: Toggles por dia da semana (Dom a Sáb) com badges clicáveis de horário inicial e final integrando o modal [TimePickerModal.view.tsx](../../src/components/modals/timePicker/TimePickerModal.view.tsx).
 - **Botão Fixo no Rodapé**: Botão de ação ("Continuar" / "Concluir") mantido fixado na parte inferior da tela, visível independente de scroll.
 
 ---
@@ -38,3 +38,4 @@
 
 ## 📜 Histórico de Atualizações
 - **2026-09-05**: Redesign completo do Onboarding Wizard em 4 passos idêntico ao benchmark de UI enviado, com propagação de imagem no TopSheet, fixação do botão no rodapé, edição interativa de horários com `TimePickerModal`, preview de imagem corrigido e sincronização de schema no Supabase (`first_name`, `last_name`, `avatar_url`, `specialization`, `operating_hours`).
+- **2026-12-23**: O passo de horários mostra o erro no dia e não conclui com horário inválido. O intervalo é adicionado depois, em "Mais". Voltar e editar ficam bloqueados durante o salvamento.

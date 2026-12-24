@@ -80,7 +80,7 @@ export function FloatingMenu() {
               style={{ backgroundColor: colors.accent }} 
           >
               <Animated.View style={vm.mainButtonStyle}>
-                  <Plus width={28} height={28} color={colors.ink} />
+                  <Plus width={28} height={28} color={colors.onAccent} />
               </Animated.View>
           </TouchableOpacity>
           

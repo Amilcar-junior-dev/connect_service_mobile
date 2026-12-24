@@ -41,12 +41,12 @@ export function ModalSelectDateTime({ data }: ModalSelectDateTimeProps) {
 
     if (isSelected) {
       bgClass = `bg-accent rounded-full`; // Highlight in light blue/cyan (accent)
-      textClass = `text-white font-bold`;
+      textClass = `text-onAccent font-bold`;
     } else if (isToday) {
       bgClass = `bg-tintBlue rounded-full`;
-      textClass = `text-accent font-bold`;
+      textClass = `text-ink font-bold`;
     } else if (isDisabled) {
-      textClass = `text-stone/60`;
+      textClass = `text-muted`;
     }
 
     return (
@@ -148,8 +148,8 @@ export function ModalSelectDateTime({ data }: ModalSelectDateTimeProps) {
             let textStyle = `text-ink font-semibold`;
 
             if (isSelected) {
-              slotStyle = `bg-tabBar border border-tabBar`; // Solid dark blue (tabBar)
-              textStyle = `text-white font-bold`;
+              slotStyle = `bg-action border border-action`;
+              textStyle = `text-onAction font-bold`;
             } else if (isDisabled) {
               slotStyle = `bg-stone/30 border border-stone/30`; // Greyed out
               textStyle = `text-muted font-normal`;
@@ -180,10 +180,10 @@ export function ModalSelectDateTime({ data }: ModalSelectDateTimeProps) {
           onPress={vm.handleConfirm}
           className={cn(
             `w-full h-12 items-center justify-center rounded-xl mb-12 shadow-sm`,
-            vm.selectedTime ? `bg-tabBar active:opacity-90` : `bg-stone/50`
+            vm.selectedTime ? `bg-action active:opacity-90` : `bg-stone/50`
           )}
         >
-          <Text className={`font-bold text-surface text-base`}>
+          <Text className={`font-bold ${vm.selectedTime ? `text-onAction` : `text-muted`} text-base`}>
             Confirmar Horário
           </Text>
         </TouchableOpacity>

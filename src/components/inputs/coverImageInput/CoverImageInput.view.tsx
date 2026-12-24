@@ -20,9 +20,10 @@ export function CoverImageInput({
   const { pickImage } = useImagePicker();
 
   const handlePick = async () => {
-    const uri = await pickImage();
+    const result = await pickImage();
+    const uri = result?.uri;
     if (uri) {
-      onChangeImage(uri);
+      onChangeImage(uri, result?.base64 ?? undefined);
     }
   };
 
@@ -46,6 +47,7 @@ export function CoverImageInput({
             <View className={`absolute top-2 right-2 flex-row gap-x-2`}>
               <TouchableOpacity
                 onPress={handlePick}
+                accessibilityLabel="Trocar capa"
                 activeOpacity={0.8}
                 className={`w-8 h-8 rounded-full bg-surface border border-ink items-center justify-center shadow-md active:scale-95`}
               >
@@ -53,6 +55,7 @@ export function CoverImageInput({
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={onRemoveImage}
+                accessibilityLabel="Remover capa"
                 activeOpacity={0.8}
                 className={`w-8 h-8 rounded-full bg-surface border border-danger items-center justify-center shadow-md active:scale-95`}
               >
@@ -63,6 +66,7 @@ export function CoverImageInput({
         ) : (
           <TouchableOpacity
             onPress={handlePick}
+            accessibilityLabel="Escolher capa"
             activeOpacity={0.7}
             className={`w-full h-full items-center justify-center flex-row`}
           >

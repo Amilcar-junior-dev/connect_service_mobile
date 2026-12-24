@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { useSharedValue, useAnimatedStyle } from 'react-native-reanimated';
 
+import { useColorScheme } from 'nativewind';
 import { useActiveTheme } from '~/hooks/colorScheme';
 import { TopSheet } from '~/components/topSheet/topSheet.view';
 import { ExpandableCalendarScreen } from '~/components/calendar/ExpandableCalendar.view';
@@ -12,6 +13,8 @@ import { FloatingMenu } from '~/components/floatingMenu/FloatingMenu.view';
 
 export const HomeView: React.FC = () => {
     const theme = useActiveTheme();
+    const { colorScheme } = useColorScheme();
+    const gradientStart = colorScheme === 'dark' ? theme.colors.deepSurface : theme.colors.accent;
     const { height } = Dimensions.get("window");
 
     const EXPANDED_HEIGHT = height * 0.25;
@@ -26,11 +29,11 @@ export const HomeView: React.FC = () => {
         };
     });
 
-    // Log de teste para integração  Notion
+ 
 
     return (
         <LinearGradient
-            colors={[theme.colors.accent, theme.colors.surface]}
+            colors={[gradientStart, theme.colors.surface]}
             style={[{ flex: 1 }]}
         >
             <SafeAreaView className={`flex-1`}>

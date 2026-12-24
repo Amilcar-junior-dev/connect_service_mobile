@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { Stack } from 'expo-router';
 import {
+  BackHandler,
   View,
   Text,
   TouchableOpacity,
@@ -34,6 +36,13 @@ export function OnboardingView() {
   const { colors, vars } = useActiveTheme();
   const vm = useOnboardingViewModel();
 
+  // Voltar durante o salvamento permitiria entrar com outra conta no meio da gravação
+  useEffect(() => {
+    if (!vm.isLoading) return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => true);
+    return () => subscription.remove();
+  }, [vm.isLoading]);
+
   const handleBottomButtonPress = () => {
     if (vm.currentStep === 1) {
       vm.handleStep1Next();
@@ -48,6 +57,7 @@ export function OnboardingView() {
 
   return (
     <View style={[vars]} className="flex-1 bg-surface">
+      <Stack.Screen options={{ gestureEnabled: !vm.isLoading }} />
       <SafeAreaView className="flex-1" edges={['top', 'bottom']}>
         {/* Header do Benchmark */}
         <View className="px-4 pt-2 pb-3">
@@ -55,6 +65,8 @@ export function OnboardingView() {
             {vm.currentStep > 1 ? (
               <TouchableOpacity
                 onPress={vm.handlePrevStep}
+                disabled={vm.isLoading}
+                accessibilityLabel="Voltar"
                 className="p-2 -ml-2"
                 activeOpacity={0.7}
               >
@@ -67,7 +79,7 @@ export function OnboardingView() {
             {/* Botão Ajuda (Oculto na UI conforme solicitação) */}
             {false && (
               <TouchableOpacity activeOpacity={0.7}>
-                <Text className="text-sm font-robotoMedium text-accent">Ajuda</Text>
+                <Text className="text-sm font-robotoMedium text-action">Ajuda</Text>
               </TouchableOpacity>
             )}
           </View>
@@ -83,6 +95,8 @@ export function OnboardingView() {
 
         {/* Corpo Scrollável dos Passos */}
         <ScrollView
+          testID="onboarding-steps"
+          pointerEvents={vm.isLoading ? 'none' : 'auto'}
           className="flex-1 px-5"
           contentContainerStyle={{ paddingBottom: 24 }}
           keyboardShouldPersistTaps="handled"
@@ -102,8 +116,8 @@ export function OnboardingView() {
               <View className="items-center justify-center mb-8 w-full">
                 <CircularImageInput
                   imageUri={vm.avatarUrl}
-                  onChangeImage={vm.setAvatarUrl}
-                  onRemoveImage={() => vm.setAvatarUrl('')}
+                  onChangeImage={vm.setAvatar}
+                  onRemoveImage={() => vm.setAvatar('')}
                   containerClass="justify-center mb-0"
                 />
               </View>
@@ -176,7 +190,7 @@ export function OnboardingView() {
                     >
                       <Text
                         className={`text-base font-robotoMedium ${
-                          isSelected ? 'text-accent font-bold' : 'text-ink'
+                          isSelected ? 'text-action font-bold' : 'text-ink'
                         }`}
                       >
                         {spec}
@@ -274,6 +288,9 @@ export function OnboardingView() {
               <Text className="text-sm font-robotoRegular text-ink/70 mb-4 leading-5">
                 Informe seu horário de atendimento. Não se preocupe: você poderá editar isso depois, se necessário.
               </Text>
+              <Text className={`text-sm font-robotoRegular text-muted mb-4 leading-5`}>
+                Você pode adicionar o intervalo de almoço depois, em Mais.
+              </Text>
 
               {/* Botão de Copiar Horários (Oculto na UI conforme solicitação) */}
               {false && (
@@ -284,7 +301,7 @@ export function OnboardingView() {
                     className="flex-row items-center bg-accent/10 px-3 py-1.5 rounded-full border border-accent/20"
                   >
                     <Copy color={colors.accent} width={14} height={14} className="mr-1.5" />
-                    <Text className="text-accent text-xs font-robotoMedium">
+                    <Text className="text-action text-xs font-robotoMedium">
                       Copiar para todos os dias
                     </Text>
                   </TouchableOpacity>
@@ -302,6 +319,7 @@ export function OnboardingView() {
                     endMinutes: 0,
                   };
 
+                  const dayError = vm.hoursErrors[day.key];
                   const startTimeStr = `${String(dayConfig.startHours).padStart(2, '0')}:${String(dayConfig.startMinutes).padStart(2, '0')}`;
                   const endTimeStr = `${String(dayConfig.endHours).padStart(2, '0')}:${String(dayConfig.endMinutes).padStart(2, '0')}`;
 
@@ -313,8 +331,9 @@ export function OnboardingView() {
                   return (
                     <View
                       key={day.key}
-                      className="flex-row items-center justify-between p-3.5 rounded-2xl bg-stone/5 border border-stone/20"
+                      className={`p-3.5 rounded-2xl bg-stone/5 border ${dayError ? 'border-danger' : 'border-stone/20'}`}
                     >
+                      <View className={`flex-row items-center justify-between`}>
                       <View className="flex-row items-center gap-x-3">
                         <Text className="text-base font-robotoBold text-ink w-12">
                           {day.label}
@@ -361,6 +380,8 @@ export function OnboardingView() {
                         trackColor={{ false: '#e2e8f0', true: colors.accent }}
                         thumbColor="#ffffff"
                       />
+                      </View>
+                      {dayError && <Text className={`text-xs text-danger mt-2`}>{dayError}</Text>}
                     </View>
                   );
                 })}
@@ -378,9 +399,9 @@ export function OnboardingView() {
             activeOpacity={0.8}
           >
             {vm.isLoading ? (
-              <ActivityIndicator color="#ffffff" />
+              <ActivityIndicator color={colors.onAccent} />
             ) : (
-              <Text className="text-base font-robotoBold text-white font-bold">
+              <Text className="text-base font-robotoBold text-onAccent font-bold">
                 {vm.currentStep === 4 ? 'Concluir' : 'Continuar'}
               </Text>
             )}

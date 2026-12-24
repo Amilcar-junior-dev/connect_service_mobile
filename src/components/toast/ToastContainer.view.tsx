@@ -69,7 +69,7 @@ export function ToastContainer() {
           borderColor: 'border-accent/40',
           bgColor: 'bg-surface',
           badgeBg: 'bg-accent/10',
-          textColor: 'text-accent',
+          textColor: 'text-action',
           defaultIcon: <Notification width={20} height={20} color={colors?.accent || '#6dc6e3'} />,
         };
     }
@@ -86,8 +86,10 @@ export function ToastContainer() {
 
   return (
     <View
-      style={[vars, { paddingTop: insets.top + 8 }]}
-      className="absolute top-0 left-0 right-0 z-50 px-4 pointer-events-box-none"
+      // Acima do Modalize, que usa zIndex 9998
+      style={[vars, { paddingTop: insets.top + 8, zIndex: 9999 }]}
+      pointerEvents="box-none"
+      className={`absolute top-0 left-0 right-0 px-4`}
     >
       {visible && (
         <Animated.View

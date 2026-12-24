@@ -30,8 +30,8 @@ export function DailyAgendaAccordion({ agenda }: DailyAgendaAccordionProps) {
 
   return (
     <View className={`w-full flex-col mt-3`}>
-      <View className={`w-full flex-row h-10 rounded-md bg-tabBar/5`} >
-        <View className={`w-1 h-full rounded-tl-md rounded-bl-md bg-tabBar`} / >
+      <View className={`w-full flex-row h-10 rounded-md bg-action/5`} >
+        <View className={`w-1 h-full rounded-tl-md rounded-bl-md bg-action`} / >
         
         <TouchableOpacity
           activeOpacity={0.7}

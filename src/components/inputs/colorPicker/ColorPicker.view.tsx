@@ -38,6 +38,9 @@ export function ColorPicker({
               className={`w-6 h-6 rounded-md items-center justify-center`}
               style={{ backgroundColor: color }}
               activeOpacity={0.7}
+              accessibilityRole="radio"
+              accessibilityLabel={`Cor ${index + 1} de ${colors.length}`}
+              accessibilityState={{ checked: isSelected }}
             >
               {isSelected && (
                 <Check color="#FFFFFF" width={14} height={14} />

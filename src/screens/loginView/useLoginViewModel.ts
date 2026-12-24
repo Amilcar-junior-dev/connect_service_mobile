@@ -6,6 +6,8 @@ import { loginScheme } from './login.scheme';
 import { useModalStore } from '~/store/useModalStore';
 import { supabase } from '~/lib/supabase';
 import { companyService } from '~/services/companyService';
+import { useAuthStore } from '~/store/useAuthStore';
+import { useCompanyStore } from '~/store/useCompanyStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { toast } from '~/store/useToastStore';
 import { mapSupabaseAuthError } from '~/utils/errorMapper';
@@ -13,6 +15,7 @@ import { mapSupabaseAuthError } from '~/utils/errorMapper';
 export default function useLoginViewModel() {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const isSigningOut = useAuthStore((state) => state.isSigningOut);
 
   const methods = useAppForm({
     schema: loginScheme,
@@ -27,6 +30,7 @@ export default function useLoginViewModel() {
   };
 
   const onSubmit = methods.handleSubmit(async (loginData) => {
+    if (useAuthStore.getState().isSigningOut) return;
     setIsLoading(true);
     try {
       const { error } = await supabase.auth.signInWithPassword({
@@ -34,30 +38,36 @@ export default function useLoginViewModel() {
         password: loginData.password,
       });
 
-      console.log("🚀 ~ useLoginViewModel.ts:33 ~ useLoginViewModel ~ error:", error)
       if (error) {
         const mapped = mapSupabaseAuthError(error);
         toast.error(mapped.description, { title: mapped.title });
         return;
       }
 
-      // Verifica no Supabase se o usuário já possui empresa configurada
-      let isCompanyCompleted = false;
+      let company;
       try {
-        const company = await companyService.getCompanyByOwner();
-        if (company?.onboarding_completed) {
-          isCompanyCompleted = true;
-          useOnboardingStore.getState().setOnboardingCompleted(true);
-        }
-      } catch (err) {
-        console.log('Erro ao checar empresa no login:', err);
+        company = await companyService.getCompanyByOwner();
+      } catch {
+        // Sem essa resposta, abrir a configuração inicial poderia regravar uma empresa já pronta.
+        // A saída evita que o app reabra direto na Home, sem os dados da empresa.
+        await useAuthStore.getState().logout();
+        toast.error('Não foi possível carregar sua empresa. Tente entrar novamente.');
+        return;
       }
 
-      if (isCompanyCompleted || useOnboardingStore.getState().isOnboardingCompleted) {
-        router.push('/(private)/(tabs)/home');
-      } else {
+      if (!company?.onboarding_completed) {
         router.push('/onboarding');
+        return;
       }
+
+      useCompanyStore.getState().setCompany(company);
+      useOnboardingStore.getState().setCompanyProfile({
+        firstName: company.first_name,
+        lastName: company.last_name,
+        workplaceName: company.company_name,
+        avatarUrl: company.avatar_url,
+      });
+      router.push('/(private)/(tabs)/home');
     } catch (error) {
       console.error('Error logging in:', error);
       const mapped = mapSupabaseAuthError(error);
@@ -75,7 +85,7 @@ export default function useLoginViewModel() {
     methods,
     isPasswordVisible,
     togglePasswordVisibility,
-    isLoading,
+    isLoading: isLoading || isSigningOut,
     onSubmit,
     handleForgotPassword,
   };

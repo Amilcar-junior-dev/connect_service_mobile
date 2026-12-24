@@ -1,0 +1,238 @@
+{
+  "status": "aprovada",
+  "provas": {
+    "AC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/styles/colors.test.ts",
+        "teste": "[TDD-01] textos têm contraste mínimo de 4,5 no tema light"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/styles/colors.test.ts",
+        "teste": "[TDD-01] textos têm contraste mínimo de 4,5 no tema dark"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/styles/colors.test.ts",
+        "teste": "[TDD-21] escolhe texto legível para qualquer cor de serviço"
+      }
+    ],
+    "AC02": {
+      "tipo": "teste",
+      "arquivo": "src/styles/colors.test.ts",
+      "teste": "[TDD-02] só a barra de abas usa tabBar"
+    },
+    "AC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-06] limpa na hora e segura o login até o Supabase responder"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-07] libera o login depois de 5 segundos sem resposta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/loginView/useLoginViewModel.test.ts",
+        "teste": "[TDD-06] não entra enquanto a saída anterior não termina"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/registerView/useRegisterViewModel.test.ts",
+        "teste": "[TDD-06] não cadastra enquanto a saída anterior não termina"
+      }
+    ],
+    "AC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/companyService.test.ts",
+        "teste": "[TDD-11] tenta o próximo endereço quando o primeiro está ocupado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/slug.test.ts",
+        "teste": "[TDD-13] nunca sugere palavra reservada nem endereço vazio"
+      }
+    ],
+    "AC08": {
+      "tipo": "teste",
+      "arquivo": "src/components/topSheet/topSheet.view.test.tsx",
+      "teste": "[TDD-14] não mostra valores fictícios"
+    },
+    "UC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/topSheet/topSheet.view.test.tsx",
+        "teste": "[TDD-05] não mostra nome nem foto da conta anterior"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/loginView/useLoginViewModel.test.ts",
+        "teste": "[TDD-20] preenche nome e foto da empresa ao entrar (https://cdn/ana.jpg)"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+        "teste": "[TDD-24] não conclui nada se a conta mudar durante o envio da foto"
+      }
+    ],
+    "UC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-07] libera o login depois de 5 segundos sem resposta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-22] nunca usa a saída que apagaria a sessão de quem entrou depois"
+      }
+    ],
+    "UC03": {
+      "tipo": "teste",
+      "arquivo": "src/services/companyService.test.ts",
+      "teste": "[TDD-11] tenta o próximo endereço quando o primeiro está ocupado"
+    },
+    "ERR-BAS-01": {
+      "tipo": "teste",
+      "arquivo": "src/store/useAuthStore.test.ts",
+      "teste": "[TDD-08] conclui a saída sem internet"
+    },
+    "ERR-BAS-02": {
+      "tipo": "teste",
+      "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+      "teste": "[TDD-10] conclui a conta e avisa quando só a foto falha"
+    },
+    "ERR-BAS-04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/companyService.test.ts",
+        "teste": "[TDD-12] desiste depois de cinco endereços ocupados"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+        "teste": "[TDD-12] pede outro nome quando não há endereço livre"
+      }
+    ],
+    "ERR-BAS-05": {
+      "tipo": "teste",
+      "arquivo": "src/screens/loginView/useLoginViewModel.test.ts",
+      "teste": "[TDD-19] avisa e não navega quando a consulta da empresa falha"
+    },
+    "ERR-BAS-06": {
+      "tipo": "teste",
+      "arquivo": "src/store/useAuthStore.test.ts",
+      "teste": "[TDD-23] abrir sem internet mantém a conta e os dados do aparelho"
+    },
+    "ERR-BAS-07": {
+      "tipo": "teste",
+      "arquivo": "src/store/useAuthStore.test.ts",
+      "teste": "[TDD-26] avisa quando a sessão termina sem a pessoa pedir"
+    },
+    "AC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-24] apaga clientes e serviços no logout"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-04] apaga agenda, equipe e configuração inicial ao sair"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-04] apaga agenda, equipe e configuração inicial ao outra conta entrar"
+      }
+    ],
+    "AC09": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/lib/migrations.test.ts",
+        "teste": "[TDD-15] companies tem tabela, RLS e regra restrita ao dono"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/lib/migrations.test.ts",
+        "teste": "[TDD-15] services tem tabela, RLS e regra restrita ao dono"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/lib/migrations.test.ts",
+        "teste": "[TDD-15] service_categories tem tabela, RLS e regra restrita ao dono"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/lib/migrations.test.ts",
+        "teste": "[TDD-15] clients tem tabela, RLS e regra restrita ao dono"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/lib/migrations.test.ts",
+        "teste": "[TDD-15] employees tem tabela, RLS e regra restrita ao dono"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/lib/migrations.test.ts",
+        "teste": "[TDD-15] appointments tem tabela, RLS e regra restrita ao dono"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-22",
+        "por": "Amílcar Júnior",
+        "ambiente": "Supabase do projeto, SQL Editor",
+        "verificado": "Migrations 20261222110000 e 20261222130000 aplicadas: Success. No rows returned",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC11": {
+      "tipo": "manual",
+      "data": "2026-12-22",
+      "por": "Amílcar Júnior",
+      "ambiente": "Supabase do projeto, SQL Editor",
+      "verificado": "supabase/tests/isolamento.sql com duas contas e um visitante retornou ISOLAMENTO OK",
+      "resultado": "aprovado"
+    },
+    "AC03": {
+      "tipo": "manual",
+      "data": "2026-12-23",
+      "por": "Amílcar Júnior",
+      "ambiente": "app, temas claro e escuro",
+      "verificado": "Desenvolvedor confirmou que as telas do roteiro estão legíveis nos dois temas",
+      "resultado": "aprovado"
+    },
+    "AC10": {
+      "tipo": "manual",
+      "data": "2026-12-23",
+      "por": "Amílcar Júnior",
+      "ambiente": "Supabase do projeto, SQL Editor",
+      "verificado": "Desenvolvedor confirmou a segunda execução das migrations 20261222110000 e 20261222130000",
+      "resultado": "aprovado"
+    },
+    "AC06": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-23",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta nova",
+        "verificado": "Foto escolhida na configuração inicial continuou depois de sair e entrar; troca de foto de serviço e de cliente funcionou",
+        "resultado": "aprovado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/companyService.test.ts",
+        "teste": "[TDD-09] envia a imagem e grava a URL pública"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+        "teste": "[TDD-09] envia a foto e guarda a URL pública, nunca o caminho do aparelho"
+      }
+    ]
+  }
+}

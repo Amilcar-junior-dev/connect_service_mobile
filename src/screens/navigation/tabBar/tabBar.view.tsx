@@ -12,7 +12,7 @@ import { TabRouteName } from './tabBar.scheme';
 
 import Home from '~/assets/svg/Home.svg'
 import Services from '~/assets/svg/Services.svg'
-import Financial from '~/assets/svg/Financial.svg'
+import Contact from '~/assets/svg/Contact.svg'
 import More from '~/assets/svg/More.svg'
 import Appointment from '~/assets/svg/Calendar.svg'
 
@@ -46,7 +46,7 @@ export function CustomTabBar({
     home: Home ,
     services: Services,
     appointment: Appointment,
-    financial: Financial,
+    clients: Contact,
     more: More,
   } as const;
 
@@ -96,6 +96,7 @@ export function CustomTabBar({
         return (
           <TouchableOpacity
             key={route.key}
+            testID={`tab-${route.name}`}
             style={{ width: tabWidth }}
             onPress={onPress}
             className={`items-center justify-center`}

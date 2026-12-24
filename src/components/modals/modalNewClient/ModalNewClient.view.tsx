@@ -1,144 +1,130 @@
-import React, { memo } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Dimensions,
-} from 'react-native';
-import { Modalize } from 'react-native-modalize';
 import { FormProvider } from 'react-hook-form';
+import { ActivityIndicator, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+import { Modalize } from 'react-native-modalize';
 
-import { useModalNewClientViewModel } from './modalNewClient.viewModel';
 import Close from '~/assets/svg/Close.svg';
-import { useActiveTheme } from '~/hooks/colorScheme';
-import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
 import { CircularImageInput } from '~/components/inputs/circularImageInput/CircularImageInput.view';
+import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
+import { useActiveTheme } from '~/hooks/colorScheme';
 
-interface ClientModalProps {
-  data?: Record<string, unknown> | null;
+import { ModalNewClientData, useModalNewClientViewModel } from './modalNewClient.viewModel';
+
+interface ModalNewClientProps {
+  data?: ModalNewClientData | null;
 }
 
-type ClientFormProps = {
-  methods: ReturnType<typeof useModalNewClientViewModel>['methods'];
-};
-
-const ClientForm = memo(function ClientForm({ methods }: ClientFormProps) {
-  return (
-    <FormProvider {...methods}>
-      <TextInputComponent
-        name="first_name"
-        label="Nome"
-        placeholder="Digite aqui"
-        isRequire
-        labelClass={`text-lg`}
-        containerClass={`mt-2`}
-      />
-
-      <TextInputComponent
-        name="last_name"
-        label="Sobrenome"
-        placeholder="Digite aqui"
-        labelClass={`text-lg`}
-      />
-
-      <TextInputComponent
-        name="birth_date"
-        label="Nascimento"
-        placeholder="00/00/0000"
-        labelClass={`text-lg`}
-        leftIcon="Calendar"
-        maskType="date"
-        keyboardType="numeric"
-      />
-
-      <TextInputComponent
-        name="phone"
-        label="Telefone"
-        placeholder="(00) 00000-0000"
-        labelClass={`text-lg`}
-        leftIcon="Phone"
-        maskType="phone"
-        keyboardType="numeric"
-      />
-
-      <TextInputComponent
-        name="email"
-        label="Email"
-        placeholder="Digite aqui"
-        labelClass={`text-lg`}
-        leftIcon="Email"
-        keyboardType="email-address"
-        autoCapitalize="none"
-      />
-    </FormProvider>
-  );
-});
-
-export function ModalNewClient({ data }: ClientModalProps) {
+export function ModalNewClient({ data }: ModalNewClientProps) {
   const { colors } = useActiveTheme();
-  const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-  const vm = useModalNewClientViewModel();
-
-  const MAX_MODAL_HEIGHT = SCREEN_HEIGHT * 0.92;
+  const { height } = useWindowDimensions();
+  const vm = useModalNewClientViewModel(data);
 
   return (
     <Modalize
       ref={vm.modalRef}
-      modalHeight={MAX_MODAL_HEIGHT}
-      openAnimationConfig={{
-        timing: { duration: 200 },
-      }}
+      modalHeight={height * 0.92}
+      openAnimationConfig={{ timing: { duration: 200 } }}
       handlePosition="inside"
       keyboardAvoidingBehavior="padding"
       tapGestureEnabled={false}
       panGestureEnabled={false}
       closeOnOverlayTap={false}
       withHandle={false}
-      modalStyle={{
-        borderTopLeftRadius: 25,
-        borderTopRightRadius: 25,
-        backgroundColor: '#FFFFFF',
-      }}
+      modalStyle={{ borderTopLeftRadius: 25, borderTopRightRadius: 25, backgroundColor: colors.surface }}
       scrollViewProps={{
         showsVerticalScrollIndicator: false,
         keyboardShouldPersistTaps: 'handled',
-        contentContainerStyle: {
-          paddingBottom: 100,
-          paddingTop: 20,
-        },
+        contentContainerStyle: { paddingBottom: 100, paddingTop: 20 },
       }}
       HeaderComponent={
-        <View className={`w-full px-5 py-12 pt-4 relative`}>
-          <Text className={`text-2xl self-center text-ink font-bold`}>
-            Novo Cliente
-          </Text>
-          <View className={`absolute top-4 right-5`}>
-            <TouchableOpacity onPress={vm.handleClose}>
-              <Close color={colors.ink} height={30} width={30} />
-            </TouchableOpacity>
-          </View>
+        <View className={`w-full justify-center items-center h-16`}>
+          <Text className={`font-bold text-2xl text-ink`}>{vm.isEditing ? 'Editar Cliente' : 'Novo Cliente'}</Text>
+          <TouchableOpacity
+            onPress={vm.handleClose}
+            disabled={vm.isSubmitting}
+            accessibilityLabel="Fechar"
+            className={`absolute top-4 right-5 ${vm.isSubmitting ? 'opacity-50' : ''}`}
+          >
+            <Close color={colors.ink} height={30} width={30} />
+          </TouchableOpacity>
         </View>
       }
-      onClosed={vm.closeModal}
+      onBackButtonPress={() => {
+        vm.handleClose();
+        return true;
+      }}
+      onClosed={vm.handleClosed}
     >
-      <View className={`flex-1 pl-4 pr-4`}>
-        {/* Profile Image Circular Selector */}
+      <View className={`flex-1 px-4`}>
         <CircularImageInput
-          imageUri={vm.profileImage}
-          onChangeImage={vm.setProfileImage}
+          imageUri={vm.imageUri}
+          onChangeImage={vm.handleChangeImage}
           onRemoveImage={vm.handleRemoveImage}
+          disabled={vm.isSubmitting}
           containerClass={`justify-center mb-6`}
           sizeClass={`w-32 h-32`}
           iconSize={48}
         />
 
-        <ClientForm methods={vm.methods} />
+        <FormProvider {...vm.methods}>
+          <TextInputComponent
+            name="name"
+            editable={!vm.isSubmitting}
+            label="Nome"
+            placeholder="Nome do cliente"
+            isRequire
+            labelClass={`text-lg`}
+          />
+          <TextInputComponent
+            name="phone"
+            editable={!vm.isSubmitting}
+            label="Telefone"
+            placeholder="(00) 00000-0000"
+            isRequire
+            labelClass={`text-lg`}
+            leftIcon="Phone"
+            maskType="phone"
+          />
+          <TextInputComponent
+            name="email"
+            editable={!vm.isSubmitting}
+            label="E-mail"
+            placeholder="cliente@email.com"
+            labelClass={`text-lg`}
+            leftIcon="Email"
+            keyboardType="email-address"
+            autoCapitalize="none"
+          />
+          <TextInputComponent
+            name="birth_date"
+            editable={!vm.isSubmitting}
+            label="Nascimento"
+            placeholder="DD/MM/AAAA"
+            labelClass={`text-lg`}
+            leftIcon="Calendar"
+            maskType="date"
+            keyboardType="numeric"
+          />
+          <TextInputComponent
+            name="notes"
+            editable={!vm.isSubmitting}
+            label="Observações"
+            placeholder="Preferências, alergias e outros detalhes"
+            labelClass={`text-lg`}
+            multiline
+          />
+        </FormProvider>
 
         <TouchableOpacity
           onPress={vm.onSubmit}
-          className={`bg-tabBar mt-6 h-12 items-center justify-center rounded-lg`}
+          disabled={!vm.canSubmit}
+          accessibilityLabel="Salvar"
+          className={`bg-action mt-6 h-12 items-center justify-center rounded-lg ${vm.canSubmit ? '' : 'opacity-50'}`}
         >
-          <Text className={`font-bold text-surface`}>Salvar</Text>
+          {vm.isSubmitting ? (
+            <ActivityIndicator size="small" color={colors.onAction} />
+          ) : (
+            <Text className={`font-bold text-onAction`}>{vm.isEditing ? 'Salvar Alterações' : 'Salvar'}</Text>
+          )}
         </TouchableOpacity>
       </View>
     </Modalize>

@@ -63,7 +63,7 @@ export function ModalNewEmployee({ data }: NewEmployeeModalProps) {
       modalStyle={{
         borderTopLeftRadius: 25,
         borderTopRightRadius: 25,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
       }}
       scrollViewProps={{
         showsVerticalScrollIndicator: false,
@@ -103,9 +103,9 @@ export function ModalNewEmployee({ data }: NewEmployeeModalProps) {
         <TouchableOpacity
           onPress={vm.onSubmit}
           activeOpacity={0.7}
-          className={`bg-tabBar mt-6 h-12 items-center justify-center rounded-lg active:opacity-90`}
+          className={`bg-action mt-6 h-12 items-center justify-center rounded-lg active:opacity-90`}
         >
-          <Text className={`font-bold text-surface font-robotoBold text-base`}>Salvar</Text>
+          <Text className={`font-bold text-onAction font-robotoBold text-base`}>Salvar</Text>
         </TouchableOpacity>
       </View>
     </Modalize>

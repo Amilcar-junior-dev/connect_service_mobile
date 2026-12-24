@@ -20,6 +20,8 @@ Este catálogo documenta os componentes de interface e padrões visuais já cria
 ### 1. `TextInputComponent`
 - **Caminho:** `~/components/inputs/textInput/CustomTextInput.view`
 - **Uso:** Integrado com `react-hook-form` (`FormProvider`).
+- **Máscaras:** `maskType` aceita `phone`, `date` e `currency`. `phone` formata fixo e celular e retira o +55 colado.
+- **Fora de formulário:** sem `FormProvider`, use `value` e `onChangeText`.
 - **Props Notáveis:** `name`, `label`, `placeholder`, `keyboardType`, `rightIcon`, `containerClass`, `editable`.
 - **Exemplo:**
   ```tsx
@@ -31,6 +33,16 @@ Este catálogo documenta os componentes de interface e padrões visuais já cria
     autoCapitalize="none"
   />
   ```
+
+### Fotos: `CircularImageInput`
+- **Caminho:** `~/components/inputs/circularImageInput/CircularImageInput.view`
+- **Bloqueio:** `disabled` impede escolher, trocar e remover a foto (use durante o envio).
+- **Uso:** Escolher, trocar e remover uma foto redonda. `onChangeImage(uri, base64?)`: use o base64 para enviar ao Storage.
+
+### Seção que abre e fecha: `MoreDropdown`
+- **Caminho:** `~/components/moreDropdown/MoreDropdown.view`
+- **Uso:** Seções de "Mais". `isOpen` e `onPress` ficam no ViewModel; `badge` mostra um aviso curto, visível também fechada.
+- **Atenção:** o conteúdo continua montado quando fechado. Abra modais fora dele.
 
 ### 2. `FormScrollContainer`
 - **Caminho:** `~/components/formScroll/FormScrollContainer`
@@ -50,7 +62,8 @@ Todas as modais da aplicação usam o `react-native-modalize` e são gerenciadas
 
 ### Modais Registradas:
 1. **`SERVICE` (`ModalNewService`)**: Cadastro/Edição de Serviço.
-2. **`CLIENT` (`ModalNewClient`)**: Cadastro/Edição de Cliente.
+2. **`CLIENT` (`ModalNewClient`)**: Cadastro/Edição de Cliente. Dados: `{ client?, onClientCreated? }`; com `client`, edita.
+   - **`CLIENT_PROFILE` (`ModalClientProfile`)**: Perfil do cliente em tela cheia. Dados: `{ client }`.
 3. **`SELECT_DATE_TIME` (`ModalSelectDateTime`)**: Seleção de Data e Hora no calendário.
 4. **`EMPLOYEE` (`ModalNewEmployee`)**: Cadastro de Colaborador.
 5. **`RECOVER_PASSWORD` (`ModalRecoverPassword`)**: Solicitação de recuperação de senha.
@@ -94,5 +107,14 @@ toast.info('Seu link de confirmação foi enviado por e-mail.', {
 
 ## 🖼️ Ícones e Recursos Vetoriais (SVG)
 - **Caminho:** `~/assets/svg/`
+- **Logo:** use `<Logo width height />` de `src/components/logo/Logo.view.tsx`, que troca a versão no tema escuro. Não importe `LogoConnect.svg` direto.
+- **Texto sobre cor escolhida pelo usuário** (ex.: cor do serviço): use `readableOn(cor)` de `src/utils/contrast.ts`.
 - **Ícones disponíveis:** `LogoConnect.svg`, `Eye.svg`, `CloseEye.svg`, `GoogleLogo.svg`, `Close.svg`, `Check.svg`, `Notification.svg`, etc.
 
+---
+
+## 👤 Clientes
+- **`CardClient`** (`~/components/cardClient/CardClient.view`): card da lista, com `onPress`, `onWhatsApp` e `onCall`.
+- **`~/utils/phone`**: `normalizePhone` (gravar e comparar), `formatPhone` (exibir) e `isValidPhone`.
+- **`~/utils/birthDate`**: `isValidBirthDate` e `calculateAge`.
+- **`~/utils/contact`**: `openWhatsApp` e `openPhoneCall`, com aviso ao usuário se falhar.

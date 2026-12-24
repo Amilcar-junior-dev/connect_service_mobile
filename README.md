@@ -59,7 +59,7 @@ O projeto segue a arquitetura **MVVM (Model-View-ViewModel)** para promover a se
     │   ├── index.tsx        # Gateway / Roteamento inicial
     │   ├── login.tsx        # Rota pública de Login
     │   └── (private)/       # Grupo privado protegido por Token
-    │       └── (tabs)/      # Abas inferiores (home, appointment, financial, etc)
+    │       └── (tabs)/      # Abas inferiores (home, services, appointment, clients, more)
     ├── assets/              # Vetores (SVGs) e imagens dinâmicas
     ├── components/          # Componentes reutilizáveis de UI/Modais
     ├── hooks/               # Custom hooks globais (imagem, temas, formulários)

@@ -1,0 +1,493 @@
+{
+  "status": "aprovada",
+  "provas": {
+    "AC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/clients/clientsScreen.viewModel.test.ts",
+        "teste": "[TDD-11] filtra por nome só depois da espera"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/clients/clientsScreen.viewModel.test.ts",
+        "teste": "[TDD-38] encontra o telefone buscando \"11911111111\""
+      }
+    ],
+    "AC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-06] não deve submeter se campos obrigatórios forem inválidos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-27] recusa nome só com espaços, telefone incompleto, data impossível e e-mail inválido"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/ModalNewClient.view.test.tsx",
+        "teste": "[TDD-54] aplica máscaras, libera o botão e grava o que foi digitado"
+      }
+    ],
+    "AC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-33] bloqueia telefone duplicado mesmo com outra formatação"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/clientService.test.ts",
+        "teste": "[TDD-05] checkPhoneExists compara só dígitos e ignora o próprio cliente na edição"
+      }
+    ],
+    "AC08": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/modalClientProfile.viewModel.test.ts",
+        "teste": "[TDD-40] mostra telefone formatado e idade"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/ModalClientProfile.view.test.tsx",
+        "teste": "[TDD-53] mostra todos os dados do cliente, com a idade"
+      }
+    ],
+    "AC09": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/clientService.test.ts",
+        "teste": "[TDD-04] deleteClient faz soft-delete (active: false)"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/modalClientProfile.viewModel.test.ts",
+        "teste": "[TDD-41] pede confirmação, exclui, tira da lista e fecha"
+      }
+    ],
+    "AC10": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-08] deve criar cliente com sucesso e fechar a modal"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentsViewModel.test.ts",
+        "teste": "[TDD-44] seleciona o cliente recém-cadastrado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointments.view.test.tsx",
+        "teste": "[TDD-55] cadastra um cliente pelo botão e o mostra selecionado"
+      }
+    ],
+    "AC11": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-24] apaga clientes e serviços no logout"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-25] apaga os dados da conta anterior quando outra conta entra"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-23] ignora a busca da conta anterior que termina com sucesso"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/loadServices.test.ts",
+        "teste": "[TDD-52] ignora resposta atrasada da conta anterior com sucesso"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/loadServices.test.ts",
+        "teste": "[TDD-52] ignora resposta atrasada da conta anterior com erro"
+      }
+    ],
+    "AC12": {
+      "tipo": "teste",
+      "arquivo": "src/store/useClientStore.test.ts",
+      "teste": "[TDD-22] descarta o cache gravado pela versão antiga do app"
+    },
+    "AC14": {
+      "tipo": "teste",
+      "arquivo": "src/screens/appointments/appointmentsViewModel.test.ts",
+      "teste": "[TDD-43] carrega clientes e serviços ao abrir a tela"
+    },
+    "UC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/clients/clientsScreen.viewModel.test.ts",
+        "teste": "[TDD-11] filtra por nome só depois da espera"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/clients/clients.view.test.tsx",
+        "teste": "[TDD-36] mostra a lista vazia quando a busca não encontra ninguém"
+      }
+    ],
+    "UC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-08] deve criar cliente com sucesso e fechar a modal"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-29] envia a foto e grava a URL devolvida pelo Storage"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/ModalNewClient.view.test.tsx",
+        "teste": "[TDD-54] envia a foto escolhida na galeria"
+      }
+    ],
+    "UC03": {
+      "tipo": "teste",
+      "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+      "teste": "[TDD-33] bloqueia telefone duplicado mesmo com outra formatação"
+    },
+    "UC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/clients/clients.view.test.tsx",
+        "teste": "[TDD-39] aciona WhatsApp, ligação e perfil a partir do card"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/modalClientProfile.viewModel.test.ts",
+        "teste": "[TDD-18] aciona WhatsApp e ligação pelo perfil"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/ModalClientProfile.view.test.tsx",
+        "teste": "[TDD-53] cada botão faz a sua ação"
+      }
+    ],
+    "UC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/clients/clients.view.test.tsx",
+        "teste": "[TDD-39] aciona WhatsApp, ligação e perfil a partir do card"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/modalClientProfile.viewModel.test.ts",
+        "teste": "[TDD-40] mostra telefone formatado e idade"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/ModalClientProfile.view.test.tsx",
+        "teste": "[TDD-53] mostra todos os dados do cliente, com a idade"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/GlobalModalManager.test.tsx",
+        "teste": "[TDD-59] abre o perfil e troca para a edição com os dados do cliente"
+      }
+    ],
+    "UC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/modalClientProfile.viewModel.test.ts",
+        "teste": "[TDD-42] abre a edição com o mesmo cliente"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-09] deve atualizar cliente no modo de edição"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/ModalClientProfile.view.test.tsx",
+        "teste": "[TDD-53] cada botão faz a sua ação"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/GlobalModalManager.test.tsx",
+        "teste": "[TDD-59] abre o perfil e troca para a edição com os dados do cliente"
+      }
+    ],
+    "UC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/modalClientProfile.viewModel.test.ts",
+        "teste": "[TDD-41] pede confirmação, exclui, tira da lista e fecha"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/clientService.test.ts",
+        "teste": "[TDD-04] deleteClient faz soft-delete (active: false)"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/ModalClientProfile.view.test.tsx",
+        "teste": "[TDD-53] cada botão faz a sua ação"
+      }
+    ],
+    "UC08": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentsViewModel.test.ts",
+        "teste": "[TDD-44] seleciona o cliente recém-cadastrado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointments.view.test.tsx",
+        "teste": "[TDD-55] cadastra um cliente pelo botão e o mostra selecionado"
+      }
+    ],
+    "UC10": {
+      "tipo": "teste",
+      "arquivo": "src/screens/clients/clientsScreen.viewModel.test.ts",
+      "teste": "[TDD-37] mantém a lista e avisa quando a atualização falha"
+    },
+    "UC11": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/clients/clientsScreen.viewModel.test.ts",
+        "teste": "[TDD-38] encontra o telefone buscando \"11911111111\""
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/clients/clientsScreen.viewModel.test.ts",
+        "teste": "[TDD-38] encontra o telefone buscando \"(11) 91111\""
+      }
+    ],
+    "UC12": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-31] grava a remoção da foto e de campos opcionais"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/ModalNewClient.view.test.tsx",
+        "teste": "[TDD-60] remove a foto pelo botão e grava sem ela"
+      }
+    ],
+    "ERR-CLI-01": {
+      "tipo": "teste",
+      "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+      "teste": "[TDD-33] bloqueia telefone duplicado mesmo com outra formatação"
+    },
+    "ERR-CLI-02": {
+      "tipo": "teste",
+      "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+      "teste": "[TDD-30] não grava o cliente quando o envio da foto falha"
+    },
+    "ERR-CLI-03": {
+      "tipo": "teste",
+      "arquivo": "src/screens/clients/clients.view.test.tsx",
+      "teste": "[TDD-35] mostra o erro ao carregar e permite tentar novamente"
+    },
+    "ERR-CLI-04": {
+      "tipo": "teste",
+      "arquivo": "src/utils/contact.test.ts",
+      "teste": "[TDD-19] avisa quando o WhatsApp não abre"
+    },
+    "ERR-CLI-05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-28] só libera o botão salvar com o formulário válido"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/ModalNewClient.view.test.tsx",
+        "teste": "[TDD-54] mostra a mensagem de erro no campo inválido e mantém o botão desabilitado"
+      }
+    ],
+    "ERR-CLI-06": {
+      "tipo": "teste",
+      "arquivo": "src/components/modals/modalClientProfile/modalClientProfile.viewModel.test.ts",
+      "teste": "[TDD-41] mantém o cliente e avisa quando a exclusão falha"
+    },
+    "ERR-CLI-07": {
+      "tipo": "teste",
+      "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+      "teste": "[TDD-32] trata a recusa do índice único como telefone duplicado"
+    },
+    "ERR-CLI-08": {
+      "tipo": "teste",
+      "arquivo": "src/utils/contact.test.ts",
+      "teste": "[TDD-19] avisa quando o aparelho não faz ligações"
+    },
+    "AC16": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-45] não grava o cliente se a conta mudar durante o envio da foto"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-45] não mostra na conta nova o cliente que acabou de ser gravado na anterior"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/clientService.test.ts",
+        "teste": "[TDD-46] cancela a gravação se a conta mudar enquanto descobre a empresa"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-47] fecha a modal com dados do cliente quando a sessão termina"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-61] não altera a lista da conta nova quando uma edição termina atrasada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/modalClientProfile.viewModel.test.ts",
+        "teste": "[TDD-61] não altera a lista da conta nova quando uma exclusão termina atrasada"
+      }
+    ],
+    "UC13": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-45] não grava o cliente se a conta mudar durante o envio da foto"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-45] não mostra na conta nova o cliente que acabou de ser gravado na anterior"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/clientService.test.ts",
+        "teste": "[TDD-46] cancela a gravação se a conta mudar enquanto descobre a empresa"
+      }
+    ],
+    "UC14": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/ModalNewClient.view.test.tsx",
+        "teste": "[TDD-49] bloqueia Fechar e Salvar enquanto grava"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-48] não fecha outra modal quando o salvamento termina atrasado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/modalClientProfile.viewModel.test.ts",
+        "teste": "[TDD-48] não fecha outra modal quando a exclusão termina atrasada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/ModalNewClient.view.test.tsx",
+        "teste": "[TDD-56] o botão voltar não fecha durante a gravação, e os dados continuam após a falha"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/ModalClientProfile.view.test.tsx",
+        "teste": "[TDD-57] X e botão voltar não fecham durante a exclusão"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/ModalNewClient.view.test.tsx",
+        "teste": "[TDD-58] fecha pelo X quando nada está sendo gravado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/ModalNewClient.view.test.tsx",
+        "teste": "[TDD-64] bloqueia campos e foto durante o salvamento e libera depois da falha"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-63] não troca nem remove a foto que está sendo gravada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/ModalClientProfile.view.test.tsx",
+        "teste": "[TDD-66] não fecha com toque no fundo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/modalNewClient.viewModel.test.ts",
+        "teste": "[TDD-65] não grava depois que o usuário mandou fechar"
+      }
+    ],
+    "UC15": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/inputs/textInput/CustomTextInput.view.test.tsx",
+        "teste": "[TDD-50] \"+55 11 98888-7777\" vira \"(11) 98888-7777\""
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewClient/ModalNewClient.view.test.tsx",
+        "teste": "[TDD-54] aplica máscaras, libera o botão e grava o que foi digitado"
+      }
+    ],
+    "AC01": {
+      "tipo": "manual",
+      "data": "2026-12-22",
+      "por": "Amílcar Júnior",
+      "ambiente": "Supabase real; aparelho e versão do sistema não informados",
+      "verificado": "Roteiro do 6.walkthrough.md, confirmado pelo desenvolvedor: Entrou no app e tocou nas cinco abas; Clientes no lugar de Financeiro, sem erro",
+      "resultado": "aprovado"
+    },
+    "AC03": {
+      "tipo": "manual",
+      "data": "2026-12-22",
+      "por": "Amílcar Júnior",
+      "ambiente": "Supabase real; aparelho e versão do sistema não informados",
+      "verificado": "Roteiro do 6.walkthrough.md, confirmado pelo desenvolvedor: Puxou a lista para baixo; o indicador apareceu e a lista atualizou",
+      "resultado": "aprovado"
+    },
+    "AC04": {
+      "tipo": "manual",
+      "data": "2026-12-22",
+      "por": "Amílcar Júnior",
+      "ambiente": "Supabase real; aparelho e versão do sistema não informados",
+      "verificado": "Roteiro do 6.walkthrough.md, confirmado pelo desenvolvedor: Acionou WhatsApp e Ligar no card e no perfil; abriu com o número certo",
+      "resultado": "aprovado"
+    },
+    "AC07": {
+      "tipo": "manual",
+      "data": "2026-12-22",
+      "por": "Amílcar Júnior",
+      "ambiente": "Supabase real; aparelho e versão do sistema não informados",
+      "verificado": "Roteiro do 6.walkthrough.md, confirmado pelo desenvolvedor: Cadastrou com foto, trocou e removeu; colou telefone com +55 e o campo mostrou o número certo",
+      "resultado": "aprovado"
+    },
+    "AC13": {
+      "tipo": "manual",
+      "data": "2026-12-22",
+      "por": "Amílcar Júnior",
+      "ambiente": "Supabase real; aparelho e versão do sistema não informados",
+      "verificado": "Roteiro do 6.walkthrough.md, confirmado pelo desenvolvedor: Viu lista, formulário e perfil de Clientes nos temas claro e escuro; legíveis",
+      "resultado": "aprovado"
+    },
+    "AC15": {
+      "tipo": "manual",
+      "data": "2026-12-22",
+      "por": "Amílcar Júnior",
+      "ambiente": "Supabase real; aparelho e versão do sistema não informados",
+      "verificado": "Roteiro do 6.walkthrough.md, confirmado pelo desenvolvedor: Cadastrou telefone repetido; o aviso apareceu por cima do formulário",
+      "resultado": "aprovado"
+    },
+    "UC09": {
+      "tipo": "manual",
+      "data": "2026-12-22",
+      "por": "Amílcar Júnior",
+      "ambiente": "Supabase real; aparelho e versão do sistema não informados",
+      "verificado": "Roteiro do 6.walkthrough.md, confirmado pelo desenvolvedor: Entrou na conta A, saiu e entrou na B em modo avião após o login; nada da conta A apareceu",
+      "resultado": "aprovado"
+    }
+  }
+}

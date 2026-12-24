@@ -1,7 +1,7 @@
 # 0001 - Arquitetura Base, TypeScript e Estilização
 
 ## Status
-- **Aprovada**
+- **Aprovada** (a regra de `?.` foi substituída pelo [ADR 0004](0004-harness-multi-ia.md))
 
 ## Contexto
 O aplicativo **Connect Service Mobile** precisa de uma estrutura de código consistente, escalável, legível e de fácil manutenção por múltiplos agentes de IA e desenvolvedores. Foi observado que a mistura de lógica de UI com regras de negócio e o uso desordenado de estilizações prejudicam a legibilidade e aumentam a ocorrência de regressões e re-renderizações desnecessárias.

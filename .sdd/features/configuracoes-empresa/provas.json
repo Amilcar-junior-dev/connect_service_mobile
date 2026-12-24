@@ -1,0 +1,391 @@
+{
+  "status": "aprovada",
+  "provas": {
+    "AC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-12] abre com os dados e os horários salvos"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: ao reabrir o app, os dados salvos aparecem",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/companySettings.test.ts",
+        "teste": "[TDD-07] grava os dados sem tocar nos horários"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-35] grava só o que mudou, sem desfazer o que outro aparelho alterou"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-35] mantém os dias que outro aparelho mudou"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: telefone e \"Sobre\" continuam após reabrir, sem mudar os horários",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-15] recusa nome vazio"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-15] recusa endereço curto"
+      }
+    ],
+    "AC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-15] recusa endereço com maiúscula e espaço"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-15] recusa endereço com sublinhado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-15] recusa endereço reservado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-16] endereço já usado aparece no campo"
+      }
+    ],
+    "AC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-17] mudar o endereço pede confirmação, e cancelar não grava"
+      }
+    ],
+    "AC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-18] valida e-mail e telefone, e grava o telefone só com dígitos"
+      }
+    ],
+    "AC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-19] envia a capa nova, mantém o logo e grava as URLs"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-19] remover o logo grava nulo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-19] envia a foto do dono"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: logo, capa e foto enviados; capa removida",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC08": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/workingHours.test.ts",
+        "teste": "[TDD-01] recusa início depois do fim"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/workingHours.test.ts",
+        "teste": "[TDD-04] ignora dia fechado com horas inválidas"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-37] desliga um dia, muda uma hora pelo seletor e grava"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-37] o seletor oferece os minutos de 15 em 15"
+      }
+    ],
+    "AC09": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/workingHours.test.ts",
+        "teste": "[TDD-02] recusa intervalo antes do expediente"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/workingHours.test.ts",
+        "teste": "[TDD-03] recusa intervalo encostado no início"
+      }
+    ],
+    "AC10": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-23] copia horário e intervalo, e o domingo segue fechado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-23] não oferece copiar de um dia fechado"
+      }
+    ],
+    "AC11": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-12] abre com os dados e os horários salvos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/workingHours.test.ts",
+        "teste": "[TDD-05] lê registro antigo, sem intervalo"
+      }
+    ],
+    "AC12": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-26] mostra as folgas e grava uma de dia inteiro"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-26] grava uma folga de período"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-26] exclui só depois de confirmar"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: folga de dia inteiro e de período criadas, e uma excluída",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC13": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-27] sem valores salvos, usa 1 hora, 60 dias e 2 horas"
+      }
+    ],
+    "AC15": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-30] não mostra integrações, benefícios nem link falso"
+      }
+    ],
+    "AC16": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-21] dois toques gravam uma vez, e o sucesso só aparece depois da resposta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-36] resposta atrasada dos dados não desfaz os horários já salvos"
+      }
+    ],
+    "AC17": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-29] dados: a resposta não afeta a conta nova"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-29] horários: a resposta não afeta a conta nova"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-29] regras: a resposta não afeta a conta nova"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-29] folga: a resposta não aparece na conta nova"
+      }
+    ],
+    "AC19": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+        "teste": "[TDD-32] mostra o erro no dia e não cria a empresa"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+        "teste": "[TDD-33] conclui quando o dia com horas invertidas está fechado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/onboarding.view.test.tsx",
+        "teste": "[TDD-38] não deixa voltar nem editar enquanto salva"
+      }
+    ],
+    "AC20": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/onboarding.view.test.tsx",
+        "teste": "[TDD-34] avisa que o intervalo fica em Mais e não oferece o campo"
+      }
+    ],
+    "UC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-18] valida e-mail e telefone, e grava o telefone só com dígitos"
+      }
+    ],
+    "UC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-16] endereço já usado aparece no campo"
+      }
+    ],
+    "UC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-25] grava o intervalo e some o aviso de não salvo"
+      }
+    ],
+    "UC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-24] dia inválido mostra o erro e nada é gravado"
+      }
+    ],
+    "UC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-26] mostra as folgas e grava uma de dia inteiro"
+      }
+    ],
+    "UC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-31] fechar e abrir a seção mantém a mudança e o aviso"
+      }
+    ],
+    "UC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-14] falha com dados salvos: mostra os últimos, sem poder gravar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-14] sem os dados atuais, não adiciona nem exclui folga"
+      }
+    ],
+    "UC08": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+        "teste": "[TDD-32] mostra o erro no dia e não cria a empresa"
+      }
+    ],
+    "ERR-CFG-01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-13] falha sem dados salvos: mostra erro, nenhum horário e permite tentar de novo"
+      }
+    ],
+    "ERR-CFG-02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-22] falha ao gravar mostra o erro e mantém o que foi digitado"
+      }
+    ],
+    "ERR-CFG-03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-20] falha no envio da imagem não grava nada"
+      }
+    ],
+    "ERR-CFG-04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-21] dois toques gravam uma vez, e o sucesso só aparece depois da resposta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-21] dois toques com endereço novo abrem um aviso só"
+      }
+    ],
+    "ERR-CFG-05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-26] recusa fim antes do início"
+      }
+    ],
+    "ERR-CFG-06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/companySettings.test.ts",
+        "teste": "[TDD-09] dados: nenhuma linha alterada é falha"
+      }
+    ],
+    "AC18": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, temas claro e escuro",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: seções abertas nos temas claro e escuro",
+        "resultado": "aprovado"
+      }
+    ]
+  }
+}

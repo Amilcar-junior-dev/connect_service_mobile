@@ -17,14 +17,13 @@ import {
 } from "react-native-gesture-handler";
 
 import Notification from '~/assets/svg/Notification.svg';
-import WeekTag from '~/assets/svg/WeekTag.svg';
-import MonthTag from '~/assets/svg/MonthTag.svg';
-import RealTag from '~/assets/svg/RealTag.svg';
-import DolarTag from '~/assets/svg/DolarTag.svg';
 
 import { useActiveTheme } from "~/hooks/colorScheme";
+import { useAuthStore } from "~/store/useAuthStore";
+import { useCompanyStore } from "~/store/useCompanyStore";
 import { useOnboardingStore } from "~/store/useOnboardingStore";
 import { supabase } from "~/lib/supabase";
+import { remoteImage } from "~/utils/remoteImage";
 
 interface TopSheetProps {
   translateY: SharedValue<number>;
@@ -35,33 +34,35 @@ export function TopSheet({ translateY }: TopSheetProps) {
   const insets = useSafeAreaInsets();
   const { colors } = useActiveTheme();
 
+  const email = useAuthStore((state) => state.user?.email);
+  const company = useCompanyStore((state) => state.company);
   const storeAvatar = useOnboardingStore((state) => state.avatarUrl);
   const storeName = useOnboardingStore((state) => state.firstName);
   const storeWorkplace = useOnboardingStore((state) => state.workplaceName);
 
-  const [avatarUri, setAvatarUri] = useState<string>(storeAvatar || '');
-  const [displayName, setDisplayName] = useState<string>(storeWorkplace || storeName || 'Connect Service');
+  const [metaAvatar, setMetaAvatar] = useState('');
+  const [metaName, setMetaName] = useState('');
 
   useEffect(() => {
-    async function loadUserProfile() {
-      if (storeAvatar) setAvatarUri(storeAvatar);
-      if (storeWorkplace || storeName) {
-        setDisplayName(storeWorkplace || storeName);
-      }
+    let isCurrent = true;
+    const loadUserProfile = async () => {
+      setMetaAvatar('');
+      setMetaName('');
+      const { data } = await supabase.auth.getUser();
+      if (!isCurrent) return;
+      setMetaAvatar(data?.user?.user_metadata?.avatar_url ?? '');
+      setMetaName(data?.user?.user_metadata?.full_name ?? '');
+    };
+    // Sem o perfil, o topo mostra o nome padrão
+    loadUserProfile().catch(() => undefined);
+    return () => {
+      isCurrent = false;
+    };
+  }, [email]);
 
-      try {
-        const { data } = await supabase.auth.getUser();
-        if (data?.user?.user_metadata) {
-          const meta = data.user.user_metadata;
-          if (meta.avatar_url && !storeAvatar) setAvatarUri(meta.avatar_url);
-          if (meta.full_name && !storeWorkplace && !storeName) setDisplayName(meta.full_name);
-        }
-      } catch (e) {
-        console.log('Erro ao carregar perfil no TopSheet:', e);
-      }
-    }
-    loadUserProfile();
-  }, [storeAvatar, storeName, storeWorkplace]);
+  // Com a empresa carregada, ela manda: uma foto removida não pode voltar pelo perfil antigo
+  const avatarUri = company ? remoteImage(company.avatar_url) : remoteImage(storeAvatar) || remoteImage(metaAvatar);
+  const displayName = company?.company_name || storeWorkplace || storeName || metaName || 'Connect Service';
 
   const statusBarHeight = insets.top;
   const EXPANDED_HEIGHT = height * (Platform.OS === 'android' ? 0.27 : 0.25);
@@ -72,7 +73,7 @@ export function TopSheet({ translateY }: TopSheetProps) {
 
   const context = useSharedValue(0);
 
-  const financialAnimatedStyle = useAnimatedStyle(() => {
+  const summaryAnimatedStyle = useAnimatedStyle(() => {
     const opacity = interpolate(
       translateY.value,
       [MIN_TRANSLATE_Y, MAX_TRANSLATE_Y],
@@ -140,39 +141,6 @@ export function TopSheet({ translateY }: TopSheetProps) {
     transform: [{ translateY: translateY.value }],
   }));
 
-  const ResumeFinancial = [
-    {
-      icon: <WeekTag color={colors.ink} />,
-      colorId: 1,
-      label: 'Proj. semana',
-      value: 'R$ 580,00',
-    },
-    {
-      icon: <DolarTag color={colors.forest} />,
-      colorId: 2,
-      label: 'Efet. Semana',
-      value: 'R$ 580,00',
-    },
-    {
-      icon: <MonthTag color={colors.ink} />,
-      colorId: 1,
-      label: 'Proj. no Mês',
-      value: 'R$ 580,00',
-    },
-    {
-      icon: <DolarTag color={colors.forest} />,
-      colorId: 2,
-      label: 'Efet. no Mês',
-      value: 'R$ 580,00',
-    },
-    {
-      icon: <RealTag color={colors.ink} />,
-      colorId: 1,
-      label: 'Desp. no Mês',
-      value: 'R$ 580,00',
-    },
-  ];
-
   return (
     <View
       className="absolute top-0 left-0 right-0 z-10"
@@ -213,24 +181,10 @@ export function TopSheet({ translateY }: TopSheetProps) {
             </View>
           </Animated.View>
 
-          <Animated.View className="flex-row flex-wrap mt-2" style={financialAnimatedStyle}>
-            {ResumeFinancial.map((resume, index) => (
-              <View className="w-1/2 flex-row mb-1 items-center" key={index}>
-                <View
-                  className={`w-8 h-8 rounded-full items-center justify-center mr-2 ${
-                    resume.colorId === 1 ? 'bg-tintBlue' : 'bg-tintGreen'
-                  }`}
-                >
-                  {resume?.icon}
-                </View>
-                <View className="flex-1 flex-row flex-wrap">
-                  <Text className="text-[12px] text-ink font-robotoRegular">
-                    {resume?.label + ': '}
-                    <Text className="text-[12px] font-robotoBold">{resume?.value}</Text>
-                  </Text>
-                </View>
-              </View>
-            ))}
+          <Animated.View className="flex-row flex-wrap mt-2" style={summaryAnimatedStyle}>
+            <Text className={`text-sm text-muted font-robotoRegular`}>
+              O resumo dos atendimentos aparecerá aqui em breve.
+            </Text>
           </Animated.View>
         </View>
       </Animated.View>

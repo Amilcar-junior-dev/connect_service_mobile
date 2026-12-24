@@ -1,7 +1,18 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import { bumpAccountVersion } from './accountVersion';
 import { mmkvStorage } from './mmkvStorage';
-import { supabase } from '~/lib/supabase';
+import { useAppointmentStore } from './useAppointmentStore';
+import { useClientStore } from './useClientStore';
+import { useCompanyStore } from './useCompanyStore';
+import { useEmployeeStore } from './useEmployeeStore';
+import { useModalStore } from './useModalStore';
+import { useOnboardingStore } from './useOnboardingStore';
+import { useServiceStore } from './useServiceStore';
+import { toast } from './useToastStore';
+import { clearStoredSession, hasStoredSession, supabase } from '~/lib/supabase';
+
+const SIGN_OUT_LIMIT_MS = 5000;
 
 export interface User {
   name: string;
@@ -11,39 +22,79 @@ export interface User {
 interface AuthState {
   token: string | null;
   user: User | null;
+  /** Login e cadastro esperam a saída anterior terminar. */
+  isSigningOut: boolean;
   setToken: (token: string | null) => void;
   setUser: (user: User | null) => void;
-  logout: () => void;
+  logout: () => Promise<void>;
+}
+
+// Agenda e equipe ainda só existem no aparelho: sair as apaga de vez
+function clearAccountData() {
+  bumpAccountVersion();
+  useClientStore.getState().clearClients();
+  useCompanyStore.getState().clearCompany();
+  useServiceStore.getState().clearServices();
+  useAppointmentStore.getState().clearAppointments();
+  useEmployeeStore.getState().clearEmployees();
+  useOnboardingStore.getState().resetOnboarding();
+  useModalStore.getState().closeModal();
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       token: null,
       user: null,
+      isSigningOut: false,
       setToken: (token) => set({ token }),
       setUser: (user) => set({ user }),
-      logout: () => {
-        supabase.auth.signOut();
-        set({ token: null, user: null });
+      logout: async () => {
+        const { token, isSigningOut } = get();
+        if (isSigningOut) return;
+
+        set({ token: null, user: null, isSigningOut: true });
+        clearAccountData();
+        clearStoredSession();
+
+        // Não usar supabase.auth.signOut(): se demorar, ele encerra a sessão de quem entrou depois.
+        // A revogação abaixo vale só para o token desta conta.
+        const leaving = token
+          ? supabase.auth.admin.signOut(token, 'local').catch(() => undefined)
+          : Promise.resolve();
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        const limit = new Promise((resolve) => {
+          timer = setTimeout(resolve, SIGN_OUT_LIMIT_MS);
+        });
+        await Promise.race([leaving, limit]);
+        clearTimeout(timer);
+        set({ isSigningOut: false });
       },
     }),
     {
       name: 'auth-storage',
       storage: createJSONStorage(() => mmkvStorage),
+      partialize: ({ token, user }) => ({ token, user }),
     }
   )
 );
 
 // Escuta mudanças de autenticação no Supabase e atualiza o estado global reativamente
-supabase.auth.onAuthStateChange((_event, session) => {
+supabase.auth.onAuthStateChange((event, session) => {
   if (session) {
+    const email = session.user.email ?? '';
+    if (useAuthStore.getState().user?.email !== email) clearAccountData();
     useAuthStore.getState().setToken(session.access_token);
     useAuthStore.getState().setUser({
       name: session.user.email?.split('@')[0] ?? 'Usuário',
-      email: session.user.email ?? '',
+      email,
     });
   } else {
+    // Sem internet, a sessão vencida não é renovada e chega vazia: isso não é uma saída
+    if (event === 'INITIAL_SESSION' && hasStoredSession()) return;
+    // Sair pelo app não passa por aqui: com conta ativa, foi o servidor que encerrou
+    if (useAuthStore.getState().token) toast.error('Sua sessão terminou. Entre novamente.');
+    clearAccountData();
     useAuthStore.getState().setToken(null);
     useAuthStore.getState().setUser(null);
   }

@@ -1,4 +1,4 @@
-import { formatWithMask, createNumberMask } from 'react-native-mask-input';
+import { formatWithMask, createNumberMask, MaskArray } from 'react-native-mask-input';
 
 export const currencyMaskDef = createNumberMask({
   prefix: ['R', '$', ' '],
@@ -23,4 +23,20 @@ export function formatCurrency(value?: number | string | null): string {
     });
 
     return masked;
+}
+
+const digit = /\d/;
+
+/** Máscara de telefone fixo ou celular. Um +55 colado é mantido aqui para o número não ser cortado. */
+export function phoneMask(text = ''): MaskArray {
+  const digits = text.replace(/\D/g, '');
+  // Texto que começa com "(" já está mascarado: ali, 55 é DDD
+  const hasCountryCode = !text.startsWith('(') && digits.startsWith('55') && digits.length > 11;
+  const isMobile = digits.length - (hasCountryCode ? 2 : 0) > 10;
+  return [
+    ...(hasCountryCode ? ['+', '5', '5', ' '] : []),
+    '(', digit, digit, ')', ' ',
+    digit, digit, digit, digit, ...(isMobile ? [digit] : []),
+    '-', digit, digit, digit, digit,
+  ];
 }

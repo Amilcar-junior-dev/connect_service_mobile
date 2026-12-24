@@ -71,16 +71,6 @@ export  function ExpandableCalendarScreen() {
     const isToday = state == DayState.TODAY;
     const isDisabled = state == DayState.DISABLED;
 
-    const dayStyles = {
-      selected: { bg: colors.ink, text: 'text-surface', border: 'border border-ink' },
-      today:    { bg: colors.accent, text: 'text-surface', border: 'border border-accent' },
-      disabled: { bg: colors.divider, text: 'text-stone', border: 'border border-stone' },
-      inactive: { bg: colors.tintBlue, text: 'text-ink', border: 'border border-ink' },
-      default:  { bg: colors.tintBlue, text: 'text-ink', border: 'border border-ink' },
-    };
-
-    const currentStyle = dayStyles[state || 'default'];
-
     let bgClass = `bg-transparent`; 
     let textClass = `text-ink`; 
     let borderClass = `border border-ink`;
@@ -91,12 +81,12 @@ export  function ExpandableCalendarScreen() {
       borderClass = `border border-ink`;
     } else if (isToday) {
       bgClass = `bg-accent`; 
-      textClass = `text-surface`; 
+      textClass = `text-onAccent`; 
       borderClass = `border border-accent`;
     } else if (!isDisabled && !isToday) {
       bgClass = `bg-tintBlue`;
     } else if (isDisabled) {
-      textClass = `text-stone`;
+      textClass = `text-muted`;
       borderClass = `border border-stone`;
       bgClass = `bg-divider`;
     }
@@ -117,7 +107,7 @@ export  function ExpandableCalendarScreen() {
 
 
   return (
-      <View className={`flex-1 bg-red-600`}>
+      <View className={`flex-1`}>
           <CalendarProvider 
             date={vm.initialDate}
             onDateChanged={vm.handleDayPress}
@@ -138,8 +128,10 @@ export  function ExpandableCalendarScreen() {
                   onCalendarToggled={vm.handleCalendarToggled}
                   theme={{
                       dayTextColor: colors.ink,
-                      textDisabledColor: colors.stone,
-                      todayTextColor: colors.surface, 
+                      calendarBackground: colors.surface,
+                      textSectionTitleColor: colors.muted,
+                      textDisabledColor: colors.muted,
+                      todayTextColor: colors.onAccent, 
                       todayBackgroundColor: colors.accent,
                       selectedDayBackgroundColor: colors.ink,
                       selectedDayTextColor: colors.surface,

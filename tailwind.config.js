@@ -9,6 +9,9 @@ module.exports = {
       colors: {
         surface: "rgb(var(--color-surface) / <alpha-value>)",
         stone: "rgb(var(--color-stone) / <alpha-value>)",
+        action: "rgb(var(--color-action) / <alpha-value>)",
+        onAction: "rgb(var(--color-on-action) / <alpha-value>)",
+        onAccent: "rgb(var(--color-on-accent) / <alpha-value>)",
         tabBar: "rgb(var(--color-tab-bar) / <alpha-value>)",
         ink: "rgb(var(--color-ink) / <alpha-value>)",
         muted: "rgb(var(--color-muted) / <alpha-value>)",

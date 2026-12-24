@@ -1,7 +1,9 @@
 import { renderHook, act } from '@testing-library/react-native';
-import { useOnboardingViewModel, generateSlug } from './useOnboardingViewModel';
+import { useOnboardingViewModel } from './useOnboardingViewModel';
+import { bumpAccountVersion } from '~/store/accountVersion';
+import { useToastStore } from '~/store/useToastStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
-import { companyService } from '~/services/companyService';
+import { companyService, SlugUnavailableError } from '~/services/companyService';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 
@@ -9,7 +11,9 @@ import { router } from 'expo-router';
 jest.mock('~/services/companyService', () => ({
   companyService: {
     createCompany: jest.fn(),
+    uploadProfilePhoto: jest.fn(),
   },
+  SlugUnavailableError: class SlugUnavailableError extends Error {},
 }));
 
 jest.mock('expo-router', () => ({
@@ -130,13 +134,68 @@ describe('useOnboardingViewModel (Benchmark Redesign 4-Steps Test Suite)', () =>
       expect.objectContaining({
         firstName: 'Junior',
         specialization: 'Barbeiro(a)',
-        workplaceName: 'Vikings barbudos',
+        companyName: 'Vikings barbudos',
       })
     );
 
     expect(result.current.progressPercentage).toBe('100%');
     expect(useOnboardingStore.getState().isOnboardingCompleted).toBe(true);
     expect(router.replace).toHaveBeenCalledWith('/(private)/(tabs)/home');
+  });
+
+  describe('foto e endereço na conclusão', () => {
+    const create = companyService.createCompany as jest.Mock;
+    const upload = companyService.uploadProfilePhoto as jest.Mock;
+
+    const finish = async () => {
+      const { result } = await renderHook(() => useOnboardingViewModel());
+      await act(async () => {
+        result.current.setFirstName('Ana');
+        result.current.setAvatar('file:///foto.jpg', 'Zm90bw==');
+      });
+      await act(async () => {
+        result.current.handleStep1Next();
+      });
+      await act(async () => {
+        await result.current.handleFinishOnboarding();
+      });
+      return result;
+    };
+
+    beforeEach(() => create.mockResolvedValue({ id: 'company-1' }));
+
+    it('[TDD-09] envia a foto e guarda a URL pública, nunca o caminho do aparelho', async () => {
+      upload.mockResolvedValue('https://cdn/foto.jpg');
+      await finish();
+      expect(JSON.stringify(create.mock.calls)).not.toContain('file://');
+      expect(upload).toHaveBeenCalledWith({ companyId: 'company-1', base64: 'Zm90bw==' });
+      expect(useOnboardingStore.getState().avatarUrl).toBe('https://cdn/foto.jpg');
+    });
+
+    it('[TDD-10] conclui a conta e avisa quando só a foto falha', async () => {
+      upload.mockRejectedValue(new Error('sem rede'));
+      await finish();
+      expect(router.replace).toHaveBeenCalledWith('/(private)/(tabs)/home');
+      expect(useOnboardingStore.getState()).toMatchObject({ isOnboardingCompleted: true, avatarUrl: '' });
+      expect(useToastStore.getState().description).toBe('Sua conta foi criada, mas a foto não foi enviada.');
+    });
+
+    it('[TDD-24] não conclui nada se a conta mudar durante o envio da foto', async () => {
+      upload.mockImplementation(async () => {
+        bumpAccountVersion();
+        throw new Error('A conta mudou durante a operação');
+      });
+      await finish();
+      expect(router.replace).not.toHaveBeenCalled();
+      expect(useOnboardingStore.getState().isOnboardingCompleted).toBe(false);
+    });
+
+    it('[TDD-12] pede outro nome quando não há endereço livre', async () => {
+      create.mockRejectedValue(new SlugUnavailableError());
+      await finish();
+      expect(router.replace).not.toHaveBeenCalled();
+      expect(Alert.alert).toHaveBeenCalledWith('Nome já usado', expect.stringContaining('nome do espaço'));
+    });
   });
 
   // [TDD-06]
@@ -173,5 +232,31 @@ describe('useOnboardingViewModel (Benchmark Redesign 4-Steps Test Suite)', () =>
 
     expect(result.current.operatingHours.terca.startHours).toBe(8);
     expect(result.current.operatingHours.terca.startMinutes).toBe(30);
+  });
+
+  describe('horários inválidos', () => {
+    const invertMonday = async (closed = false) => {
+      (companyService.createCompany as jest.Mock).mockResolvedValue({ id: 'company-1' });
+      const { result } = await renderHook(() => useOnboardingViewModel());
+      await act(async () => result.current.openTimePicker('segunda', 'start'));
+      await act(async () => result.current.updateSelectedTime({ hours: 18, minutes: 0 }));
+      await act(async () => result.current.openTimePicker('segunda', 'end'));
+      await act(async () => result.current.updateSelectedTime({ hours: 9, minutes: 0 }));
+      if (closed) await act(async () => result.current.toggleDay('segunda'));
+      await act(async () => result.current.handleFinishOnboarding());
+      return result;
+    };
+
+    it('[TDD-32] mostra o erro no dia e não cria a empresa', async () => {
+      const result = await invertMonday();
+      expect(result.current.hoursErrors).toEqual({ segunda: 'O início precisa ser antes do fim' });
+      expect(companyService.createCompany).not.toHaveBeenCalled();
+      expect(router.replace).not.toHaveBeenCalled();
+    });
+
+    it('[TDD-33] conclui quando o dia com horas invertidas está fechado', async () => {
+      await invertMonday(true);
+      expect(companyService.createCompany).toHaveBeenCalledTimes(1);
+    });
   });
 });

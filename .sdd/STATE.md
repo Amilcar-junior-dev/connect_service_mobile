@@ -1,0 +1,61 @@
+# Estado atual do projeto
+
+> Única fonte sobre progresso. Mantenha curto: substitua o que mudou, não acumule histórico.
+> **Atualizado em:** 24/12/2026. Baseado em leitura do código e execução de testes. Estrutura do Supabase real conferida por exportação; Clientes foi testado no app pelo desenvolvedor.
+
+## Agora
+
+- **Trabalho atual:** revisão do harness, na branch `chore/harness-multi-ia`, criada a partir de `feat/clients-crud`.
+- **Git:** Clientes, base, Configurações e harness foram commitados em 24/12/2026 nesta branch.
+- **Base da V1:** concluída, revisada e testada pelo desenvolvedor.
+- **Configurações e horários:** concluído; migration aplicada e app testado pelo desenvolvedor em 24/12/2026.
+- **Equipe:** spec escrita em `.sdd/features/equipe/`, aguardando aprovação; nenhum código.
+- **Próximo passo:** desenvolvedor aprova a spec de Equipe; depois, programar.
+
+## Harness
+
+- [x] Fase 1: base comum (`AGENTS.md`, regras unificadas, versionamento)
+- [x] Fase 2: `verify` e pre-push funcionando localmente; GitHub Actions criado, ainda não executado no GitHub
+- [x] Fase 3: skills em `.agents/skills/` (com links em `.claude/skills/`), três trilhas e `yarn review:pack`; reconhecidas pelo Claude; falta testar no Codex
+- [ ] Fase 4: prova real com Clientes, em Claude e Codex
+
+## Módulos
+
+| Módulo | Situação |
+|---|---|
+| Login, cadastro e onboarding | Integrados ao Supabase; falta o deep link de redefinição de senha (ADR 0003) |
+| Serviços | CRUD integrado; commits nesta branch |
+| Clientes | **Aprovado**: revisão independente, migration aplicada e teste do desenvolvedor em 22/12/2026 |
+| Equipe | Só local; spec aguardando aprovação |
+| Agendamentos | Só local; conflito de horário usa dados fictícios |
+| Configurações ("Mais") | **Aprovado**: revisão independente, migration aplicada e teste do desenvolvedor |
+| Financeiro | Fora da V1 como tela; só o faturamento do período na Home (decidido em 22/12/2026) |
+
+## Pendências de Clientes
+
+Reprovado em 22/12/2026 por dois revisores independentes, com 16 bloqueantes; o planejamento somou mais dois (C01 a C18), em `.sdd/features/clients-crud/5.regression_audit.md`.
+
+- [x] Plano aprovado pelo desenvolvedor em 22/12/2026; specs atualizadas antes do código
+- [x] C01 a C18, R01 a R06, V01 a V04 e W01 a W03 corrigidos, com 32 dos 39 critérios provados por teste
+- [x] `6.walkthrough.md` reescrito, com roteiro de teste e de migration
+- [x] Revisão independente aprovada na quinta rodada (código e provas automáticas)
+- [x] Migration aplicada e 7 critérios manuais confirmados pelo desenvolvedor em 22/12/2026
+
+## Pendências gerais
+
+- [ ] Exclusão de conta (`conta-v1`) precisa apagar a pasta de imagens da empresa; senão outra conta pode assumi-la
+- [ ] Fotos de clientes abrem para quem tiver o endereço exato; avaliar bucket privado antes do lançamento
+- [x] Serviços: gravação entre contas corrigida e aprovada na revisão (AC15 de `services-crud`)
+- [ ] Serviços: dá para fechar a janela durante o salvamento, e mudanças feitas nesse intervalo são ignoradas (mesmos casos de V01 e W01 em Clientes)
+- [ ] Serviços: criar `provas.json`; a feature ainda é tolerada como legado
+- [ ] Quem tem a conta criada, mas não concluiu a configuração inicial, reabre o app direto na Home (`src/app/index.tsx`); tratar na spec de Conta
+- [ ] Biometria consta como pronta em `SYSTEM_OVERVIEW.md`, `COMPONENTS_CATALOG.md` e `business-rules/auth.md`, mas o código não está no projeto; restou só a permissão no Android
+- [ ] Legado tolerado pelo `verify` em `scripts/verify-baseline.json`: 132 problemas (só pode diminuir)
+- [ ] `package-lock.json` está quebrado (`npm ci` falha) e sobra ao lado do `yarn.lock`; o CI usa Yarn. Avaliar remover
+- [ ] `.env` está versionado; avaliar retirar do Git
+- [ ] AJUSTE-001: JSON bruto do Supabase no Toast
+- [ ] `README.md` descreve uma fase antiga do projeto
+
+## Ordem sugerida
+
+Harness → Clientes → limpeza no logout e migrations → Configurações e horários → Equipe → Agendamentos e Home → Página de agendamento → Conta (Google/Apple, senha por link, exclusão) → Planos → Lançamento → Lembretes pelo WhatsApp (depois do lançamento). Acompanhamento em `.sdd/v1/index.html`, página Andamento: ao concluir uma tarefa, atualize `etapas` em `v1.json` e rode `node .sdd/v1/build.mjs`
