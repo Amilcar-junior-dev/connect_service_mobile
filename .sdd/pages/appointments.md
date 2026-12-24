@@ -42,3 +42,4 @@
 
 ## 📜 Histórico de Atualizações
 - **2026-08-23**: Mapeamento inicial da tela de agendamentos.
+- 22/12/2026 - A tela passa a buscar clientes e serviços ao abrir, e o cliente cadastrado por ela é selecionado pelo ViewModel.
