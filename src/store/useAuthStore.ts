@@ -29,7 +29,7 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
-// Agenda e equipe ainda só existem no aparelho: sair as apaga de vez
+// A agenda ainda só existe no aparelho: sair a apaga de vez
 function clearAccountData() {
   bumpAccountVersion();
   useClientStore.getState().clearClients();

@@ -34,6 +34,7 @@ jest.mock('react-native-mmkv', () => {
 jest.mock('expo-router', () => ({
   router: {
     push: jest.fn(),
+    navigate: jest.fn(),
     replace: jest.fn(),
     back: jest.fn(),
   },

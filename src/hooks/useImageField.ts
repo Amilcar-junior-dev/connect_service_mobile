@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-import { companyService } from '~/services/companyService';
+import { companyService, ImageKind } from '~/services/companyService';
 import { remoteImage } from '~/utils/remoteImage';
 
 interface Draft {
@@ -11,7 +11,7 @@ interface Draft {
 }
 
 interface ImageFieldOptions {
-  kind: 'logo' | 'cover' | 'avatar';
+  kind: ImageKind;
   savedUrl: string | null;
 }
 

@@ -513,7 +513,7 @@ describe('folgas', () => {
     await waitFor(() => expect(screen.getByText('05/01/2099, dia inteiro')).toBeTruthy());
     expect(blockService.createBlock).toHaveBeenCalledWith({
       start_date: '2099-01-05', end_date: '2099-01-05', start_time: null, end_time: null, reason: null,
-    });
+    }, undefined);
     expect(field('DD/MM/AAAA').props.value).toBe('');
   });
 
@@ -653,5 +653,8 @@ it('[TDD-31] sair explica o que fica e o que se perde', async () => {
   await setup();
   await open('Sair');
   await fireEvent.press(screen.getByText('Confirmar Logout'));
-  expect(jest.mocked(Alert.alert).mock.calls[0][1]).toContain('Serviços e clientes continuam salvos');
+  const message = jest.mocked(Alert.alert).mock.calls[0][1];
+  expect(message).toContain('Equipe, serviços e clientes continuam salvos');
+  // Só os agendamentos se perdem
+  expect(message).toMatch(/Já os agendamentos ainda ficam só neste aparelho e serão apagados/);
 });

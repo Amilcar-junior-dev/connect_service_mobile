@@ -6,25 +6,22 @@ import { getCompanyId } from './currentCompany';
 const COLUMNS = 'id, start_date, end_date, start_time, end_time, reason';
 
 export const scheduleBlockService = {
-  /** Folgas da empresa toda que ainda não terminaram, da mais próxima para a mais distante. */
-  async fetchBlocks(today: string): Promise<ScheduleBlock[]> {
+  /** Folgas que ainda não terminaram, da mais próxima para a mais distante. Sem profissional, só as da empresa toda. */
+  async fetchBlocks(today: string, employeeId?: string): Promise<ScheduleBlock[]> {
     const companyId = await getCompanyId();
-    const { data, error } = await supabase
-      .from('schedule_blocks')
-      .select(COLUMNS)
-      .eq('company_id', companyId)
-      .is('employee_id', null)
+    const blocks = supabase.from('schedule_blocks').select(COLUMNS).eq('company_id', companyId);
+    const { data, error } = await (employeeId ? blocks.eq('employee_id', employeeId) : blocks.is('employee_id', null))
       .gte('end_date', today)
       .order('start_date', { ascending: true });
     if (error) throw error;
     return data;
   },
 
-  async createBlock(block: Omit<ScheduleBlock, 'id'>): Promise<ScheduleBlock> {
+  async createBlock(block: Omit<ScheduleBlock, 'id'>, employeeId?: string): Promise<ScheduleBlock> {
     const companyId = await getCompanyId();
     const { data, error } = await supabase
       .from('schedule_blocks')
-      .insert({ ...block, company_id: companyId })
+      .insert({ ...block, company_id: companyId, employee_id: employeeId ?? null })
       .select(COLUMNS)
       .single();
     if (error) throw error;

@@ -194,11 +194,11 @@ describe('useAuthStore', () => {
       ['outra conta entrar', () => __triggerAuthStateChange('SIGNED_IN', sessionOf('b@example.com'))],
     ])('[TDD-04] apaga agenda, equipe e configuração inicial ao %s', (_name, change) => {
       useAppointmentStore.setState({ appointments: [{ id: '1' } as never] });
-      useEmployeeStore.setState({ employees: [{ id: '1', name: 'Léo', email: '' }] });
+      useEmployeeStore.setState({ employees: [{ id: '1', name: 'Léo' } as never], isFresh: true });
       useOnboardingStore.setState({ firstName: 'Ana', avatarUrl: 'https://x/a.jpg', isOnboardingCompleted: true });
       change();
       expect(useAppointmentStore.getState().appointments).toEqual([]);
-      expect(useEmployeeStore.getState().employees).toEqual([]);
+      expect(useEmployeeStore.getState()).toMatchObject({ employees: [], isFresh: false });
       expect(useOnboardingStore.getState()).toMatchObject({
         firstName: '',
         avatarUrl: '',

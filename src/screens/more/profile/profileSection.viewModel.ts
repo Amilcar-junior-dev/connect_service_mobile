@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Alert, Keyboard } from 'react-native';
 
 import { useAppForm } from '~/hooks/useAppForm';
+import { useImageField } from '~/hooks/useImageField';
 import { Company, CompanyProfile } from '~/models/company.model';
 import { companyService } from '~/services/companyService';
 import { getAccountVersion } from '~/store/accountVersion';
@@ -10,7 +11,6 @@ import { formatPhone, normalizePhone } from '~/utils/phone';
 
 import { useSectionSave } from '../useSectionSave';
 import { ProfileForm, ProfileSchema } from './profileSection.schema';
-import { useImageField } from './useImageField';
 
 const UNIQUE_VIOLATION = '23505';
 const SLUG_TAKEN = 'Este endereço já está em uso';

@@ -4,12 +4,8 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Exit from '~/assets/svg/Exit.svg';
-import Peoples from '~/assets/svg/Peoples.svg';
-import Plus from '~/assets/svg/Plus.svg';
-import { CardUser } from '~/components/cardUser/CardUser.view';
 import { FormScrollContainer } from '~/components/formScroll/FormScrollContainer';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
-import { ResearchBar } from '~/components/researchBar/ResearchBar.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 
 import { BlocksSection } from './blocks/BlocksSection.view';
@@ -18,6 +14,7 @@ import { HoursSection } from './hours/HoursSection.view';
 import { SectionKey, useMoreScreenViewModel } from './moreScreen.viewModel';
 import { ProfileSection } from './profile/ProfileSection.view';
 import { RetryMessage } from './RetryMessage.view';
+import { TeamSection } from './team/TeamSection.view';
 
 export function MoreScreen() {
   const { colors, vars } = useActiveTheme();
@@ -60,52 +57,7 @@ export function MoreScreen() {
               )
             )}
 
-            <MoreDropdown
-              title="Funcionários"
-              icon={<Peoples color={colors?.ink} width={22} height={22} />}
-              isOpen={vm.openSection === 'funcionarios'}
-              onPress={() => vm.toggleSection('funcionarios')}
-            >
-              <View className={`gap-y-4`}>
-                {/* Search Bar */}
-                <View className={`flex-row items-center mb-1`}>
-                  <ResearchBar
-                    data={vm.employees}
-                    onFilter={vm.setFilteredEmployees}
-                    placeholder={`Pesquisar funcionário`}
-                    filterKeys={[`name`, `email`]}
-                  />
-                </View>
-
-                {/* Add Employee Button */}
-                <TouchableOpacity
-                  onPress={vm.openEmployeeModal}
-                  activeOpacity={0.7}
-                  className={`flex-row items-center py-2 self-start active:opacity-80`}
-                >
-                  <Plus color={colors?.ink} width={16} height={16} />
-                  <Text className={`text-ink text-sm font-bold font-robotoBold ml-2`}>
-                    Adicionar funcionário
-                  </Text>
-                </TouchableOpacity>
-
-                {/* Employees Cards List */}
-                <View className={`w-full gap-y-1`}>
-                  {vm.filteredEmployees?.map((employee) => (
-                    <CardUser
-                      key={employee.id}
-                      name={employee.name}
-                      imageUrl={employee.imageUrl}
-                    />
-                  ))}
-                  {vm.filteredEmployees?.length === 0 && (
-                    <Text className={`text-muted text-sm font-robotoRegular text-center mt-2`}>
-                      Nenhum funcionário encontrado
-                    </Text>
-                  )}
-                </View>
-              </View>
-            </MoreDropdown>
+            <TeamSection {...section('equipe')} />
 
             <MoreDropdown
               title="Sair"

@@ -106,7 +106,7 @@ describe('[TDD-11] folgas sempre filtradas pela empresa', () => {
   it('[TDD-11] cria na empresa da conta', async () => {
     const calls = mockTables({ data: { id: 'block-1', ...block }, error: null });
     await scheduleBlockService.createBlock(block);
-    expect(calls[0]).toEqual(['insert', { ...block, company_id: 'company-1' }]);
+    expect(calls[0]).toEqual(['insert', { ...block, company_id: 'company-1', employee_id: null }]);
   });
 
   it('[TDD-11] exclui só da empresa da conta', async () => {

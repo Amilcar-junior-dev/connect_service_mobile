@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { FormProvider } from 'react-hook-form';
 import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
@@ -7,23 +7,34 @@ import Trash from '~/assets/svg/Trash.svg';
 import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
 import { TimePickerModal } from '~/components/modals/timePicker/TimePickerModal.view';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
+import { SaveButton } from '~/components/saveButton/SaveButton.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 
 import { Chip } from '../Chip.view';
 import { RetryMessage } from '../RetryMessage.view';
-import { SaveButton } from '../SaveButton.view';
 import { SectionProps } from '../section.types';
 import { TimeButton } from '../TimeButton.view';
 import { describeBlock, useBlocksSectionViewModel } from './blocksSection.viewModel';
 
-export function BlocksSection({ isOpen, onToggle }: Omit<SectionProps, 'company'>) {
+interface BlocksSectionProps extends Omit<SectionProps, 'company'> {
+  /** Sem ele, as folgas valem para a empresa toda. */
+  employeeId?: string;
+  title?: string;
+  onDirtyChange?: (isDirty: boolean) => void;
+}
+
+export function BlocksSection({ isOpen, onToggle, employeeId, title = 'Folgas e bloqueios', onDirtyChange }: BlocksSectionProps) {
   const { colors } = useActiveTheme();
-  const vm = useBlocksSectionViewModel();
+  const vm = useBlocksSectionViewModel(employeeId);
+
+  useEffect(() => {
+    onDirtyChange?.(vm.isDirty);
+  }, [vm.isDirty, onDirtyChange]);
 
   return (
     <>
       <MoreDropdown
-        title="Folgas e bloqueios"
+        title={title}
         icon={<Calendar color={colors.ink} width={22} height={22} />}
         isOpen={isOpen}
         onPress={onToggle}

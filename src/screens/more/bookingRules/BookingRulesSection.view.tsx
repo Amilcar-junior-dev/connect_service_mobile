@@ -3,10 +3,10 @@ import { Text, View } from 'react-native';
 
 import PageAgendLink from '~/assets/svg/PageAgendLink.svg';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
+import { SaveButton } from '~/components/saveButton/SaveButton.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 
 import { Chip } from '../Chip.view';
-import { SaveButton } from '../SaveButton.view';
 import { SectionProps } from '../section.types';
 import { RULE_FIELDS, useBookingRulesSectionViewModel } from './bookingRulesSection.viewModel';
 

@@ -3,13 +3,10 @@ import { Alert } from 'react-native';
 
 import { router } from 'expo-router';
 
-import { Employee } from '~/models/employee.model';
 import { useAuthStore } from '~/store/useAuthStore';
 import { useCompanyStore } from '~/store/useCompanyStore';
-import { useEmployeeStore } from '~/store/useEmployeeStore';
-import { useModalStore } from '~/store/useModalStore';
 
-export type SectionKey = 'dados' | 'horarios' | 'folgas' | 'link' | 'funcionarios' | 'sair';
+export type SectionKey = 'dados' | 'horarios' | 'folgas' | 'link' | 'equipe' | 'sair';
 
 export function useMoreScreenViewModel() {
   const [openSection, setOpenSection] = useState<SectionKey | null>(null);
@@ -19,10 +16,6 @@ export function useMoreScreenViewModel() {
   const hasLoadError = useCompanyStore((state) => state.hasLoadError);
   const fetchCompany = useCompanyStore((state) => state.fetchCompany);
 
-  const employees = useEmployeeStore((state) => state.employees);
-  const [filteredEmployees, setFilteredEmployees] = useState<Employee[]>(employees);
-  const openModal = useModalStore((state) => state.openModal);
-
   // Busca ao abrir a tela e quando outra conta entra
   useEffect(() => {
     fetchCompany();
@@ -31,7 +24,7 @@ export function useMoreScreenViewModel() {
   const handleLogout = useCallback(() => {
     Alert.alert(
       'Sair da conta',
-      'Serviços e clientes continuam salvos na sua conta. Já os agendamentos e a equipe ainda ficam só neste aparelho e serão apagados. Deseja sair?',
+      'Equipe, serviços e clientes continuam salvos na sua conta. Já os agendamentos ainda ficam só neste aparelho e serão apagados. Deseja sair?',
       [
         { text: 'Cancelar', style: 'cancel' },
         {
@@ -54,9 +47,5 @@ export function useMoreScreenViewModel() {
     hasLoadError,
     fetchCompany,
     handleLogout,
-    employees,
-    filteredEmployees,
-    setFilteredEmployees,
-    openEmployeeModal: () => openModal('EMPLOYEE'),
   };
 }
