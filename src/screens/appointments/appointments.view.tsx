@@ -38,8 +38,8 @@ export default function ApointmentScreen() {
     const clientsList = useMemo<CustomSelectOption[]>(() => {
         return storeClients.map(c => ({
             id: c.id,
-            label: `${c.first_name} ${c.last_name || ''}`.trim(),
-            img: c.profile_photo,
+            label: c.name,
+            img: c.avatar_url ?? undefined,
         }));
     }, [storeClients]);
 
@@ -93,7 +93,7 @@ export default function ApointmentScreen() {
             <View style={[vars]} className={`flex-1 bg-surface pl-4 pr-4`}>
                 <SafeAreaView className={`flex-1`}>
                     <View className={`w-full flex-row items-center justify-center relative`}>
-                        <Text className={`text-lg font-semibold`}>Novo Agendamento</Text>
+                        <Text className={`text-lg font-semibold text-ink`}>Novo Agendamento</Text>
                     </View>
 
                     <ScrollView className={`flex-1 mt-4`} contentContainerStyle={{paddingBottom: 50}} showsVerticalScrollIndicator={false}>
@@ -107,7 +107,7 @@ export default function ApointmentScreen() {
                                         placeholder="Selecione uma opção"
                                         leftIcon="User"
                                         rightActionIcon="Contact"
-                                        onRightActionPress={() => openModal?.("CLIENT")}
+                                        onRightActionPress={vm.handleNewClient}
                                         options={clientsList}
                                         onSelect={onChange}
                                         selectedValue={selectedClient}
@@ -307,9 +307,9 @@ export default function ApointmentScreen() {
                              {/* Botão de Salvar Agendamento */}
                              <TouchableOpacity
                                  onPress={vm.onSubmit}
-                                 className={`bg-tintBlue h-12 items-center justify-center rounded-xl mb-10 s`}
+                                 className={`bg-action h-12 items-center justify-center rounded-xl mb-10`}
                              >
-                                 <Text className={`font-bold text-ink text-base`}>
+                                 <Text className={`font-bold text-onAction text-base`}>
                                      Salvar Agendamento
                                  </Text>
                              </TouchableOpacity>

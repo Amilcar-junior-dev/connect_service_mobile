@@ -11,7 +11,7 @@ Este arquivo registra as decisões arquiteturais relacionadas à implementação
 * **Autor**: Antigravity
 
 ### Contexto
-O componente [CustomSelectDropdown.view.tsx](file:///Users/junioroliveira/Documents/Junior/ProjetosSoftware/connect_service_mobile/src/components/inputs/selectInput/CustomSelectDropdown.view.tsx) foi projetado para renderizar listas de seleção de forma dinâmica. Originalmente, o componente aceitava apenas a interface rígida `CustomSelectOption` contendo propriedades como `price` e `duration`, acoplando o componente de formulário ao domínio de Serviços/Agendamentos.
+O componente [CustomSelectDropdown.view.tsx](../../src/components/inputs/selectInput/CustomSelectDropdown.view.tsx) foi projetado para renderizar listas de seleção de forma dinâmica. Originalmente, o componente aceitava apenas a interface rígida `CustomSelectOption` contendo propriedades como `price` e `duration`, acoplando o componente de formulário ao domínio de Serviços/Agendamentos.
 
 Isso causava perda de type safety e autocomplete nos locais onde o dropdown era consumido (como na seleção de Clientes ou Categorias), pois propriedades customizadas não tipadas na interface dependiam de propriedades dinâmicas soltas ou de castings manuais e inseguros (e.g., `(item as Categoria).nome`).
 
@@ -51,7 +51,7 @@ Com isso, o componente pai (consumidor) recupera o item selecionado mantendo a a
 * **Autor**: Antigravity
 
 ### Contexto
-O componente [CustomTextInput.view.tsx](file:///Users/junioroliveira/Documents/Junior/ProjetosSoftware/connect_service_mobile/src/components/inputs/textInput/CustomTextInput.view.tsx) foi originalmente projetado com uma dependência acoplada e rígida do React Hook Form (executando `useFormContext()` obrigatoriamente). Isso impedia que o componente fosse usado em fluxos simples de busca, filtros de dados (como na barra de pesquisa `ResearchBar`) ou modais rápidas que não necessitam de um formulário completo, forçando o desenvolvedor a envolver esses elementos em instâncias complexas e desnecessárias de `FormProvider`.
+O componente [CustomTextInput.view.tsx](../../src/components/inputs/textInput/CustomTextInput.view.tsx) foi originalmente projetado com uma dependência acoplada e rígida do React Hook Form (executando `useFormContext()` obrigatoriamente). Isso impedia que o componente fosse usado em fluxos simples de busca, filtros de dados (como na barra de pesquisa `ResearchBar`) ou modais rápidas que não necessitam de um formulário completo, forçando o desenvolvedor a envolver esses elementos em instâncias complexas e desnecessárias de `FormProvider`.
 
 ### Alternativas Consideradas
 1. **Criar dois componentes separados de input**: Um componente `ControlledTextInput` acoplado ao React Hook Form e outro `StandaloneTextInput` para uso puro.
@@ -80,7 +80,7 @@ Em relação à estratégia de testes unitários:
 * **Autor**: Antigravity
 
 ### Contexto
-O componente [CustomSelectDropdown.view.tsx](file:///Users/junioroliveira/Documents/Junior/ProjetosSoftware/connect_service_mobile/src/components/inputs/selectInput/CustomSelectDropdown.view.tsx) foi projetado para renderizar listas de seleção customizadas. No entanto, embora a propriedade `renderItem` estivesse definida na tipagem do componente, ela era ignorada na View, forçando um layout fixo composto apenas por `item.label` e um ícone pré-definido. Adicionalmente, as propriedades de ícones do componente (`leftIcon`, `cardIcon`, `rightActionIcon`) eram limitadas a strings fixas de um enum restrito.
+O componente [CustomSelectDropdown.view.tsx](../../src/components/inputs/selectInput/CustomSelectDropdown.view.tsx) foi projetado para renderizar listas de seleção customizadas. No entanto, embora a propriedade `renderItem` estivesse definida na tipagem do componente, ela era ignorada na View, forçando um layout fixo composto apenas por `item.label` e um ícone pré-definido. Adicionalmente, as propriedades de ícones do componente (`leftIcon`, `cardIcon`, `rightActionIcon`) eram limitadas a strings fixas de um enum restrito.
 
 ### Alternativas Consideradas
 1. **Manter o layout estático**: Forçar o desenvolvedor a usar o layout simples de label/ícone e criar outros componentes de dropdown caso precisasse exibir dados adicionais (como preço e tempo de serviço).
@@ -104,7 +104,7 @@ Isso corrige o comportamento do componente e garante que o dropdown possa ser pe
 * **Autor**: Antigravity
 
 ### Contexto
-O componente [CustomToggle.view.tsx](file:///Users/junioroliveira/Documents/Junior/ProjetosSoftware/connect_service_mobile/src/components/inputs/toggle/CustomToggle.view.tsx) foi avaliado com duas limitações:
+O componente [CustomToggle.view.tsx](../../src/components/inputs/toggle/CustomToggle.view.tsx) foi avaliado com duas limitações:
 1. **Falta de Legenda Integrada**: O componente renderizava apenas a chave visual do switch, obrigando o desenvolvedor a criar containers flex externos com legendas `<Text>` em cada tela de consumo.
 2. **Contraste Inconsistente no Tema Escuro**: O estado ativo (ON) utilizava um tom de verde escuro fixado em fallback que apresentava baixíssimo contraste sobre o fundo escuro do aplicativo.
 

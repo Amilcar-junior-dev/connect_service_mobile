@@ -23,6 +23,12 @@ const supabaseStorage = {
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL ?? '';
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '';
 
+/** Apaga a sessão salva no aparelho sem depender da internet. */
+export const clearStoredSession = (): void => storage.clearAll();
+
+/** Há sessão salva, mesmo que ainda não tenha sido possível renová-la. */
+export const hasStoredSession = (): boolean => storage.getAllKeys().length > 0;
+
 // Cliente Supabase 100% Typesafe agindo como Query Builder Nativo
 export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
   auth: {

@@ -35,7 +35,7 @@ export function ModalRecoverPassword({ data }: RecoverPasswordModalProps) {
       modalStyle={{
         borderTopLeftRadius: 25,
         borderTopRightRadius: 25,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
       }}
       scrollViewProps={{
         showsVerticalScrollIndicator: false,
@@ -75,14 +75,14 @@ export function ModalRecoverPassword({ data }: RecoverPasswordModalProps) {
 
         <TouchableOpacity
           onPress={vm.onSubmit}
-          className={`bg-tabBar h-12 items-center justify-center rounded-xl mt-4 shadow-sm`}
+          className={`bg-action h-12 items-center justify-center rounded-xl mt-4 shadow-sm`}
           disabled={vm.isLoading}
           activeOpacity={0.8}
         >
           {vm.isLoading ? (
-            <ActivityIndicator color={colors.surface} />
+            <ActivityIndicator color={colors.onAction} />
           ) : (
-            <Text className={`font-bold text-surface text-base`}>Recuperar</Text>
+            <Text className={`font-bold text-onAction text-base`}>Recuperar</Text>
           )}
         </TouchableOpacity>
 

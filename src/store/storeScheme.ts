@@ -1,1 +1,1 @@
-export type ModalType = 'SERVICE' | 'CLIENT' | 'FILTER' | 'SELECT_DATE_TIME' | 'EMPLOYEE' | 'RECOVER_PASSWORD' | null;
+export type ModalType = 'SERVICE' | 'CLIENT' | 'CLIENT_PROFILE' | 'FILTER' | 'SELECT_DATE_TIME' | 'EMPLOYEE' | 'RECOVER_PASSWORD' | null;

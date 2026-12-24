@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 
 import { useActiveTheme } from '~/hooks/colorScheme';
 import useResetPasswordViewModel from './resetPassword.viewModel';
-import LogoConnect from '~/assets/svg/LogoConnect.svg';
+import { Logo } from '~/components/logo/Logo.view';
 import Eye from '~/assets/svg/Eye.svg';
 import CloseEye from '~/assets/svg/CloseEye.svg';
 import { FormScrollContainer } from '~/components/formScroll/FormScrollContainer';
@@ -29,7 +29,7 @@ export const ResetPasswordView: React.FC<ReturnType<typeof useResetPasswordViewM
         <FormScrollContainer contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingBottom: 40 }}>
           
           <View className={ `items-center justify-center mb-8 mt-4` }>
-            <LogoConnect width={220} height={120} color={colors?.ink} />
+            <Logo width={220} height={120} />
           </View>
 
           <Text className={ `text-sm font-robotoMedium text-ink mb-6 text-center` }>
@@ -91,14 +91,14 @@ export const ResetPasswordView: React.FC<ReturnType<typeof useResetPasswordViewM
 
               <TouchableOpacity
                 onPress={onSubmit}
-                className={ `w-full bg-tabBar h-12 rounded-xl items-center justify-center mt-6 shadow-sm` }
+                className={ `w-full bg-action h-12 rounded-xl items-center justify-center mt-6 shadow-sm` }
                 disabled={isLoading}
                 activeOpacity={0.8}
               >
                 {isLoading ? (
-                  <ActivityIndicator color={colors?.surface} />
+                  <ActivityIndicator color={colors?.onAction} />
                 ) : (
-                  <Text className={ `text-base font-robotoBold text-surface font-bold` }>
+                  <Text className={ `text-base font-robotoBold text-onAction font-bold` }>
                     Salvar Nova Senha
                   </Text>
                 )}
@@ -108,11 +108,11 @@ export const ResetPasswordView: React.FC<ReturnType<typeof useResetPasswordViewM
                 onPress={() => {
                   router.replace('/login');
                 }}
-                className={ `w-full border border-tabBar h-12 rounded-xl items-center justify-center` }
+                className={ `w-full border border-action h-12 rounded-xl items-center justify-center` }
                 disabled={isLoading}
                 activeOpacity={0.8}
               >
-                <Text className={ `text-base font-robotoBold text-tabBar font-bold` }>
+                <Text className={ `text-base font-robotoBold text-action font-bold` }>
                   Voltar para o Login
                 </Text>
               </TouchableOpacity>

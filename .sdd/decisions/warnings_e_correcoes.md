@@ -28,8 +28,8 @@ O aviso `VirtualizedLists should never be nested inside plain ScrollViews with t
 Optou-se pela **Alternativa 3 (Substituir FlatLists por ScrollView + Map nos dropdowns)**.
 
 As modificações efetuadas foram:
-* Em [TimeSelectDropdown.view.tsx](file:///Users/junioroliveira/Documents/Junior/ProjetosSoftware/connect_service_mobile/src/components/inputs/timeSelect/TimeSelectDropdown.view.tsx), as listas de horas e minutos foram alteradas de `FlatList` para `ScrollView`, com mapeamento do array e a propriedade `contentOffset` para manter o comportamento de offset inicial (`initialScrollIndex`).
-* Em [CustomSelectDropdown.view.tsx](file:///Users/junioroliveira/Documents/Junior/ProjetosSoftware/connect_service_mobile/src/components/inputs/selectInput/CustomSelectDropdown.view.tsx), o container de opções foi modificado de `FlatList` para `ScrollView`, tratando a lista de resultados vazios de forma declarativa e mapeando os itens com `.map`.
+* Em [TimeSelectDropdown.view.tsx](../../src/components/inputs/timeSelect/TimeSelectDropdown.view.tsx), as listas de horas e minutos foram alteradas de `FlatList` para `ScrollView`, com mapeamento do array e a propriedade `contentOffset` para manter o comportamento de offset inicial (`initialScrollIndex`).
+* Em [CustomSelectDropdown.view.tsx](../../src/components/inputs/selectInput/CustomSelectDropdown.view.tsx), o container de opções foi modificado de `FlatList` para `ScrollView`, tratando a lista de resultados vazios de forma declarativa e mapeando os itens com `.map`.
 * Em ambos os componentes, mantivemos as propriedades de snapping e o mesmo design visual e funcional, sem alterar a interface de uso.
 
 ### Consequências

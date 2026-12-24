@@ -3,6 +3,7 @@ import useRegisterViewModel from './useRegisterViewModel';
 import { supabase } from '~/lib/supabase';
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
+import { useAuthStore } from '~/store/useAuthStore';
 import { useToastStore } from '~/store/useToastStore';
 
 describe('useRegisterViewModel', () => {
@@ -106,5 +107,22 @@ describe('useRegisterViewModel', () => {
     expect(toastState.title).toBe('E-mail já Cadastrado');
     expect(toastState.description).toContain('já está cadastrado');
     expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it('[TDD-06] não cadastra enquanto a saída anterior não termina', async () => {
+    (supabase.auth.signUp as jest.Mock).mockClear();
+    useAuthStore.setState({ isSigningOut: true });
+    const { result } = await renderHook(() => useRegisterViewModel());
+    await act(async () => {
+      result.current.methods.setValue('email', 'novo@example.com');
+      result.current.methods.setValue('password', 'senha123');
+      result.current.methods.setValue('confirmPassword', 'senha123');
+    });
+    await act(async () => {
+      await result.current.onSubmit();
+    });
+    expect(result.current.isLoading).toBe(true);
+    expect(supabase.auth.signUp).not.toHaveBeenCalled();
+    await act(async () => useAuthStore.setState({ isSigningOut: false }));
   });
 });

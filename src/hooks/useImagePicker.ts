@@ -16,6 +16,7 @@ export function useImagePicker() {
         allowsEditing: false,
         aspect: [1, 1],
         quality: 0.7,
+        base64: true,
         
       });
 
@@ -28,7 +29,7 @@ export function useImagePicker() {
         return null;
       }
 
-      return file?.uri ;
+      return { uri: file?.uri as string, base64: file?.base64 };
     } catch (error) {
       Alert.alert('Erro', 'Não foi possível carregar a imagem.');
       return null;

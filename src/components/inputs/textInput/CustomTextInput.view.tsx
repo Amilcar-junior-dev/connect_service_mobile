@@ -4,7 +4,8 @@ import { useFormContext, Controller, FieldError } from 'react-hook-form';
 import { cn } from '~/utils/cx';
 import { TextInputComponentProps, leftIconType } from './customTextInput.scheme';
 import MaskInput from 'react-native-mask-input';
-import { currencyMaskDef } from '~/utils/masks';
+import { currencyMaskDef, phoneMask } from '~/utils/masks';
+import { formatPhone } from '~/utils/phone';
 
 import Calendar from '~/assets/svg/Calendar.svg';
 import Phone from '~/assets/svg/Phone.svg';
@@ -33,10 +34,6 @@ function CustomTextInput({
 
   const [isFocused, setIsFocused] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
-  
-  const phoneMask = [
-    '(', /\d/, /\d/, ')', ' ', /\d/, /\d/, /\d/, /\d/, /\d/, '-', /\d/, /\d/, /\d/, /\d/
-  ];
   
   const dateMask = [
     /\d/, /\d/, '/', /\d/, /\d/, '/', /\d/, /\d/, /\d/, /\d/
@@ -87,7 +84,7 @@ function CustomTextInput({
           className={cn(
             `flex-row w-full px-4 rounded-lg border bg-stone/20`,
             rest.multiline ? `h-24 py-2` : `h-12 items-center`,
-            inputError ? `border-danger` : isFocused ? `border border-tabBar` : `border-gray-300`
+            inputError ? `border-danger` : isFocused ? `border border-action` : `border-gray-300`
           )}
         >
           {leftIconExists && (
@@ -100,6 +97,8 @@ function CustomTextInput({
           )}
 
           <MaskInput
+            placeholderTextColor={colors?.muted}
+            {...rest}
             className={cn(
               `flex-grow text-base text-ink`, 
               leftIconExists ? `ml-2` : `ml-0`,
@@ -116,14 +115,14 @@ function CustomTextInput({
               rest.onFocus?.(e);
             }}
             onChangeText={(masked) => {
-              inputOnChange(masked);
+              // formatPhone tira o +55 que veio de um número colado
+              inputOnChange(maskType === 'phone' ? formatPhone(masked) : masked);
             }}
             value={inputValue}
             mask={getMask()}
             keyboardType={maskType === 'currency' || maskType === 'phone' ? 'numeric' : rest.keyboardType}
             textAlignVertical={rest.multiline ? 'top' : 'center'}
             secureTextEntry={isPasswordType && !passwordVisible}
-            {...rest}
           />
 
           {isPasswordType ? (

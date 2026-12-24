@@ -1,5 +1,5 @@
 -- 1. Criar a tabela de usuários públicos no esquema 'public'
-create table public.users (
+create table if not exists public.users (
   id uuid references auth.users on delete cascade primary key,
   email text not null,
   name text,
@@ -14,10 +14,12 @@ create table public.users (
 alter table public.users enable row level security;
 
 -- 3. Criar as políticas de segurança (Políticas RLS)
+drop policy if exists "Usuários podem ler seus próprios dados" on public.users;
 create policy "Usuários podem ler seus próprios dados"
   on public.users for select
   using ( auth.uid() = id );
 
+drop policy if exists "Usuários podem atualizar seus próprios dados" on public.users;
 create policy "Usuários podem atualizar seus próprios dados"
   on public.users for update
   using ( auth.uid() = id );
@@ -34,7 +36,7 @@ begin
   );
   return new;
 end;
-$$ language plpgsql security definer;
+$$ language plpgsql security definer set search_path = '';
 
 -- 5. Criar o Gatilho (Trigger) que escuta a tabela interna de cadastros e dispara a função acima
 create or replace trigger on_auth_user_created

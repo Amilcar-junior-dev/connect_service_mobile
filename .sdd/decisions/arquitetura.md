@@ -57,11 +57,11 @@ Surgiu a necessidade de adicionar uma nova interface de seleção exclusiva do t
 Evoluímos o componente genérico `CustomSelectDropdown` para suportar o tipo `typeDropdown: 'radioButton'`.
 
 As modificações realizadas foram:
-* Em [customSelectDropdown.scheme.ts](file:///Users/junioroliveira/Documents/Junior/ProjetosSoftware/connect_service_mobile/src/components/inputs/selectInput/customSelectDropdown.scheme.ts):
+* Em [customSelectDropdown.scheme.ts](../../src/components/inputs/selectInput/customSelectDropdown.scheme.ts):
   - Adicionado `'Reminder'` ao tipo `PickerIconNames`.
   - Adicionado `RADIOBUTTON = 'radioButton'` ao enum `typeSelectDropdown`.
   - Atualizado `typeDropdown` nas propriedades para suportar `'radioButton'`.
-* Em [CustomSelectDropdown.view.tsx](file:///Users/junioroliveira/Documents/Junior/ProjetosSoftware/connect_service_mobile/src/components/inputs/selectInput/CustomSelectDropdown.view.tsx):
+* Em [CustomSelectDropdown.view.tsx](../../src/components/inputs/selectInput/CustomSelectDropdown.view.tsx):
   - Importado o SVG `Reminder.svg` e mapeado nas `IconOptions`.
   - Adicionado o bloco condicional para renderizar o círculo do Radio Button (`typeDropdown === 'radioButton'`), estilizado com bordas arredondadas circulares (`rounded-full`) e preenchimento interno em `accent` quando selecionado.
 

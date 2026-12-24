@@ -1,13 +1,15 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
+import type { DayHours } from '~/models/company.model';
+import { remoteImage } from '~/utils/remoteImage';
 import { mmkvStorage } from './mmkvStorage';
 
-export interface DayHours {
-  active: boolean;
-  startHours: number;
-  startMinutes: number;
-  endHours: number;
-  endMinutes: number;
+
+interface CompanyProfile {
+  firstName?: string | null;
+  lastName?: string | null;
+  workplaceName?: string | null;
+  avatarUrl?: string | null;
 }
 
 export interface OnboardingState {
@@ -30,6 +32,8 @@ export interface OnboardingState {
   setStep3Data: (data: { workplaceName?: string; zipCode?: string; city?: string; state?: string; address?: string }) => void;
   setStep4Data: (data: { operatingHours: Record<string, DayHours> }) => void;
   setOnboardingCompleted: (completed: boolean) => void;
+  /** Preenche nome e foto com a empresa já configurada, ao entrar na conta. */
+  setCompanyProfile: (profile: CompanyProfile) => void;
   resetOnboarding: () => void;
 }
 
@@ -77,6 +81,14 @@ export const useOnboardingStore = create<OnboardingState>()(
         }),
       setStep4Data: (data) => set({ operatingHours: data.operatingHours }),
       setOnboardingCompleted: (completed) => set({ isOnboardingCompleted: completed }),
+      setCompanyProfile: (profile) =>
+        set({
+          firstName: profile.firstName ?? '',
+          lastName: profile.lastName ?? '',
+          workplaceName: profile.workplaceName ?? '',
+          avatarUrl: remoteImage(profile.avatarUrl),
+          isOnboardingCompleted: true,
+        }),
       resetOnboarding: () =>
         set({
           currentStep: 1,

@@ -23,6 +23,7 @@ import { useModalStore } from '~/store/useModalStore';
 interface LocalIconProps {
   width?: number;
   heigth?: number;
+  color?: string;
 }
 
 const CustomSelectDropdown = <T extends BaseSelectOption>({
@@ -59,22 +60,22 @@ const CustomSelectDropdown = <T extends BaseSelectOption>({
   
 
   const IconOptions = {
-    User:({width = 15, heigth = 15}: LocalIconProps)=>  <User color={colors?.ink} width={width} height={heigth}/>,
-    Contact:({width = 15, heigth = 15}: LocalIconProps)=>  <Contact color={colors?.ink}  width={width} height={heigth}/>,
-    ArrowDown:({width = 15, heigth = 15}: LocalIconProps)=>  <ArrowDown color={colors?.muted} width={width} height={heigth}/>,
-    Services:({width = 15, heigth = 15}: LocalIconProps)=>  <Services color={colors?.ink} width={width} height={heigth}/>,
-    Reminder:({width = 15, heigth = 15}: LocalIconProps)=>  <Reminder color={colors?.ink} width={width} height={heigth}/>,
-    Repeat:({width = 15, heigth = 15}: LocalIconProps)=>  <RepeatEvent color={colors?.ink} width={width} height={heigth}/>,
-    Category:({width = 15, heigth = 15}: LocalIconProps)=>  <Category color={colors?.ink} width={width} height={heigth}/>,
-    Search:({width = 15, heigth = 15}: LocalIconProps)=>  null,
-    ChevronDown:({width = 15, heigth = 15}: LocalIconProps)=>  null,
-    UserPlus:({width = 15, heigth = 15}: LocalIconProps)=>  null,
+    User:({width = 15, heigth = 15, color}: LocalIconProps)=>  <User color={color ?? colors?.ink} width={width} height={heigth}/>,
+    Contact:({width = 15, heigth = 15, color}: LocalIconProps)=>  <Contact color={color ?? colors?.ink}  width={width} height={heigth}/>,
+    ArrowDown:({width = 15, heigth = 15, color}: LocalIconProps)=>  <ArrowDown color={color ?? colors?.muted} width={width} height={heigth}/>,
+    Services:({width = 15, heigth = 15, color}: LocalIconProps)=>  <Services color={color ?? colors?.ink} width={width} height={heigth}/>,
+    Reminder:({width = 15, heigth = 15, color}: LocalIconProps)=>  <Reminder color={color ?? colors?.ink} width={width} height={heigth}/>,
+    Repeat:({width = 15, heigth = 15, color}: LocalIconProps)=>  <RepeatEvent color={color ?? colors?.ink} width={width} height={heigth}/>,
+    Category:({width = 15, heigth = 15, color}: LocalIconProps)=>  <Category color={color ?? colors?.ink} width={width} height={heigth}/>,
+    Search:({width = 15, heigth = 15, color}: LocalIconProps)=>  null,
+    ChevronDown:({width = 15, heigth = 15, color}: LocalIconProps)=>  null,
+    UserPlus:({width = 15, heigth = 15, color}: LocalIconProps)=>  null,
   };
 
-  const renderIcon = (icon: PickerIconNames | ReactNode | null | undefined, width = 15, height = 15) => {
+  const renderIcon = (icon: PickerIconNames | ReactNode | null | undefined, width = 15, height = 15, color?: string) => {
     if (!icon) return null;
     if (typeof icon === 'string' && icon in IconOptions) {
-      return IconOptions[icon as keyof typeof IconOptions]({ width, heigth: height });
+      return IconOptions[icon as keyof typeof IconOptions]({ width, heigth: height, color });
     }
     return icon as ReactNode;
   };
@@ -93,7 +94,7 @@ const CustomSelectDropdown = <T extends BaseSelectOption>({
           activeOpacity={0.7}
           className={cn(
             `flex-1 h-12 flex-row items-center px-4 rounded-lg border bg-stone/20`,
-            error ? `border-danger` : vm?.isOpen ? `border-tabBar/50` : `border-stone`
+            error ? `border-danger` : vm?.isOpen ? `border-action/50` : `border-stone`
           )}
         >
           {leftIcon && !vm?.getSelectedImage() && (
@@ -130,9 +131,10 @@ const CustomSelectDropdown = <T extends BaseSelectOption>({
         {rightActionIcon && (
           <TouchableOpacity
             onPress={onRightActionPress}
+            testID={`select-${label}-action`}
             className={`bg-accent p-3 rounded-full shadow-sm active:opacity-80 items-center justify-center`}
           >
-            {renderIcon(rightActionIcon, 15, 15)}
+            {renderIcon(rightActionIcon, 15, 15, colors.onAccent)}
           </TouchableOpacity>
         )}
       </View>

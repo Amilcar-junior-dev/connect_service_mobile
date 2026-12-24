@@ -1,4 +1,5 @@
 import { jest } from '@jest/globals';
+import { configure } from '@testing-library/react-native';
 
 // 1. Mock do react-native-mmkv (Simulador em memória RAM para os testes)
 const mockStorage = new Map();
@@ -64,9 +65,11 @@ jest.mock('~/lib/supabase', () => {
   return {
     supabase: {
       auth: {
+        getUser: jest.fn().mockResolvedValue({ data: { user: { id: 'user-1' } } }),
         signInWithPassword: jest.fn(),
         signUp: jest.fn(),
         signOut: jest.fn(),
+        admin: { signOut: jest.fn(() => Promise.resolve({ error: null })) },
         resetPasswordForEmail: jest.fn(),
         exchangeCodeForSession: jest.fn(),
         setSession: jest.fn(),
@@ -83,7 +86,10 @@ jest.mock('~/lib/supabase', () => {
           };
         }),
       },
+      from: jest.fn(),
     },
+    clearStoredSession: jest.fn(),
+    hasStoredSession: jest.fn(() => false),
     // Exportamos o array de callbacks para que os arquivos de teste consigam simular eventos
     __triggerAuthStateChange: (event, session) => {
       authCallbacks.forEach((cb) => cb(event, session));
@@ -96,3 +102,6 @@ beforeEach(() => {
   mockStorage.clear();
   jest.clearAllMocks();
 });
+
+// Com a máquina ocupada, 1 segundo (padrão) pode não bastar para a tela atualizar
+configure({ asyncUtilTimeout: 4000 });

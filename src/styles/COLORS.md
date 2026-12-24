@@ -24,6 +24,8 @@ Ou seja: o nome responde a “**que tipo de cor é essa no layout?**”, não a 
 | `stone` | Estados desabilitados, neutros intermediários | *Stone* sugere cinza material, neutro sem carregar “erro” ou “link”. |
 | `tabBar` | Fundo da barra de abas / dock escuro | Nome **específico** onde o token tem contexto fixo (só aquela peça). |
 | `accent` | Ações, links, destaques, estados “ativo” em azul claro | *Accent* = cor de ênfase da marca, sem dizer “botão” ou “primaryBlue”. |
+| `action` / `onAction` | Botão principal e o texto sobre ele; texto e borda do botão secundário | Muda com o tema: azul-marinho no claro, azul-claro no escuro. |
+| `onAccent` | Texto e ícone sobre `accent` | Escuro nos dois temas, porque branco sobre `accent` não é legível. |
 | `accentDeep` | Variação mais escura do azul (contraste, hierarquia com `accent`) | *Deep* indica o mesmo “eixo” cromático, tom mais fechado. |
 | `tintBlue` / `tintGreen` | Fundos suaves, chips, lembretes visuais leves | *Tint* deixa claro que é **lavado**, não cor saturada de ação. |
 | `forest` | Verde escuro para ícones ou detalhes (ex. contexto financeiro) | Nome evoca o tom verde profundo sem amarrar a “texto” ou “card”. |
@@ -52,6 +54,9 @@ Ou seja: o nome responde a “**que tipo de cor é essa no layout?**”, não a 
 | `--color-muted` | `muted` | `bg-muted`, `text-muted` |
 | `--color-stone` | `stone` | `text-stone`, `border-stone` |
 | `--color-tab-bar` | `tabBar` | `bg-tabBar` |
+| `--color-action` | `action` | `bg-action`, `text-action`, `border-action` |
+| `--color-on-action` | `onAction` | `text-onAction` |
+| `--color-on-accent` | `onAccent` | `text-onAccent` |
 | `--color-accent` | `accent` | `bg-accent`, `text-accent`, `border-accent` |
 | `--color-accent-deep` | `accentDeep` | `text-accentDeep` |
 | `--color-tint-blue` | `tintBlue` | `bg-tintBlue` |

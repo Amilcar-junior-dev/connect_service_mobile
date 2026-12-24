@@ -15,6 +15,7 @@ export function CustomToggle({
   containerClass,
   label,
   labelClass,
+  accessibilityLabel,
 }: CustomToggleProps) {
   const vm = useCustomToggleViewModel({ value, onValueChange });
 
@@ -22,6 +23,9 @@ export function CustomToggle({
     <TouchableOpacity
       activeOpacity={0.8}
       onPress={vm.handlePress}
+      accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ checked: value }}
     >
       <Animated.View
         style={vm.animatedContainerStyle}
