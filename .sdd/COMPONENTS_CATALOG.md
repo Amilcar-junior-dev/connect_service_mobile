@@ -44,6 +44,14 @@ Este catálogo documenta os componentes de interface e padrões visuais já cria
 - **Uso:** Seções de "Mais". `isOpen` e `onPress` ficam no ViewModel; `badge` mostra um aviso curto, visível também fechada.
 - **Atenção:** o conteúdo continua montado quando fechado. Abra modais fora dele.
 
+### Botão de salvar: `SaveButton`
+- **Caminho:** `~/components/saveButton/SaveButton.view`
+- Mostra o carregamento e bloqueia enquanto grava (`isSaving`, `disabled`).
+
+### Semana com expediente e intervalo: `WeekEditor`
+- **Caminho:** `~/screens/more/hours/WeekEditor.view`, com o rascunho de `useWeekDraft`
+- Usado pela empresa e por cada profissional; a validação é recebida pelo rascunho.
+
 ### 2. `FormScrollContainer`
 - **Caminho:** `~/components/formScroll/FormScrollContainer`
 - **Uso:** Container com scroll responsivo que trata automaticamente o teclado (`KeyboardAvoidingView`).
@@ -65,7 +73,7 @@ Todas as modais da aplicação usam o `react-native-modalize` e são gerenciadas
 2. **`CLIENT` (`ModalNewClient`)**: Cadastro/Edição de Cliente. Dados: `{ client?, onClientCreated? }`; com `client`, edita.
    - **`CLIENT_PROFILE` (`ModalClientProfile`)**: Perfil do cliente em tela cheia. Dados: `{ client }`.
 3. **`SELECT_DATE_TIME` (`ModalSelectDateTime`)**: Seleção de Data e Hora no calendário.
-4. **`EMPLOYEE` (`ModalNewEmployee`)**: Cadastro de Colaborador.
+4. **`EMPLOYEE` (`ModalNewEmployee`)**: Cadastro de profissional (nome, telefone e foto); ao salvar, abre a tela dele.
 5. **`RECOVER_PASSWORD` (`ModalRecoverPassword`)**: Solicitação de recuperação de senha.
 6. **`REGISTER_BIOMETRICS` (`ModalRegisterBiometrics`)**: Oferta de ativação da biometria nativa.
 

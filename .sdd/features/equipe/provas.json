@@ -1,4 +1,377 @@
 {
-  "status": "em-andamento",
-  "provas": {}
+  "status": "aprovada",
+  "provas": {
+    "AC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-13] grava só o que mudou, e o telefone só com dígitos"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: a equipe continua após sair e entrar",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-13] recusa nome curto"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-13] recusa telefone inválido"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-13] apagar o telefone grava nulo"
+      }
+    ],
+    "AC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-15] envia a foto nova e grava a URL"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-15] remover a foto grava nulo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-15] falha no envio da foto não grava nada"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: foto enviada, trocada e removida",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-14] começa com todos os serviços e com o horário da empresa"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-18] serviço novo e quem faz todos"
+      }
+    ],
+    "AC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-16] desmarcar um grava a lista própria"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-17] não deixa desmarcar o último"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-27] soma o que outro aparelho marcou"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: serviço desmarcado e salvo",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/employeeHours.test.ts",
+        "teste": "[TDD-01] sem horário próprio, é o da empresa, com o intervalo dela"
+      }
+    ],
+    "AC08": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/employeeHours.test.ts",
+        "teste": "[TDD-02] recusa começar antes da empresa"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/employeeHours.test.ts",
+        "teste": "[TDD-03] recusa dia em que a empresa não abre"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-03] dia em que a empresa não abre fica travado"
+      }
+    ],
+    "AC09": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/employeeHours.test.ts",
+        "teste": "[TDD-04] empresa reduzida: vale só a parte que cabe"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-04] empresa reduzida: mostra a parte que vale"
+      }
+    ],
+    "AC10": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/employeeHours.test.ts",
+        "teste": "[TDD-06] usa só o intervalo próprio"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-19] voltar a seguir a empresa pede confirmação e grava nulo"
+      }
+    ],
+    "AC11": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/employeeService.test.ts",
+        "teste": "[TDD-12] folgas do profissional não se misturam com as da empresa"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-12] a folga criada aqui é só do profissional"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: folga criada só para o profissional e excluída",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC12": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-20] desativa depois de confirmar e reativa"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/team/teamSection.view.test.tsx",
+        "teste": "[TDD-20] desativado só aparece em \"Mostrar desativados\""
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: desativado, visto em \"Mostrar desativados\" e reativado",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC13": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-21] o único ativo não pode ser desativado, e a tela explica"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-21] recusa do banco explica o motivo e atualiza a equipe"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "Supabase do projeto, SQL Editor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: migration 20261224100000 aplicada duas vezes e isolamento.sql com ISOLAMENTO OK",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC14": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/lib/migrations.test.ts",
+        "teste": "[TDD-15] employee_services tem tabela, RLS e regra restrita ao dono"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "Supabase do projeto, SQL Editor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: migration 20261224100000 aplicada duas vezes e isolamento.sql com ISOLAMENTO OK",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC15": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-10] serviços: a resposta não afeta a conta nova"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewEmployee/ModalNewEmployee.view.test.tsx",
+        "teste": "[TDD-10] cadastro de outra conta não aparece nem abre a tela"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-04] apaga agenda, equipe e configuração inicial ao sair"
+      }
+    ],
+    "AC16": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-23] dois toques gravam uma vez, e o sucesso só aparece depois da resposta"
+      }
+    ],
+    "AC17": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-31] sair explica o que fica e o que se perde"
+      }
+    ],
+    "UC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/team/teamSection.view.test.tsx",
+        "teste": "[TDD-08] mostra o dono com a marca \"Você\" e abre a tela de cada um"
+      }
+    ],
+    "UC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalNewEmployee/ModalNewEmployee.view.test.tsx",
+        "teste": "[TDD-14] grava, fecha e abre a tela do profissional"
+      }
+    ],
+    "UC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-18] serviço novo e quem tem lista própria"
+      }
+    ],
+    "UC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/employeeHours.test.ts",
+        "teste": "[TDD-02] recusa começar antes da empresa"
+      }
+    ],
+    "UC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-04] empresa reduzida: mostra a parte que vale"
+      }
+    ],
+    "UC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-12] a folga criada aqui é só do profissional"
+      }
+    ],
+    "UC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-20] desativa depois de confirmar e reativa"
+      }
+    ],
+    "ERR-EQP-01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/team/teamSection.view.test.tsx",
+        "teste": "[TDD-22] sem rede e sem cache mostra o erro, sem adicionar"
+      }
+    ],
+    "ERR-EQP-02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-22] sem rede, com cache, mostra os últimos dados sem poder gravar"
+      }
+    ],
+    "ERR-EQP-03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-23] falha mostra o erro e mantém o que foi escolhido"
+      }
+    ],
+    "ERR-EQP-04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-23] dois toques gravam uma vez, e o sucesso só aparece depois da resposta"
+      }
+    ],
+    "ERR-EQP-05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/employeeService.test.ts",
+        "teste": "[TDD-09] dados: grava só a própria coluna, e nenhuma linha é falha"
+      }
+    ],
+    "ERR-EQP-06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-24] lista própria com serviços excluídos avisa que está sem serviços"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/employeeService.test.ts",
+        "teste": "[TDD-24] serviço excluído, que só fica inativo, não conta na lista"
+      }
+    ],
+    "AC01": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: o dono aparece na lista com a marca \"Você\"",
+        "resultado": "aprovado"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "Supabase do projeto, SQL Editor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: migration 20261224100000 aplicada duas vezes e isolamento.sql com ISOLAMENTO OK",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC18": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, temas claro e escuro",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao roteiro: seções abertas nos temas claro e escuro",
+        "resultado": "aprovado"
+      }
+    ]
+  }
 }
