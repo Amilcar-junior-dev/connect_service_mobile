@@ -29,5 +29,15 @@
 
 ---
 
+3. **Agenda do dia (24/12/2026, regras em `.sdd/features/agendamentos/`):**
+   - Mostra só o dia tocado e marca os dias com atendimento. O "+" do dia abre um agendamento novo nessa data.
+   - "Para concluir" lista atendimentos que terminaram e seguem em aberto.
+   - O filtro por profissional aparece com mais de um ativo e vale também para o resumo.
+   - `AgendaSummary`, no topo, mostra quantidade e valor previsto de dia, semana ou mês, e pode esconder valores.
+   - Atualiza ao voltar para o app, ao puxar a lista e depois de cada gravação. Sem internet, mostra a última agenda salva.
+
+---
+
 ## 📜 Histórico de Atualizações
+- 24/12/2026 - Agenda do dia, resumo, filtro e atalho de agendamento.
 - **2026-08-23**: Mapeamento inicial da tela principal privada (Home/Dashboard).

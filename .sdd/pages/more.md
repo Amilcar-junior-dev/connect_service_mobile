@@ -27,3 +27,4 @@ Só uma fica aberta por vez, em `MoreDropdown`. Fechar não perde o que foi digi
 - **2026-08-23**: Mapeamento inicial da página de configurações.
 - **2026-12-23**: Dados, horários, folgas e regras do link passam a salvar no Supabase. Saíram Integrações e Compartilhar App.
 - **2026-12-24**: Funcionários virou Equipe, salva no Supabase. `WeekEditor` e `BlocksSection` também servem à tela do profissional.
+- 24/12/2026 - O aviso de sair não fala mais em apagar agendamentos, que agora ficam na conta.

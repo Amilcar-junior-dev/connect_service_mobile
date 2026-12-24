@@ -13,7 +13,7 @@
 | Serviços | todos, inclusive os futuros, ou uma lista própria |
 | Horário | segue a empresa ou tem expediente e intervalo próprios, dentro do horário dela |
 | Folgas | só do profissional; usa `BlocksSection` |
-| Desativar ou Reativar | sempre fica um profissional ativo; não há exclusão |
+| Desativar ou Reativar | sempre fica um profissional ativo; não há exclusão. Com agenda futura, lista os agendamentos para resolver antes |
 
 ## Comportamentos
 - Cada gravação envia só o que mudou e só mostra sucesso depois da resposta do banco.
@@ -22,3 +22,4 @@
 
 ## 📜 Histórico de Atualizações
 - **2026-12-24**: Criação da tela.
+- 24/12/2026 - Trava de agenda futura ao desativar.

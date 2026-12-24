@@ -5,4 +5,5 @@
 -- 20261223100000_configuracoes_empresa.sql, aplicada em 24/12/2026 (confirmação do desenvolvedor).
 -- Equipe (dono como profissional, serviços e horário de cada um) está em 20261224100000_equipe.sql,
 -- aplicada em 24/12/2026 (confirmação do desenvolvedor).
--- appointments ainda não guarda os serviços escolhidos; a tabela entra com a spec de Agendamentos.
+-- Agendamentos (appointment_services, pagamento e save_appointment) está em
+-- 20261225100000_agendamentos.sql, ainda não aplicada no Supabase.

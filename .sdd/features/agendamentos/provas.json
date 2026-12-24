@@ -1,0 +1,440 @@
+{
+  "status": "em-andamento",
+  "provas": {
+    "AC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-21] sucesso limpa o formulário e mostra o dia na agenda"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/appointmentService.test.ts",
+        "teste": "[TDD-08] grava tudo em uma operação, com o valor ajustado"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"O resto dos testes passaram\" ao roteiro: o agendamento continua após sair e entrar",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-09] todos os campos obrigatórios são cobrados"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-09] o único apto já vem escolhido"
+      }
+    ],
+    "AC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-09] o único apto já vem escolhido"
+      }
+    ],
+    "AC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/availability.test.ts",
+        "teste": "[TDD-01] o atendimento precisa caber no expediente"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/availability.test.ts",
+        "teste": "[TDD-02] intervalo ocupa o horário"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/availability.test.ts",
+        "teste": "[TDD-03] folga do dia inteiro e por período"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/availability.test.ts",
+        "teste": "[TDD-04] outro atendimento do profissional ocupa, e encostar não"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"O resto dos testes passaram\" ao roteiro: intervalo, folga e ocupado aparecem riscados",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalSelectDateTime/ModalSelectDateTime.view.test.tsx",
+        "teste": "[TDD-10] horário ocupado explica o motivo e não pode ser escolhido"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-10] horário que ficou ocupado explica e não grava"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-10] escolher outro dia pela Home descarta a hora e o aviso confirmado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-10] serviço alterado depois de escolhido atualiza valor e confere a duração nova"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalSelectDateTime/ModalSelectDateTime.view.test.tsx",
+        "teste": "[TDD-10] folga avisa e só entra depois de confirmar"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app e Supabase, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao reteste: horário ocupado só explica; intervalo ou folga pede confirmação",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/availability.test.ts",
+        "teste": "[TDD-06] dia passado é recusado; hoje aceita qualquer hora"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/availability.test.ts",
+        "teste": "[TDD-07] precisa terminar no mesmo dia"
+      }
+    ],
+    "AC08": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-12] acompanha a soma e guarda o ajuste"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-12] soma centavos sem sobra"
+      }
+    ],
+    "AC10": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-05] remarcar não conflita com o próprio agendamento"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"O resto dos testes passaram\" ao roteiro: remarcado 15 minutos depois, sem conflito com ele mesmo",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC11": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-13] Cancelar agendamento só depois de confirmar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-13] Não compareceu só depois de confirmar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-13] canceled só pode ser desfeito"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-13] desfazer com o horário já ocupado explica e não volta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-13] enquanto relê o agendamento, nada pode ser gravado"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"O resto dos testes passaram\" ao roteiro: concluir, desfazer, cancelar e marcar falta",
+        "resultado": "aprovado"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app e Supabase, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao reteste: desfazer com o horário já ocupado explica e não desfaz",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC12": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-13] conclui sem informar o pagamento"
+      }
+    ],
+    "AC13": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/availability.test.ts",
+        "teste": "[TDD-04] canceled libera o horário"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/availability.test.ts",
+        "teste": "[TDD-04] no_show libera o horário"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/agenda.test.ts",
+        "teste": "[TDD-16] conta o previsto, sem cancelados e faltas"
+      }
+    ],
+    "AC14": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-14] mostra só o dia tocado e marca os dias com atendimento"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"O resto dos testes passaram\" ao roteiro: só a agenda do dia tocado, com ponto nos dias com atendimento",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC15": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-15] filtro só com mais de um profissional ativo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-15] filtrar muda a lista e o resumo"
+      }
+    ],
+    "AC16": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-16] dia, semana e mês somam sem cancelados e faltas, e o valor pode sumir"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/agenda.test.ts",
+        "teste": "[TDD-16] a semana começa na segunda-feira"
+      },
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"O resto dos testes passaram\" ao roteiro: resumo de dia, semana e mês, com valor escondido",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC17": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-17] lista o que já terminou e falta concluir"
+      }
+    ],
+    "AC18": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-18] agenda futura impede desativar e mostra cada agendamento"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalClientProfile/ModalClientProfile.view.test.tsx",
+        "teste": "[TDD-18] agenda futura impede excluir e abre cada agendamento"
+      }
+    ],
+    "AC19": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-08] conta trocada durante a gravação não muda nada na nova"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAppointmentStore.test.ts",
+        "teste": "[TDD-08] resposta de outra conta é ignorada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAuthStore.test.ts",
+        "teste": "[TDD-04] apaga agenda, equipe e configuração inicial ao sair"
+      }
+    ],
+    "AC20": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-19] sem internet mostra a última agenda salva"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-19] sem internet mostra o último salvo, sem deixar alterar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-11] sem conseguir conferir o horário, não grava"
+      }
+    ],
+    "UC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-10] horário livre grava sem perguntar"
+      }
+    ],
+    "UC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/modals/modalSelectDateTime/ModalSelectDateTime.view.test.tsx",
+        "teste": "[TDD-10] horário ocupado explica o motivo e não pode ser escolhido"
+      }
+    ],
+    "UC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-12] acompanha a soma e guarda o ajuste"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-16] o resumo conta o valor ajustado"
+      }
+    ],
+    "UC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-13] conclui sem informar o pagamento"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-13] completed só pode ser desfeito"
+      }
+    ],
+    "UC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-18] agenda futura impede desativar e mostra cada agendamento"
+      }
+    ],
+    "ERR-AGE-01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-19] sem internet e sem agenda salva mostra o erro, sem R$ 0,00"
+      }
+    ],
+    "ERR-AGE-02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-20] falha mantém o que foi preenchido"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-20] tentar de novo usa o mesmo id, sem conflitar com o que já entrou"
+      }
+    ],
+    "ERR-AGE-03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-20] dois toques gravam uma vez"
+      }
+    ],
+    "ERR-AGE-04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-11] recusa do banco explica e mantém o formulário"
+      }
+    ],
+    "ERR-AGE-05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-09] nenhum apto explica e não salva"
+      }
+    ],
+    "AC09": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"O resto dos testes passaram\" ao roteiro: isolamento.sql executado no Supabase, com o preço do dia mantido",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC21": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"O resto dos testes passaram\" ao roteiro: telas vistas nos temas claro e escuro",
+        "resultado": "aprovado"
+      }
+    ],
+    "AC06": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app e Supabase, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao reteste: isolamento.sql executado no Supabase com a regra nova, recusando horário ocupado",
+        "resultado": "aprovado"
+      }
+    ],
+    "UC03": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-24",
+        "por": "Amílcar Júnior",
+        "ambiente": "app e Supabase, conta do desenvolvedor",
+        "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao reteste: isolamento.sql executado no Supabase, recusando o segundo agendamento no horário; a disputa simultânea foi testada pela IA no Postgres local (rodar.sh)",
+        "resultado": "aprovado"
+      }
+    ]
+  }
+}

@@ -697,12 +697,12 @@
       },
       {
        "s": "ok",
-       "t": "Um profissional não atende dois clientes ao mesmo tempo, salvo encaixe confirmado pelo dono.",
+       "t": "Um profissional não atende dois clientes ao mesmo tempo.",
        "o": "Hoje compara com dados fictícios."
       },
       {
        "s": "ok",
-       "t": "O dono pode fazer encaixe em horário ocupado, depois de confirmar o aviso.",
+       "t": "Horário ocupado não aceita encaixe: o dono remarca ou cancela o outro antes.",
        "p": "P14"
       },
       {
@@ -712,7 +712,7 @@
       },
       {
        "s": "ok",
-       "t": "O dono também pode marcar fora do expediente, com o mesmo aviso.",
+       "t": "O dono pode marcar fora do expediente, no intervalo ou na folga, depois de confirmar o aviso.",
        "p": "P14",
        "ap": "2026-12-22"
       },
@@ -828,7 +828,7 @@
       },
       {
        "s": "ok",
-       "t": "O banco também recusa conflito de horário, salvo encaixe confirmado, para duas pessoas não marcarem juntas.",
+       "t": "O banco também recusa conflito de horário, para duas pessoas não marcarem juntas.",
        "ap": "2026-12-22"
       }
      ]
@@ -1370,7 +1370,7 @@
     "Sim, com aviso e confirmação",
     "Nunca"
    ],
-   "rec": 0,
+   "rec": 1,
    "b": 5
   },
   {
@@ -1694,7 +1694,7 @@
   },
   {
    "p": "P14",
-   "r": "Sim, com confirmação do dono. Nunca pelo link.",
+   "r": "Não. O dono remarca ou cancela o outro antes; era permitido com confirmação (revisto em 24/12/2026). Também vale pelo link.",
    "d": "2026-12-22"
   },
   {
@@ -1903,6 +1903,36 @@
   {
    "n": "Equipe",
    "m": "equipe",
+   "s": "feito",
+   "i": [
+    {
+     "t": "Escrever as regras",
+     "f": true
+    },
+    {
+     "t": "Aprovar as regras",
+     "q": "Você",
+     "f": true
+    },
+    {
+     "t": "Programar, testar e revisar",
+     "f": true
+    },
+    {
+     "t": "Rodar a mudança no Supabase atual",
+     "q": "Você",
+     "f": true
+    },
+    {
+     "t": "Testar no app",
+     "q": "Você",
+     "f": true
+    }
+   ]
+  },
+  {
+   "n": "Agendamentos e Home",
+   "m": "agendamentos",
    "s": "agora",
    "i": [
     {
@@ -1911,34 +1941,22 @@
     },
     {
      "t": "Aprovar as regras",
+     "q": "Você",
+     "f": true
+    },
+    {
+     "t": "Entrega 1: marcar, situações e Home",
+     "f": true
+    },
+    {
+     "t": "Rodar a mudança no Supabase e testar a entrega 1",
      "q": "Você"
     },
     {
-     "t": "Programar, testar e revisar"
+     "t": "Entrega 2: repetição, afetados e aviso no celular"
     },
     {
-     "t": "Rodar a mudança no Supabase atual",
-     "q": "Você"
-    },
-    {
-     "t": "Testar no app",
-     "q": "Você"
-    }
-   ]
-  },
-  {
-   "n": "Agendamentos e Home",
-   "m": "agendamentos",
-   "s": "depois",
-   "i": [
-    {
-     "t": "Escrever as regras"
-    },
-    {
-     "t": "Programar, testar e revisar, com o aviso no celular do profissional"
-    },
-    {
-     "t": "Testar no app",
+     "t": "Rodar a mudança no Supabase e testar a entrega 2",
      "q": "Você"
     }
    ]

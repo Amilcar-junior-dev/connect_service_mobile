@@ -48,6 +48,17 @@ Este catálogo documenta os componentes de interface e padrões visuais já cria
 - **Caminho:** `~/components/saveButton/SaveButton.view`
 - Mostra o carregamento e bloqueia enquanto grava (`isSaving`, `disabled`).
 
+### Falha ao carregar: `RetryMessage`
+- **Caminho:** `~/components/retryMessage/RetryMessage.view`
+- Mensagem com "Tentar novamente".
+
+### Agendamento: `AppointmentCard` e `FutureAppointments`
+- **Caminhos:** `~/components/appointmentCard/Appointment.view` e `~/components/futureAppointments/FutureAppointments.view`
+- O card abre os detalhes ao tocar. `FutureAppointments` lista os que impedem desativar ou excluir.
+
+### Pergunta em alerta: `askConfirmation`
+- **Caminho:** `~/utils/confirm`. Devolve `true` só se a pessoa confirmar.
+
 ### Semana com expediente e intervalo: `WeekEditor`
 - **Caminho:** `~/screens/more/hours/WeekEditor.view`, com o rascunho de `useWeekDraft`
 - Usado pela empresa e por cada profissional; a validação é recebida pelo rascunho.

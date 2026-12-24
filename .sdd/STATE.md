@@ -5,12 +5,12 @@
 
 ## Agora
 
-- **Trabalho atual:** revisão do harness, na branch `chore/harness-multi-ia`, criada a partir de `feat/clients-crud`.
-- **Git:** Clientes, base, Configurações e harness foram commitados em 24/12/2026 nesta branch.
+- **Trabalho atual:** entrega 1 de Agendamentos concluída na branch `feat/agendamentos`: revisada e testada pelo desenvolvedor em 24/12/2026.
+- **Git:** Clientes, base, Configurações e harness já estão na `main`. `feat/equipe` saiu de lá, e `feat/agendamentos` saiu de `feat/equipe`: abrir os PRs nessa ordem.
 - **Base da V1:** concluída, revisada e testada pelo desenvolvedor.
 - **Configurações e horários:** concluído; migration aplicada e app testado pelo desenvolvedor em 24/12/2026.
-- **Equipe:** spec escrita em `.sdd/features/equipe/`, aguardando aprovação; nenhum código.
-- **Próximo passo:** desenvolvedor aprova a spec de Equipe; depois, programar.
+- **Equipe:** migration aplicada e app testado pelo desenvolvedor em 24/12/2026.
+- **Próximo passo:** PRs de Equipe e de Agendamentos para a `main`; depois, entrega 2 (T10 a T14).
 
 ## Harness
 
@@ -26,8 +26,8 @@
 | Login, cadastro e onboarding | Integrados ao Supabase; falta o deep link de redefinição de senha (ADR 0003) |
 | Serviços | CRUD integrado; commits nesta branch |
 | Clientes | **Aprovado**: revisão independente, migration aplicada e teste do desenvolvedor em 22/12/2026 |
-| Equipe | Só local; spec aguardando aprovação |
-| Agendamentos | Só local; conflito de horário usa dados fictícios |
+| Equipe | Migration aplicada e teste do desenvolvedor em 24/12/2026 |
+| Agendamentos | Entrega 1 **aprovada**: revisão, migrations aplicadas e teste do desenvolvedor em 24/12/2026. Falta a entrega 2 |
 | Configurações ("Mais") | **Aprovado**: revisão independente, migration aplicada e teste do desenvolvedor |
 | Financeiro | Fora da V1 como tela; só o faturamento do período na Home (decidido em 22/12/2026) |
 
