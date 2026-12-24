@@ -35,6 +35,18 @@ begin
   if linhas <> 1 then raise exception 'FALHOU: % (% linhas)', titulo, linhas; end if;
 end $$;
 
+-- Exige que uma regra do banco recuse o comando, com o código esperado
+create function pg_temp.recusa_regra(titulo text, codigo text, comando text) returns void language plpgsql as $$
+begin
+  begin
+    execute comando;
+  exception when others then
+    if sqlstate = codigo then return; end if;
+    raise exception 'FALHOU: % (%)', titulo, sqlerrm;
+  end;
+  raise exception 'FALHOU: %', titulo;
+end $$;
+
 -- Cada conta cria os próprios dados, como o app faz
 do $$
 declare c text; dono text;
@@ -45,6 +57,8 @@ begin
     perform pg_temp.entrar(dono);
     perform pg_temp.aceita('criar empresa', format($q$insert into public.companies (id, owner_id, company_name, slug, segment, team_size, service_type)
       values ('%s0000000-0000-4000-8000-000000000002', '%s', 'Empresa %s', 'teste-isolamento-%s', 'x', 'solo', 'fixed')$q$, c, dono, c, c));
+    perform pg_temp.aceita('dono entra na equipe', format('select 1 from public.employees where is_owner and active and all_services and company_id = %L', c || '0000000-0000-4000-8000-000000000002'));
+    perform pg_temp.recusa_regra('desativar o único profissional', 'P0001', format('update public.employees set active = false where is_owner and company_id = %L', c || '0000000-0000-4000-8000-000000000002'));
     perform pg_temp.aceita('criar categoria', format($q$insert into public.service_categories (id, company_id, name) values ('%s0000000-0000-4000-8000-000000000003', '%s0000000-0000-4000-8000-000000000002', 'c')$q$, c, c));
     perform pg_temp.aceita('criar serviço', format($q$insert into public.services (id, company_id, category_id, name) values ('%s0000000-0000-4000-8000-000000000004', '%s0000000-0000-4000-8000-000000000002', '%s0000000-0000-4000-8000-000000000003', 's')$q$, c, c, c));
     perform pg_temp.aceita('criar profissional', format($q$insert into public.employees (id, company_id, name) values ('%s0000000-0000-4000-8000-000000000005', '%s0000000-0000-4000-8000-000000000002', 'e')$q$, c, c));
@@ -53,6 +67,15 @@ begin
     perform pg_temp.aceita('criar folga', format($q$insert into public.schedule_blocks (company_id, employee_id, start_date, end_date) values ('%s0000000-0000-4000-8000-000000000002', '%s0000000-0000-4000-8000-000000000005', '2027-01-10', '2027-01-15')$q$, c, c));
     perform pg_temp.aceita('enviar imagem', format($q$insert into storage.objects (bucket_id, name) values ('company-assets', '%s0000000-0000-4000-8000-000000000002/profile/1.jpg')$q$, c));
     perform pg_temp.aceita('regravar a empresa', format($q$insert into public.companies (owner_id, company_name, slug, segment, team_size, service_type) values ('%s', 'Nova', 'teste-isolamento-%s', 'x', 'solo', 'fixed') on conflict (owner_id) do update set company_name = excluded.company_name$q$, dono, c));
+    perform pg_temp.aceita('regravar não repete o dono', format('select 1 from public.employees where is_owner and company_id = %L', c || '0000000-0000-4000-8000-000000000002'));
+    perform pg_temp.aceita('escolher serviços', format('select public.set_employee_services(%L, false, array[%L]::uuid[])', c || '0000000-0000-4000-8000-000000000005', c || '0000000-0000-4000-8000-000000000004'));
+    perform pg_temp.aceita('lista de serviços gravada', format('select 1 from public.employee_services s join public.employees e on e.id = s.employee_id where not e.all_services and s.company_id = %L', c || '0000000-0000-4000-8000-000000000002'));
+    perform pg_temp.recusa_regra('lista de serviços vazia', '22023', format('select public.set_employee_services(%L, false, array[]::uuid[])', c || '0000000-0000-4000-8000-000000000005'));
+    perform pg_temp.aceita('desativar com outro ativo', format('update public.employees set active = false where id = %L', c || '0000000-0000-4000-8000-000000000005'));
+    perform pg_temp.recusa_regra('desativar o último ativo', 'P0001', format('update public.employees set active = false where is_owner and company_id = %L', c || '0000000-0000-4000-8000-000000000002'));
+    perform pg_temp.aceita('reativar', format('update public.employees set active = true where id = %L', c || '0000000-0000-4000-8000-000000000005'));
+    perform pg_temp.recusa_regra('segundo dono na empresa', '23505', format('update public.employees set is_owner = true where id = %L', c || '0000000-0000-4000-8000-000000000005'));
+    perform pg_temp.recusa('excluir profissional', 'delete from public.employees');
   end loop;
 end $$;
 
@@ -62,7 +85,7 @@ declare t text; de_b text := 'b0000000-0000-4000-8000-000000000002'; de_a text :
 begin
   execute 'set local role authenticated';
   perform pg_temp.entrar('a0000000-0000-4000-8000-000000000001');
-  foreach t in array array['service_categories', 'services', 'employees', 'clients', 'appointments', 'schedule_blocks'] loop
+  foreach t in array array['service_categories', 'services', 'employees', 'clients', 'appointments', 'schedule_blocks', 'employee_services'] loop
     perform pg_temp.recusa('ler ' || t, format('select 1 from public.%I where company_id = %L', t, de_b));
     perform pg_temp.recusa('alterar ' || t, format('update public.%I set company_id = company_id where company_id = %L', t, de_b));
     perform pg_temp.recusa('passar para a outra empresa: ' || t, format('update public.%I set company_id = %L where company_id = %L', t, de_b, de_a));
@@ -78,6 +101,12 @@ begin
   perform pg_temp.recusa('usar profissional de B', format('insert into public.appointments (company_id, employee_id, appointment_date, start_time, end_time) values (%L, ''b0000000-0000-4000-8000-000000000005'', ''2027-01-01'', ''09:00'', ''10:00'')', de_a));
   perform pg_temp.recusa('criar folga', format('insert into public.schedule_blocks (company_id, start_date, end_date) values (%L, ''2027-01-01'', ''2027-01-01'')', de_b));
   perform pg_temp.recusa('folga com profissional de B', format('insert into public.schedule_blocks (company_id, employee_id, start_date, end_date) values (%L, ''b0000000-0000-4000-8000-000000000005'', ''2027-01-01'', ''2027-01-01'')', de_a));
+  perform pg_temp.recusa('vincular serviço em B', format('insert into public.employee_services (employee_id, service_id, company_id) values (''b0000000-0000-4000-8000-000000000005'', ''b0000000-0000-4000-8000-000000000004'', %L) on conflict do nothing', de_b));
+  perform pg_temp.recusa('vincular serviço de B', format('insert into public.employee_services (employee_id, service_id, company_id) values (''a0000000-0000-4000-8000-000000000005'', ''b0000000-0000-4000-8000-000000000004'', %L)', de_a));
+  perform pg_temp.recusa('vincular profissional de B', format('insert into public.employee_services (employee_id, service_id, company_id) values (''b0000000-0000-4000-8000-000000000005'', ''a0000000-0000-4000-8000-000000000004'', %L)', de_a));
+  perform pg_temp.recusa('escolher serviço de B', 'select public.set_employee_services(''a0000000-0000-4000-8000-000000000005'', false, array[''b0000000-0000-4000-8000-000000000004'']::uuid[])');
+  perform pg_temp.aceita('a lista anterior continua', 'select 1 from public.employee_services where service_id = ''a0000000-0000-4000-8000-000000000004''');
+  perform pg_temp.recusa_regra('mudar serviços de profissional de B', 'P0002', 'select public.set_employee_services(''b0000000-0000-4000-8000-000000000005'', true, null)');
   perform pg_temp.recusa('ler empresa', format('select 1 from public.companies where id = %L', de_b));
   perform pg_temp.recusa('alterar empresa', format('update public.companies set company_name = ''x'' where id = %L', de_b));
   perform pg_temp.recusa('apagar empresa', format('delete from public.companies where id = %L', de_b));
@@ -110,7 +139,7 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   execute 'set local role anon';
-  foreach t in array array['public.users', 'public.companies', 'public.service_categories', 'public.services', 'public.employees', 'public.clients', 'public.appointments', 'public.schedule_blocks', 'storage.objects'] loop
+  foreach t in array array['public.users', 'public.companies', 'public.service_categories', 'public.services', 'public.employees', 'public.clients', 'public.appointments', 'public.schedule_blocks', 'public.employee_services', 'storage.objects'] loop
     perform pg_temp.recusa('visitante lê ' || t, format('select 1 from %s', t));
   end loop;
   perform pg_temp.recusa('visitante cria empresa', $q$insert into public.companies (company_name, slug, segment, team_size, service_type) values ('x', 'teste-isolamento-f', 'x', 'solo', 'fixed')$q$);
@@ -120,6 +149,8 @@ begin
   perform pg_temp.recusa('visitante cria cliente', format('insert into public.clients (company_id, name, phone) values (%L, ''x'', ''11777777777'')', de_b));
   perform pg_temp.recusa('visitante cria agendamento', format('insert into public.appointments (company_id, appointment_date, start_time, end_time) values (%L, ''2027-01-01'', ''09:00'', ''10:00'')', de_b));
   perform pg_temp.recusa('visitante cria folga', format('insert into public.schedule_blocks (company_id, start_date, end_date) values (%L, ''2027-01-01'', ''2027-01-01'')', de_b));
+  perform pg_temp.recusa('visitante vincula serviço', format('insert into public.employee_services (employee_id, service_id, company_id) values (''b0000000-0000-4000-8000-000000000005'', ''b0000000-0000-4000-8000-000000000004'', %L) on conflict do nothing', de_b));
+  perform pg_temp.recusa('visitante escolhe serviços', 'select public.set_employee_services(''b0000000-0000-4000-8000-000000000005'', true, null)');
   perform pg_temp.recusa('visitante envia imagem', format('insert into storage.objects (bucket_id, name) values (''company-assets'', %L)', de_b || '/x.jpg'));
 end $$;
 

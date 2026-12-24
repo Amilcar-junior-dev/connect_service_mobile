@@ -34,7 +34,7 @@ describe('migrations', () => {
     expect(usedTables).toEqual(expect.arrayContaining(['companies', 'clients', 'services', 'service_categories']));
   });
 
-  it.each([...new Set([...usedTables, 'employees', 'appointments'])])(
+  it.each([...new Set([...usedTables, 'employees', 'employee_services', 'appointments'])])(
     '[TDD-15] %s tem tabela, RLS e regra restrita ao dono',
     (table) => {
       expect(sql).toMatch(new RegExp(`create table if not exists public\\.${table} `));

@@ -207,6 +207,39 @@ export interface Database {
         };
         Relationships: [];
       };
+      employee_services: {
+        Row: {
+          employee_id: string;
+          service_id: string;
+          company_id: string;
+        };
+        Insert: {
+          employee_id: string;
+          service_id: string;
+          company_id: string;
+        };
+        Update: {
+          employee_id?: string;
+          service_id?: string;
+          company_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'employee_services_employee_id_fkey';
+            columns: ['employee_id'];
+            isOneToOne: false;
+            referencedRelation: 'employees';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'employee_services_service_id_fkey';
+            columns: ['service_id'];
+            isOneToOne: false;
+            referencedRelation: 'services';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       employees: {
         Row: {
           id: string;
@@ -216,6 +249,9 @@ export interface Database {
           phone: string | null;
           avatar_url: string | null;
           active: boolean;
+          is_owner: boolean;
+          all_services: boolean;
+          working_hours: Json | null;
           created_at: string;
         };
         Insert: {
@@ -226,6 +262,9 @@ export interface Database {
           phone?: string | null;
           avatar_url?: string | null;
           active?: boolean;
+          is_owner?: boolean;
+          all_services?: boolean;
+          working_hours?: Json | null;
           created_at?: string;
         };
         Update: {
@@ -236,6 +275,9 @@ export interface Database {
           phone?: string | null;
           avatar_url?: string | null;
           active?: boolean;
+          is_owner?: boolean;
+          all_services?: boolean;
+          working_hours?: Json | null;
           created_at?: string;
         };
         Relationships: [];
@@ -338,7 +380,10 @@ export interface Database {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      set_employee_services: {
+        Args: { p_employee_id: string; p_all: boolean; p_service_ids: string[] };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;
