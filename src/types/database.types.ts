@@ -30,9 +30,16 @@ export interface Database {
           avatar_url: string | null;
           specialization: string | null;
           operating_hours: Json | null;
+          about: string | null;
+          contact_email: string | null;
+          contact_phone: string | null;
+          instagram: string | null;
+          facebook: string | null;
+          booking_min_notice_minutes: number;
+          booking_window_days: number;
+          cancel_deadline_minutes: number;
           onboarding_completed: boolean;
           created_at: string;
-          updated_at: string;
         };
         Insert: {
           id?: string;
@@ -54,9 +61,16 @@ export interface Database {
           avatar_url?: string | null;
           specialization?: string | null;
           operating_hours?: Json | null;
+          about?: string | null;
+          contact_email?: string | null;
+          contact_phone?: string | null;
+          instagram?: string | null;
+          facebook?: string | null;
+          booking_min_notice_minutes?: number;
+          booking_window_days?: number;
+          cancel_deadline_minutes?: number;
           onboarding_completed?: boolean;
           created_at?: string;
-          updated_at?: string;
         };
         Update: {
           id?: string;
@@ -78,9 +92,52 @@ export interface Database {
           avatar_url?: string | null;
           specialization?: string | null;
           operating_hours?: Json | null;
+          about?: string | null;
+          contact_email?: string | null;
+          contact_phone?: string | null;
+          instagram?: string | null;
+          facebook?: string | null;
+          booking_min_notice_minutes?: number;
+          booking_window_days?: number;
+          cancel_deadline_minutes?: number;
           onboarding_completed?: boolean;
           created_at?: string;
-          updated_at?: string;
+        };
+        Relationships: [];
+      };
+      schedule_blocks: {
+        Row: {
+          id: string;
+          company_id: string;
+          employee_id: string | null;
+          start_date: string;
+          end_date: string;
+          start_time: string | null;
+          end_time: string | null;
+          reason: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          company_id: string;
+          employee_id?: string | null;
+          start_date: string;
+          end_date: string;
+          start_time?: string | null;
+          end_time?: string | null;
+          reason?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          company_id?: string;
+          employee_id?: string | null;
+          start_date?: string;
+          end_date?: string;
+          start_time?: string | null;
+          end_time?: string | null;
+          reason?: string | null;
+          created_at?: string;
         };
         Relationships: [];
       };
@@ -190,9 +247,12 @@ export interface Database {
           name: string;
           email: string | null;
           phone: string;
+          birth_date: string | null;
           avatar_url: string | null;
           notes: string | null;
+          active: boolean;
           created_at: string;
+          updated_at: string;
         };
         Insert: {
           id?: string;
@@ -200,9 +260,12 @@ export interface Database {
           name: string;
           email?: string | null;
           phone: string;
+          birth_date?: string | null;
           avatar_url?: string | null;
           notes?: string | null;
+          active?: boolean;
           created_at?: string;
+          updated_at?: string;
         };
         Update: {
           id?: string;
@@ -210,9 +273,12 @@ export interface Database {
           name?: string;
           email?: string | null;
           phone?: string;
+          birth_date?: string | null;
           avatar_url?: string | null;
           notes?: string | null;
+          active?: boolean;
           created_at?: string;
+          updated_at?: string;
         };
         Relationships: [];
       };
