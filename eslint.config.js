@@ -69,6 +69,13 @@ module.exports = [
       // 3. Regras de Sintaxe e Qualidade
       semi: ['warn', 'always'],
       'no-console': ['warn', { allow: ['warn', 'error'] }],
+      'no-restricted-syntax': [
+        'warn',
+        {
+          selector: "JSXAttribute[name.name=/[cC]lassName$/] > Literal",
+          message: 'Use template string em className: className={`...`}',
+        },
+      ],
       'no-duplicate-imports': 'off',
       'import/no-duplicates': 'error',
 
