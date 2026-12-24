@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { Keyboard, View, Text, TouchableOpacity } from 'react-native';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -15,6 +15,8 @@ export interface MoreDropdownProps {
   icon: React.ReactNode;
   isOpen: boolean;
   onPress: () => void;
+  /** Aviso curto ao lado do título, visível também com a seção fechada. */
+  badge?: string;
   children?: React.ReactNode;
 }
 
@@ -23,6 +25,7 @@ export function MoreDropdown({
   icon,
   isOpen,
   onPress,
+  badge,
   children,
 }: MoreDropdownProps) {
   const { colors } = useActiveTheme();
@@ -53,7 +56,13 @@ export function MoreDropdown({
   return (
     <View className={`w-full`}>
       <TouchableOpacity
-        onPress={onPress}
+        onPress={() => {
+          // Sem isto, o teclado continuaria aberto em um campo escondido
+          Keyboard.dismiss();
+          onPress();
+        }}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: isOpen }}
         activeOpacity={0.7}
         className={cn(
           `w-full flex-row items-center py-2 px-3 rounded-lg border-b border-transparent transition-all duration-200`,
@@ -66,6 +75,7 @@ export function MoreDropdown({
         <Text className={`text-ink text-base font-normal font-robotoRegular flex-1`}>
           {title}
         </Text>
+        {badge && <Text className={`text-xs text-ink font-robotoMedium ml-2`}>{badge}</Text>}
       </TouchableOpacity>
 
       {!isOpen && (
@@ -75,28 +85,20 @@ export function MoreDropdown({
       )}
 
       {children && (
-        <>
+        <Animated.View
+          style={animatedContentStyle}
+          pointerEvents={isOpen ? 'auto' : 'none'}
+          accessibilityElementsHidden={!isOpen}
+          importantForAccessibility={isOpen ? 'auto' : 'no-hide-descendants'}
+        >
+          {/* Solto do pai para medir a altura real mesmo com a seção fechada */}
           <View
-            style={{ position: 'absolute', opacity: 0, left: -9999, width: '100%' }}
-            pointerEvents="none"
-            onLayout={(e) => {
-              const h = e.nativeEvent.layout.height;
-              if (h > 0 && h !== measuredHeight) {
-                setMeasuredHeight(h);
-              }
-            }}
+            className={`absolute top-0 left-0 right-0`}
+            onLayout={(e) => setMeasuredHeight(e.nativeEvent.layout.height)}
           >
-            <View className={`px-12 py-3`}>
-              {children}
-            </View>
+            <View className={`px-4 py-3 bg-stone/5 rounded-b-lg`}>{children}</View>
           </View>
-
-          <Animated.View style={animatedContentStyle}>
-            <View className={`px-12 py-3 bg-stone/5 rounded-b-lg`}>
-              {children}
-            </View>
-          </Animated.View>
-        </>
+        </Animated.View>
       )}
     </View>
   );

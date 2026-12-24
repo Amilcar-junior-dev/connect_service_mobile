@@ -1,9 +1,15 @@
+import { useEffect } from "react";
 import { useForm, useFormContext } from "react-hook-form";
 import { AppointmentFormValues } from "./appointmentScreen.scheme";
 import { Alert } from "react-native";
 import dayjs from "dayjs";
 import { useAppointmentStore } from "~/store/useAppointmentStore";
 import { router } from "expo-router";
+import { Client } from "~/models/client.model";
+import { loadServices } from "~/store/loadServices";
+import { useClientStore } from "~/store/useClientStore";
+import { useModalStore } from "~/store/useModalStore";
+import { toast } from "~/store/useToastStore";
 
 export function useAppointmentViewModel() {
     const addAppointment = useAppointmentStore((state) => state.addAppointment);
@@ -23,6 +29,29 @@ export function useAppointmentViewModel() {
 
     const methods = context || localMethods;
     const { watch, setValue } = methods;
+
+    // O cache pode estar vazio: ele é limpo ao sair ou trocar de conta
+    useEffect(() => {
+        const load = async () => {
+            const loaded = await Promise.all([
+                useClientStore.getState().fetchClients(),
+                loadServices().then(() => true, () => false),
+            ]);
+            if (loaded.includes(false)) toast.error("Não foi possível atualizar clientes e serviços");
+        };
+        load();
+    }, []);
+
+    const handleNewClient = () => {
+        useModalStore.getState().openModal("CLIENT", {
+            onClientCreated: (client: Client) =>
+                setValue(
+                    "client",
+                    { id: client.id, label: client.name, img: client.avatar_url ?? undefined },
+                    { shouldValidate: true }
+                ),
+        });
+    };
 
     const onSubmit = methods.handleSubmit(
         (data) => {
@@ -93,5 +122,6 @@ export function useAppointmentViewModel() {
         watch,
         setValue,
         methods,
+        handleNewClient,
     }
 }

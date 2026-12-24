@@ -1,4 +1,5 @@
 import { supabase } from '~/lib/supabase';
+import { bumpAccountVersion } from '~/store/accountVersion';
 
 import { serviceCatalogService } from './serviceCatalogService';
 
@@ -330,6 +331,48 @@ describe('serviceCatalogService', () => {
       await serviceCatalogService.deleteCategory('cat-1');
       expect(updateMock).toHaveBeenCalledWith({ category_id: null });
       expect(deleteMock).toHaveBeenCalled();
+    });
+  });
+
+  describe('troca de conta durante a operação', () => {
+    const insert = jest.fn();
+    const upload = jest.fn();
+    const maybeSingle = jest.fn();
+
+    beforeEach(() => {
+      (supabase.auth.getUser as jest.Mock).mockResolvedValue({ data: { user: { id: 'user-1' } }, error: null });
+      (supabase.from as jest.Mock).mockImplementation((table: string) =>
+        table === 'companies' ? { select: () => ({ eq: () => ({ maybeSingle }) }) } : { insert }
+      );
+      (supabase.storage.from as jest.Mock) = jest.fn(() => ({ upload }));
+    });
+
+    it.each([
+      ['createService', () => serviceCatalogService.createService({ name: 'Corte', price: 50, duration_minutes: 30 })],
+      ['createCategory', () => serviceCatalogService.createCategory('Barbearia')],
+      ['uploadServiceImage', () => serviceCatalogService.uploadServiceImage('file:///capa.jpg', 'YWJj')],
+    ])('[TDD-24] %s não grava se a conta mudar enquanto descobre a empresa', async (_name, run) => {
+      maybeSingle.mockImplementation(async () => {
+        bumpAccountVersion();
+        return { data: { id: 'empresa-B' }, error: null };
+      });
+      await expect(run()).rejects.toThrow('A conta mudou durante a operação');
+      expect(insert).not.toHaveBeenCalled();
+      expect(upload).not.toHaveBeenCalled();
+    });
+
+    it('[TDD-25] não envia a capa se a conta mudar enquanto lê o arquivo', async () => {
+      maybeSingle.mockResolvedValue({ data: { id: 'empresa-A' }, error: null });
+      global.fetch = jest.fn().mockResolvedValue({
+        blob: async () => {
+          bumpAccountVersion();
+          return new Blob();
+        },
+      });
+      await expect(serviceCatalogService.uploadServiceImage('file:///capa.jpg')).rejects.toThrow(
+        'A conta mudou durante a operação'
+      );
+      expect(upload).not.toHaveBeenCalled();
     });
   });
 });

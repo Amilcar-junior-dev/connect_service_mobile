@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 
 import { useActiveTheme } from '~/hooks/colorScheme';
 import useLoginViewModel from './useLoginViewModel';
-import LogoConnect from '~/assets/svg/LogoConnect.svg';
+import { Logo } from '~/components/logo/Logo.view';
 import Eye from '~/assets/svg/Eye.svg';
 import CloseEye from '~/assets/svg/CloseEye.svg';
 import GoogleLogo from '~/assets/svg/GoogleLogo.svg';
@@ -28,7 +28,7 @@ export const LoginView: React.FC<ReturnType<typeof useLoginViewModel>> = ({
       <SafeAreaView className={`flex-1`} edges={['top', 'bottom']}>
         <FormScrollContainer contentContainerStyle={{ flexGrow: 1, justifyContent: 'center', paddingHorizontal: 24, paddingBottom: 40 }}>
           <View className={`items-center justify-center mb-8 mt-4`}>
-            <LogoConnect width={220} height={120} color={colors.ink} />
+            <Logo width={220} height={120} />
           </View>
 
           <FormProvider {...methods}>
@@ -80,14 +80,14 @@ export const LoginView: React.FC<ReturnType<typeof useLoginViewModel>> = ({
 
               <TouchableOpacity
                 onPress={onSubmit}
-                className={`w-full bg-tabBar h-12 rounded-xl items-center justify-center mt-4 shadow-sm`}
+                className={`w-full bg-action h-12 rounded-xl items-center justify-center mt-4 shadow-sm`}
                 disabled={isLoading}
                 activeOpacity={0.8}
               >
                 {isLoading ? (
-                  <ActivityIndicator color={colors.surface} />
+                  <ActivityIndicator color={colors.onAction} />
                 ) : (
-                  <Text className={`text-base font-robotoBold text-surface font-bold`}>Entrar</Text>
+                  <Text className={`text-base font-robotoBold text-onAction font-bold`}>Entrar</Text>
                 )}
               </TouchableOpacity>
 
@@ -95,11 +95,11 @@ export const LoginView: React.FC<ReturnType<typeof useLoginViewModel>> = ({
                 onPress={() => {
                   router.push('/register');
                 }}
-                className={`w-full border border-tabBar h-12 rounded-xl items-center justify-center`}
+                className={`w-full border border-action h-12 rounded-xl items-center justify-center`}
                 disabled={isLoading}
                 activeOpacity={0.8}
               >
-                <Text className={`text-base font-robotoBold text-tabBar font-bold`}>Criar conta</Text>
+                <Text className={`text-base font-robotoBold text-action font-bold`}>Criar conta</Text>
               </TouchableOpacity>
 
               <View className={`flex-row items-center my-6`}>
@@ -117,7 +117,7 @@ export const LoginView: React.FC<ReturnType<typeof useLoginViewModel>> = ({
                 activeOpacity={0.8}
               >
                 <GoogleLogo width={18} height={18} />
-                <Text className={`text-base font-robotoBold text-white font-bold`}>Entrar com o Google</Text>
+                <Text className={`text-base font-robotoBold text-onAccent font-bold`}>Entrar com o Google</Text>
               </TouchableOpacity>
 
             </View>

@@ -1,0 +1,44 @@
+import React from 'react';
+import { act, render } from '@testing-library/react-native';
+// @ts-ignore
+import { __triggerAuthStateChange, supabase } from '~/lib/supabase';
+import '~/store/useAuthStore';
+import { useOnboardingStore } from '~/store/useOnboardingStore';
+import { TopSheet } from './topSheet.view';
+
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
+
+const translateY = { value: 0 } as React.ComponentProps<typeof TopSheet>['translateY'];
+const sessionOf = (email: string) => ({ access_token: 'token', user: { email } });
+const metadata = (user_metadata: object) =>
+  (supabase.auth.getUser as jest.Mock).mockResolvedValue({ data: { user: { user_metadata } } });
+
+describe('TopSheet', () => {
+  beforeEach(() => metadata({}));
+
+  it('[TDD-05] não mostra nome nem foto da conta anterior', async () => {
+    __triggerAuthStateChange('SIGNED_IN', sessionOf('a@example.com'));
+    useOnboardingStore.setState({ workplaceName: 'Barbearia da Ana', avatarUrl: 'https://x/ana.jpg' });
+    const view = await render(<TopSheet translateY={translateY} />);
+    expect(view.getByText('Barbearia da Ana')).toBeTruthy();
+
+    await act(async () => __triggerAuthStateChange('SIGNED_IN', sessionOf('b@example.com')));
+
+    const screen = JSON.stringify(view.toJSON());
+    expect(screen).not.toContain('Barbearia da Ana');
+    expect(screen).not.toContain('ana.jpg');
+  });
+
+  it('[TDD-05] ignora foto gravada como caminho do aparelho', async () => {
+    metadata({ full_name: 'Bia', avatar_url: 'file:///foto.jpg' });
+    useOnboardingStore.getState().resetOnboarding();
+    const view = await render(<TopSheet translateY={translateY} />);
+    expect(await view.findByText('Bia')).toBeTruthy();
+    expect(JSON.stringify(view.toJSON())).not.toContain('file:///');
+  });
+
+  it('[TDD-14] não mostra valores fictícios', async () => {
+    const view = await render(<TopSheet translateY={translateY} />);
+    expect(JSON.stringify(view.toJSON())).not.toMatch(/580|R\$/);
+  });
+});

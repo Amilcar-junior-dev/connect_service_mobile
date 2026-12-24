@@ -151,7 +151,7 @@ export function ModalNewService({ data: _data }: ServiceModalProps) {
       modalStyle={{
         borderTopLeftRadius: 25,
         borderTopRightRadius: 25,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: colors.surface,
       }}
       scrollViewProps={{
         showsVerticalScrollIndicator: false,
@@ -188,7 +188,7 @@ export function ModalNewService({ data: _data }: ServiceModalProps) {
                                 resizeMode="cover" 
                             />
                         ) : (
-                            <WithoutImage height={25} width={25} />
+                            <WithoutImage color={colors.ink} height={25} width={25} />
                         )}
                     </View>
                     <View className={`w-3/12 items-center ${vm.coverImage ? 'justify-between' : 'justify-start'}`}>
@@ -291,7 +291,7 @@ export function ModalNewService({ data: _data }: ServiceModalProps) {
               <TouchableOpacity className={`w-10/12 rounded-lg self-center p-2 bg-accent items-center justify-center`}
                 onPress={vm.handleCreateCategory}
               >
-                <Text className={`text-ink font-medium text-md`}>Criar categoria</Text>
+                <Text className={`text-onAccent font-medium text-md`}>Criar categoria</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={vm.handleCloseCategoryModal}

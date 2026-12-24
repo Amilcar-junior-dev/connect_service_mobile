@@ -7,6 +7,7 @@ import { BaseSelectOption } from '~/components/inputs/selectInput/customSelectDr
 import { useAppForm } from '~/hooks/useAppForm';
 import { useImagePicker } from '~/hooks/useImagePicker';
 import { serviceCatalogService } from '~/services/serviceCatalogService';
+import { getAccountVersion } from '~/store/accountVersion';
 import { useModalStore } from '~/store/useModalStore';
 import { useServiceStore } from '~/store/useServiceStore';
 import { toast } from '~/store/useToastStore';
@@ -15,6 +16,12 @@ import { mapSupabaseAuthError } from '~/utils/errorMapper';
 import { ServiceSchema } from './modalNewService.schema';
 
 import { Alert } from 'react-native';
+
+/** Marca a conta atual e devolve uma função que diz se ela mudou desde então. */
+function watchAccount(): () => boolean {
+  const account = getAccountVersion();
+  return () => account !== getAccountVersion();
+}
 
 export function useModalNewServiceViewModel(initialData?: Record<string, any> | null) {
   const modalRef = useRef<Modalize>(null);
@@ -47,15 +54,18 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
   const { pickImage } = useImagePicker();
 
   const loadCategories = async () => {
+    const accountChanged = watchAccount();
     try {
       setIsLoading(true);
       const remoteCategories = await serviceCatalogService.fetchCategories();
+      if (accountChanged()) return;
       const options: BaseSelectOption[] = remoteCategories.map((cat) => ({
         id: cat.id,
         label: cat.name,
       }));
       setCategories(options);
     } catch (error) {
+      if (accountChanged()) return;
       const mapped = mapSupabaseAuthError(error);
       toast.error(mapped.description, { title: 'Erro ao carregar categorias' });
     } finally {
@@ -91,6 +101,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
   const onSubmit = methods.handleSubmit(
     async (data) => {
       if (isSubmitting) return;
+      const accountChanged = watchAccount();
 
       try {
         setIsSubmitting(true);
@@ -117,6 +128,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
 
         if (coverImage && (coverImage.startsWith('file://') || coverImage.startsWith('ph://') || coverImage.startsWith('content://'))) {
           finalImageUrl = await serviceCatalogService.uploadServiceImage(coverImage, coverImageBase64 || undefined);
+          if (accountChanged()) return;
         } else if (coverImage && coverImage.startsWith('http')) {
           finalImageUrl = coverImage;
         }
@@ -131,6 +143,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
             category_id: categoryId,
             cover_image_url: coverImage ? (finalImageUrl || null) : null,
           });
+          if (accountChanged()) return;
 
           updateServiceStore({
             id: initialData.id,
@@ -156,6 +169,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
             category_id: categoryId,
             cover_image_url: finalImageUrl || undefined,
           });
+          if (accountChanged()) return;
 
           addService({
             id: savedService.id,
@@ -175,6 +189,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
 
         handleClose();
       } catch (error) {
+        if (accountChanged()) return;
         const mapped = mapSupabaseAuthError(error);
         toast.error(mapped.description, { title: isEditing ? 'Erro ao atualizar serviço' : 'Erro ao salvar serviço' });
       } finally {
@@ -200,13 +215,16 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
           text: 'Excluir',
           style: 'destructive',
           onPress: async () => {
+            const accountChanged = watchAccount();
             try {
               setIsSubmitting(true);
               await serviceCatalogService.deleteService(initialData.id);
+              if (accountChanged()) return;
               removeService(initialData.id);
               toast.success('Serviço excluído com sucesso!', { title: 'Sucesso' });
               handleClose();
             } catch (error) {
+              if (accountChanged()) return;
               const mapped = mapSupabaseAuthError(error);
               toast.error(mapped.description, { title: 'Erro ao excluir serviço' });
             } finally {
@@ -243,6 +261,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
   };
 
   const handleCreateCategory = categoryMethods.handleSubmit(async (data) => {
+    const accountChanged = watchAccount();
     try {
       const normalizedName = data.new_category_name?.trim() || '';
 
@@ -255,6 +274,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
       }
 
       const created = await serviceCatalogService.createCategory(normalizedName);
+      if (accountChanged()) return;
 
       const newCat: BaseSelectOption = {
         id: created.id,
@@ -266,6 +286,7 @@ export function useModalNewServiceViewModel(initialData?: Record<string, any> | 
 
       handleCloseCategoryModal();
     } catch (error) {
+      if (accountChanged()) return;
       const mapped = mapSupabaseAuthError(error);
       toast.error(mapped.description, { title: 'Erro ao criar categoria' });
     }

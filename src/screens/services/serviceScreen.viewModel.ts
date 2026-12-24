@@ -1,9 +1,10 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
 import { Clipboard } from 'react-native';
 
-import { Service } from '~/models/service.model';
 import { serviceCatalogService } from '~/services/serviceCatalogService';
-import { companyService } from '~/services/companyService';
+import { useCompanyStore } from '~/store/useCompanyStore';
+import { getAccountVersion } from '~/store/accountVersion';
+import { loadServices as loadServicesIntoStore } from '~/store/loadServices';
 import { useServiceStore } from '~/store/useServiceStore';
 import { toast } from '~/store/useToastStore';
 import { mapSupabaseAuthError } from '~/utils/errorMapper';
@@ -23,13 +24,14 @@ export interface ServiceItem {
 
 export function useServiceScreenViewModel() {
   const storeServices = useServiceStore((state) => state.services);
-  const setServices = useServiceStore((state) => state.setServices);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [customFiltered, setCustomFiltered] = useState<ServiceItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [companySlug, setCompanySlug] = useState<string | null>(null);
+  // O endereço pode mudar em "Mais" com esta tela aberta
+  const companySlug = useCompanyStore((state) => state.company?.slug);
+  const fetchCompany = useCompanyStore((state) => state.fetchCompany);
 
   const loadServices = useCallback(async (isRefresh = false) => {
     try {
@@ -39,31 +41,7 @@ export function useServiceScreenViewModel() {
         setIsLoading(true);
       }
 
-      const remoteRecords = await serviceCatalogService.fetchServices();
-
-      const mappedServices: Service[] = remoteRecords.map((rec) => {
-        const hours = Math.floor((rec.duration_minutes || 0) / 60);
-        const minutes = (rec.duration_minutes || 0) % 60;
-        const categoryLabel = rec.service_categories?.name || 'Outros';
-
-        return {
-          id: rec.id,
-          service_name: rec.name,
-          description_service: rec.description || '',
-          time_hours: hours,
-          time_minuts: minutes,
-          service_value: rec.price,
-          color: rec.color || '#189143',
-          category: {
-            id: rec.category_id || 'outros',
-            label: categoryLabel,
-          },
-          coverImage: rec.cover_image_url || undefined,
-          createdAt: rec.created_at,
-        };
-      });
-
-      setServices(mappedServices);
+      await loadServicesIntoStore();
     } catch (error) {
       const mapped = mapSupabaseAuthError(error);
       toast.error(mapped.description, { title: 'Erro ao carregar serviços' });
@@ -71,23 +49,12 @@ export function useServiceScreenViewModel() {
       setIsLoading(false);
       setIsRefreshing(false);
     }
-  }, [setServices]);
-
-  const loadCompany = useCallback(async () => {
-    try {
-      const company = await companyService.getCompanyByOwner();
-      if (company?.slug) {
-        setCompanySlug(company.slug);
-      }
-    } catch (error) {
-      // ignore
-    }
   }, []);
 
   useEffect(() => {
     loadServices();
-    loadCompany();
-  }, [loadServices, loadCompany]);
+    fetchCompany();
+  }, [loadServices, fetchCompany]);
 
   const initialServices = useMemo<ServiceItem[]>(() => {
     return storeServices.map((service) => {
@@ -145,23 +112,29 @@ export function useServiceScreenViewModel() {
   }, [companySlug]);
 
   const handleRenameCategory = useCallback(async (categoryId: string, newName: string) => {
+    const account = getAccountVersion();
     try {
       await serviceCatalogService.updateCategory(categoryId, newName);
+      if (account !== getAccountVersion()) return;
       // update local state mapping
       useServiceStore.getState().updateCategoryLabel(categoryId, newName);
       toast.success('Categoria renomeada com sucesso!');
     } catch (error) {
+      if (account !== getAccountVersion()) return;
       toast.error('Erro ao renomear categoria');
     }
   }, []);
 
   const handleDeleteCategory = useCallback(async (categoryId: string) => {
+    const account = getAccountVersion();
     try {
       await serviceCatalogService.deleteCategory(categoryId);
+      if (account !== getAccountVersion()) return;
       // update local state
       useServiceStore.getState().reassignCategoryToOthers(categoryId);
       toast.success('Categoria excluída com sucesso!');
     } catch (error) {
+      if (account !== getAccountVersion()) return;
       toast.error('Erro ao excluir categoria');
     }
   }, []);

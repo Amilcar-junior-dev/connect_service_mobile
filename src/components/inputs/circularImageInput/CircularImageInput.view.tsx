@@ -13,6 +13,7 @@ export function CircularImageInput({
   imageUri,
   onChangeImage,
   onRemoveImage,
+  disabled = false,
   label,
   description,
   recommendation,
@@ -28,11 +29,13 @@ export function CircularImageInput({
     const result = await pickImage();
     const uri = result?.uri;
     if (uri) {
-      onChangeImage(uri);
+      onChangeImage(uri, result?.base64 ?? undefined);
     }
   };
 
   const hasImage = !!imageUri;
+  // Com mais de uma foto na tela, o nome diz qual é
+  const nameSuffix = label ? `: ${label}` : '';
 
   return (
     <View className={cn(`flex-row items-center gap-x-4 mb-4 w-full`, containerClass)}>
@@ -40,6 +43,8 @@ export function CircularImageInput({
       <View className={cn(`relative`, sizeClass)}>
         <TouchableOpacity
           onPress={handlePick}
+          disabled={disabled}
+          accessibilityLabel={`${hasImage ? 'Trocar foto' : 'Escolher foto'}${nameSuffix}`}
           activeOpacity={0.8}
           className={cn(
             `w-full h-full rounded-full overflow-hidden items-center justify-center border-2 bg-ink`,
@@ -60,6 +65,7 @@ export function CircularImageInput({
         {/* Change Icon Overlay */}
         <TouchableOpacity
           onPress={handlePick}
+          disabled={disabled}
           activeOpacity={0.8}
           className={`absolute bottom-0 right-0 w-7 h-7 rounded-full border border-ink bg-surface items-center justify-center shadow-sm`}
         >
@@ -74,6 +80,8 @@ export function CircularImageInput({
         {hasImage && (
           <TouchableOpacity
             onPress={onRemoveImage}
+            disabled={disabled}
+            accessibilityLabel={`Remover foto${nameSuffix}`}
             activeOpacity={0.8}
             className={`absolute top-0 right-0 w-7 h-7 rounded-full border border-danger bg-surface items-center justify-center shadow-sm`}
           >

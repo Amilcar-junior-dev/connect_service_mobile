@@ -3,6 +3,9 @@ import { Clipboard } from 'react-native';
 
 import { serviceCatalogService } from '~/services/serviceCatalogService';
 import { companyService } from '~/services/companyService';
+import { Company } from '~/models/company.model';
+import { bumpAccountVersion } from '~/store/accountVersion';
+import { useCompanyStore } from '~/store/useCompanyStore';
 import { useServiceStore } from '~/store/useServiceStore';
 import { toast } from '~/store/useToastStore';
 
@@ -17,6 +20,8 @@ jest.mock('react-native', () => ({
 jest.mock('~/services/serviceCatalogService', () => ({
   serviceCatalogService: {
     fetchServices: jest.fn(),
+    updateCategory: jest.fn(),
+    deleteCategory: jest.fn(),
   },
 }));
 
@@ -39,6 +44,7 @@ describe('useServiceScreenViewModel', () => {
     useServiceStore.setState({
       services: [],
     });
+    useCompanyStore.getState().clearCompany();
   });
 
   it('deve buscar serviços do Supabase no mount e preencher o store', async () => {
@@ -157,6 +163,16 @@ describe('useServiceScreenViewModel', () => {
       expect(toast.success).toHaveBeenCalledWith('Link da página de agendamento copiado! (Disponível em breve)');
     });
 
+    it('usa o endereço do banco quando o guardado no aparelho está velho', async () => {
+      useCompanyStore.setState({ company: { slug: 'velho' } as Company });
+      (serviceCatalogService.fetchServices as jest.Mock).mockResolvedValueOnce([]);
+      (companyService.getCompanyByOwner as jest.Mock).mockResolvedValueOnce({ slug: 'novo' });
+      const { result } = await renderHook(() => useServiceScreenViewModel());
+      await waitFor(() => expect(useCompanyStore.getState().isFresh).toBe(true));
+      await act(async () => result.current.handleShareCompanyLink());
+      expect(Clipboard.setString).toHaveBeenCalledWith('https://connectservice.com.br/novo');
+    });
+
     it('deve copiar o link do serviço específico usando o slug da empresa', async () => {
       (serviceCatalogService.fetchServices as jest.Mock).mockResolvedValueOnce([]);
       (companyService.getCompanyByOwner as jest.Mock).mockResolvedValueOnce({ slug: 'salao-da-maria' });
@@ -192,5 +208,68 @@ describe('useServiceScreenViewModel', () => {
       expect(Clipboard.setString).toHaveBeenCalledWith('https://connectservice.com.br/agendamento');
     });
   });
-});
 
+  describe('categorias', () => {
+    const service = {
+      id: 'srv-1',
+      service_name: 'Corte',
+      description_service: '',
+      category: { id: 'cat-1', label: 'Barbearia' },
+      time_hours: 0,
+      time_minuts: 30,
+      service_value: 50,
+      color: '#189143',
+      createdAt: '2026-01-01',
+    };
+    const updateCategory = serviceCatalogService.updateCategory as jest.Mock;
+    const deleteCategory = serviceCatalogService.deleteCategory as jest.Mock;
+    const label = () => {
+      const category = useServiceStore.getState().services[0]?.category;
+      return typeof category === 'object' ? category?.label : category;
+    };
+
+    async function setup() {
+      (serviceCatalogService.fetchServices as jest.Mock).mockRejectedValueOnce(new Error('sem rede'));
+      const { result } = await renderHook(() => useServiceScreenViewModel());
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+      useServiceStore.setState({ services: [service] });
+      jest.clearAllMocks();
+      return result;
+    }
+
+    it.each([
+      ['sucesso', null],
+      ['erro', new Error('sem rede')],
+    ])('[TDD-29] ignora na conta nova o resultado de renomear e excluir (%s)', async (_name, failure) => {
+      const afterSwitch = async () => {
+        bumpAccountVersion();
+        if (failure) throw failure;
+      };
+      updateCategory.mockImplementationOnce(afterSwitch);
+      deleteCategory.mockImplementationOnce(afterSwitch);
+      const result = await setup();
+
+      await act(async () => result.current.handleRenameCategory('cat-1', 'Cabelo'));
+      expect(updateCategory).toHaveBeenCalledWith('cat-1', 'Cabelo');
+      expect(label()).toBe('Barbearia');
+
+      await act(async () => result.current.handleDeleteCategory('cat-1'));
+      expect(deleteCategory).toHaveBeenCalledWith('cat-1');
+      expect(label()).toBe('Barbearia');
+      expect(toast.success).not.toHaveBeenCalled();
+      expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    it('[TDD-30] sem troca de conta, renomear e excluir atualizam a lista e avisam', async () => {
+      updateCategory.mockResolvedValueOnce({});
+      deleteCategory.mockResolvedValueOnce(undefined);
+      const result = await setup();
+
+      await act(async () => result.current.handleRenameCategory('cat-1', 'Cabelo'));
+      expect(label()).toBe('Cabelo');
+      await act(async () => result.current.handleDeleteCategory('cat-1'));
+      expect(label()).toBe('Outros');
+      expect(toast.success).toHaveBeenCalledTimes(2);
+    });
+  });
+});

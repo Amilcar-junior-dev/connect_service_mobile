@@ -60,9 +60,9 @@ export function TimePickerModal({
           <TouchableOpacity
             onPress={vm.handleConfirm}
             activeOpacity={0.7}
-            className={`bg-tabBar mt-6 h-11 items-center justify-center rounded-lg w-full active:opacity-80`}
+            className={`bg-action mt-6 h-11 items-center justify-center rounded-lg w-full active:opacity-80`}
           >
-            <Text className={`font-bold text-surface text-sm font-robotoBold`}>
+            <Text className={`font-bold text-onAction text-sm font-robotoBold`}>
               Confirmar
             </Text>
           </TouchableOpacity>

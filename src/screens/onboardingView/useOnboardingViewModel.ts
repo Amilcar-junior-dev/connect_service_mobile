@@ -1,18 +1,13 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
-import { useOnboardingStore, DayHours } from '~/store/useOnboardingStore';
-import { companyService } from '~/services/companyService';
-
-export function generateSlug(name: string): string {
-  return name
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/[^a-z0-9\s-]/g, '')
-    .trim()
-    .replace(/\s+/g, '-');
-}
+import type { WeekHours } from '~/models/company.model';
+import { useOnboardingStore } from '~/store/useOnboardingStore';
+import { companyService, SlugUnavailableError } from '~/services/companyService';
+import { getAccountVersion } from '~/store/accountVersion';
+import { useCompanyStore } from '~/store/useCompanyStore';
+import { toast } from '~/store/useToastStore';
+import { copyToOtherDays, setTime, validateWeek } from '~/utils/workingHours';
 
 export const PRESET_SPECIALIZATIONS = [
   'Cabeleireiro(a)',
@@ -37,6 +32,7 @@ export function useOnboardingViewModel() {
   const [firstName, setFirstName] = useState(store.firstName);
   const [lastName, setLastName] = useState(store.lastName);
   const [avatarUrl, setAvatarUrl] = useState(store.avatarUrl);
+  const [avatarBase64, setAvatarBase64] = useState('');
   const [specialization, setSpecialization] = useState(store.specialization);
   const [customSpecialization, setCustomSpecialization] = useState('');
   const [workplaceName, setWorkplaceName] = useState(store.workplaceName);
@@ -44,7 +40,7 @@ export function useOnboardingViewModel() {
   const [city, setCity] = useState(store.city);
   const [state, setState] = useState(store.state);
   const [address, setAddress] = useState(store.address);
-  const [operatingHours, setOperatingHours] = useState<Record<string, DayHours>>(store.operatingHours);
+  const [operatingHours, setOperatingHours] = useState<WeekHours>(store.operatingHours);
 
   // Estados para TimePickerModal
   const [isTimePickerVisible, setIsTimePickerVisible] = useState(false);
@@ -67,38 +63,15 @@ export function useOnboardingViewModel() {
       if (!timePickerTarget) return;
       const { dayKey, type } = timePickerTarget;
 
-      setOperatingHours((prev) => ({
-        ...prev,
-        [dayKey]: {
-          ...prev[dayKey],
-          ...(type === 'start'
-            ? { startHours: hours, startMinutes: minutes }
-            : { endHours: hours, endMinutes: minutes }),
-        },
-      }));
+      setOperatingHours((prev) => ({ ...prev, [dayKey]: setTime(prev[dayKey], type, { hours, minutes }) }));
     },
     [timePickerTarget]
   );
 
   const copyTimesToAllDays = useCallback(() => {
-    const reference = operatingHours[lastFocusedDayKey];
-    if (!reference) return;
-
-    setOperatingHours((prev) => {
-      const updated = { ...prev };
-      Object.keys(updated).forEach((key) => {
-        updated[key] = {
-          ...updated[key],
-          startHours: reference.startHours,
-          startMinutes: reference.startMinutes,
-          endHours: reference.endHours,
-          endMinutes: reference.endMinutes,
-        };
-      });
-      return updated;
-    });
+    setOperatingHours((prev) => copyToOtherDays(prev, lastFocusedDayKey));
     Alert.alert('Sucesso', 'Horários copiados para todos os dias!');
-  }, [operatingHours, lastFocusedDayKey]);
+  }, [lastFocusedDayKey]);
 
   // Cálculo da Barra de Progresso
   let progressPercentage = '25%';
@@ -144,10 +117,11 @@ export function useOnboardingViewModel() {
       Alert.alert('Atenção', 'Informe seu nome com pelo menos 2 caracteres.');
       return false;
     }
-    store.setStep1Data({ firstName, lastName, avatarUrl });
+    // A foto só vai para o store depois de enviada: o caminho do aparelho não serve em outro lugar
+    store.setStep1Data({ firstName, lastName });
     store.setCurrentStep(2);
     return true;
-  }, [firstName, lastName, avatarUrl, store]);
+  }, [firstName, lastName, store]);
 
   const handleStep2Next = useCallback(() => {
     const selectedSpec = customSpecialization?.trim() || specialization;
@@ -172,6 +146,11 @@ export function useOnboardingViewModel() {
     }
   }, [store]);
 
+  const setAvatar = useCallback((uri: string, base64?: string) => {
+    setAvatarUrl(uri);
+    setAvatarBase64(base64 ?? '');
+  }, []);
+
   const toggleDay = useCallback((dayKey: string) => {
     setOperatingHours((prev) => ({
       ...prev,
@@ -182,21 +161,24 @@ export function useOnboardingViewModel() {
     }));
   }, []);
 
+  const hoursErrors = useMemo(() => validateWeek(operatingHours), [operatingHours]);
+
   const handleFinishOnboarding = useCallback(async () => {
+    if (Object.keys(hoursErrors).length > 0) {
+      toast.error('Corrija os dias com erro para concluir.');
+      return;
+    }
     setIsLoading(true);
+    const account = getAccountVersion();
 
     const activeSpecialization = customSpecialization?.trim() || store.specialization || specialization;
     const companyName = workplaceName?.trim() || [firstName, lastName].filter(Boolean).join(' ') || 'Minha Empresa';
-    const slug = generateSlug(companyName);
 
     const payload = {
       firstName: store.firstName || firstName,
       lastName: store.lastName || lastName,
-      avatarUrl: store.avatarUrl || avatarUrl,
       specialization: activeSpecialization,
-      workplaceName: store.workplaceName || workplaceName,
       companyName,
-      slug,
       zipCode,
       city,
       state,
@@ -205,7 +187,19 @@ export function useOnboardingViewModel() {
     };
 
     try {
-      await companyService.createCompany(payload);
+      const company = await companyService.createCompany(payload);
+      useCompanyStore.getState().setCompany(company);
+
+      if (avatarBase64) {
+        try {
+          const url = await companyService.uploadProfilePhoto({ companyId: company.id, base64: avatarBase64 });
+          useCompanyStore.getState().setCompany({ ...company, avatar_url: url });
+          store.setStep1Data({ firstName: payload.firstName, lastName: payload.lastName, avatarUrl: url });
+        } catch {
+          if (account !== getAccountVersion()) return;
+          toast.error('Sua conta foi criada, mas a foto não foi enviada.');
+        }
+      }
 
       store.setStep4Data({ operatingHours });
       store.setOnboardingCompleted(true);
@@ -215,9 +209,13 @@ export function useOnboardingViewModel() {
 
       Alert.alert('Sucesso!', 'Seu perfil e horário de atendimento foram salvos!');
       router.replace('/(private)/(tabs)/home');
-    } catch (error: any) {
-      console.error('Erro ao salvar onboarding no Supabase:', error);
+    } catch (error) {
+      if (account !== getAccountVersion()) return;
       store.setStep4Data({ operatingHours });
+      if (error instanceof SlugUnavailableError) {
+        Alert.alert('Nome já usado', 'Volte e mude o nome do espaço: já existem outros com esse nome.');
+        return;
+      }
       Alert.alert(
         'Erro na Conexão',
         'Não foi possível salvar online no momento. Seus dados foram mantidos no celular. Tente novamente.'
@@ -228,7 +226,7 @@ export function useOnboardingViewModel() {
   }, [
     firstName,
     lastName,
-    avatarUrl,
+    avatarBase64,
     specialization,
     customSpecialization,
     workplaceName,
@@ -237,6 +235,7 @@ export function useOnboardingViewModel() {
     state,
     address,
     operatingHours,
+    hoursErrors,
     store,
   ]);
 
@@ -254,6 +253,7 @@ export function useOnboardingViewModel() {
     state,
     address,
     operatingHours,
+    hoursErrors,
     isLoading,
     isFetchingCep,
     isTimePickerVisible,
@@ -265,7 +265,7 @@ export function useOnboardingViewModel() {
 
     setFirstName,
     setLastName,
-    setAvatarUrl,
+    setAvatar,
     setSpecialization,
     setCustomSpecialization,
     setWorkplaceName,

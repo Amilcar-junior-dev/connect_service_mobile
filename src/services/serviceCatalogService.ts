@@ -1,4 +1,6 @@
 import { supabase } from '~/lib/supabase';
+import { getAccountVersion } from '~/store/accountVersion';
+import { decodeBase64ToArrayBuffer } from '~/utils/base64';
 
 export interface ServiceCategory {
   id: string;
@@ -35,6 +37,28 @@ export interface ServiceRecord {
   } | null;
 }
 
+/** Evita gravar na empresa de quem entrou enquanto a operação de outra conta rodava. */
+const assertSameAccount = (account: number): void => {
+  if (account !== getAccountVersion()) throw new Error('A conta mudou durante a operação');
+};
+
+/** Empresa em que o usuário logado vai gravar. */
+const getCompanyId = async (): Promise<string> => {
+  const account = getAccountVersion();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData?.user) throw new Error('Usuário não autenticado');
+
+  const { data: company } = await supabase
+    .from('companies')
+    .select('id')
+    .eq('owner_id', userData.user.id)
+    .maybeSingle();
+
+  if (!company?.id) throw new Error('Empresa não encontrada');
+  assertSameAccount(account);
+  return company.id;
+};
+
 export const serviceCatalogService = {
   /**
    * Busca todas as categorias de serviço pertencentes à empresa do usuário logado.
@@ -66,21 +90,12 @@ export const serviceCatalogService = {
    * Cria uma nova categoria de serviço vinculada à empresa do usuário logado.
    */
   async createCategory(name: string): Promise<ServiceCategory> {
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData?.user) throw new Error('Usuário não autenticado');
-
-    const { data: company } = await supabase
-      .from('companies')
-      .select('id')
-      .eq('owner_id', userData.user.id)
-      .maybeSingle();
-
-    if (!company?.id) throw new Error('Empresa não encontrada');
+    const companyId = await getCompanyId();
 
     const { data, error } = await supabase
       .from('service_categories')
       .insert({
-        company_id: company.id,
+        company_id: companyId,
         name: name.trim(),
       })
       .select()
@@ -125,21 +140,12 @@ export const serviceCatalogService = {
    * Cadastra um novo serviço na empresa do usuário logado.
    */
   async createService(payload: CreateServicePayload): Promise<ServiceRecord> {
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData?.user) throw new Error('Usuário não autenticado');
-
-    const { data: company } = await supabase
-      .from('companies')
-      .select('id')
-      .eq('owner_id', userData.user.id)
-      .maybeSingle();
-
-    if (!company?.id) throw new Error('Empresa não encontrada');
+    const companyId = await getCompanyId();
 
     const { data, error } = await supabase
       .from('services')
       .insert({
-        company_id: company.id,
+        company_id: companyId,
         category_id: payload.category_id || null,
         name: payload.name.trim(),
         description: payload.description || null,
@@ -165,24 +171,14 @@ export const serviceCatalogService = {
    * Upload de Imagem de Capa no Supabase Storage
    */
   async uploadServiceImage(localUri: string, base64Data?: string): Promise<string> {
-    const { data: userData } = await supabase.auth.getUser();
-    if (!userData?.user) throw new Error('Usuário não autenticado');
-
-    const { data: company } = await supabase
-      .from('companies')
-      .select('id')
-      .eq('owner_id', userData.user.id)
-      .maybeSingle();
-
-    if (!company?.id) throw new Error('Empresa não encontrada');
+    const account = getAccountVersion();
+    const companyId = await getCompanyId();
 
     let fileBody: Blob | ArrayBuffer;
     
     if (base64Data) {
-      const { decodeBase64ToArrayBuffer } = await import('~/utils/base64');
       fileBody = decodeBase64ToArrayBuffer(base64Data);
     } else if (localUri.startsWith('data:image')) {
-      const { decodeBase64ToArrayBuffer } = await import('~/utils/base64');
       const b64 = localUri.split(',')[1];
       fileBody = decodeBase64ToArrayBuffer(b64);
     } else {
@@ -193,7 +189,8 @@ export const serviceCatalogService = {
     const extMatch = localUri.match(/\.([^.]+)$/);
     const ext = extMatch ? extMatch[1] : 'jpg';
 
-    const filePath = `${company.id}/services/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
+    assertSameAccount(account);
+    const filePath = `${companyId}/services/${Date.now()}_${Math.random().toString(36).substring(7)}.${ext}`;
 
     const { error: uploadError } = await supabase.storage
       .from('company-assets')

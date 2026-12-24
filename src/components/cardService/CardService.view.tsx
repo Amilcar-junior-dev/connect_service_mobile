@@ -4,6 +4,7 @@ import Copy from '../../assets/svg/Copy.svg';
 import { CardServiceProps } from "./carService.scheme";
 import { formatCurrency } from "~/utils/masks";
 import { useActiveTheme } from "~/hooks/colorScheme";
+import { readableOn } from "~/utils/contrast";
 
 import WithoutImage from '~/assets/svg/WithoutImage.svg';
 
@@ -17,8 +18,7 @@ export function CardService ({
     onCopyLink,
     onPress
 }:CardServiceProps){
-    const {colors} = useActiveTheme();
-    
+    const { colors } = useActiveTheme();
     return (
         <TouchableOpacity 
             activeOpacity={0.8} 
@@ -38,23 +38,23 @@ export function CardService ({
                                 resizeMode="cover" 
                             />
                         ) : (
-                            <WithoutImage height={15} width={15} />
+                            <WithoutImage height={15} width={15} color={colors.ink} />
                         )}
                     </View>
                 </View>
                 <View className={`w-10/12 justify-between `}>
-                    <Text  className={ `text-tabBar text-xl text-bold ml-2  mb-2`} >
+                    <Text  className={ `text-ink text-xl text-bold ml-2  mb-2`} >
                         {title}
                     </Text>
                     <View className={` flex-row  `}>
                         <View className={ `w-5/12 `}>
-                            <Text className={`ml-2 text-sm`}>{hours} Hr(s) {minutes} min(s) </Text>
-                            <Text className={`ml-2 text-sm`}    numberOfLines={1}  >{formatCurrency(value)}</Text>
+                            <Text className={`ml-2 text-sm text-ink`}>{hours} Hr(s) {minutes} min(s) </Text>
+                            <Text className={`ml-2 text-sm text-ink`}    numberOfLines={1}  >{formatCurrency(value)}</Text>
                         </View>
                         <View className={ `w-6/12 justify-end `}>
                             <TouchableOpacity onPress={onCopyLink} className={`w-11/12 px-5 flex-row self-end h-6 rounded-full items-center justify-around`}  style={{backgroundColor: color}} >
-                                <Copy color={colors.surface} height={15} width={15}/>
-                                <Text className={`text-sm text-surface`}>Copiar Link</Text>
+                                <Copy color={readableOn(color)} height={15} width={15}/>
+                                <Text className={`text-sm`} style={{ color: readableOn(color) }}>Copiar Link</Text>
                             </TouchableOpacity>
                         </View>
                     </View>

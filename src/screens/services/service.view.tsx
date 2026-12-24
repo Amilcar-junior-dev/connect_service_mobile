@@ -56,10 +56,10 @@ export default function ServiceScreen() {
           />
           <TouchableOpacity
             onPress={() => openModal?.("SERVICE")}
-            className={`w-12 h-12 rounded-full bg-tabBar items-center justify-center ml-3 active:opacity-80`}
+            className={`w-12 h-12 rounded-full bg-action items-center justify-center ml-3 active:opacity-80`}
             activeOpacity={0.7}
           >
-            <Plus color={colors?.muted} width={20} height={20} />
+            <Plus color={colors.onAction} width={20} height={20} />
           </TouchableOpacity>
         </View>
 
@@ -67,13 +67,13 @@ export default function ServiceScreen() {
         <View className={`w-full flex-row justify-end mb-4`}>
           <TouchableOpacity
             onPress={vm.handleShareCompanyLink}
-            className={`flex-row items-center px-4 py-2 bg-tabBar rounded-lg active:opacity-80`}
+            className={`flex-row items-center px-4 py-2 bg-action rounded-lg active:opacity-80`}
             activeOpacity={0.7}
           >
             <View className={`mr-2`}>
-              <PageAgendLink color={colors?.muted} width={17} height={13} />
+              <PageAgendLink color={colors.onAction} width={17} height={13} />
             </View>
-            <Text className={`text-surface font-semibold text-sm`}>
+            <Text className={`text-onAction font-semibold text-sm`}>
               Compartilhar página agendamento
             </Text>
           </TouchableOpacity>
