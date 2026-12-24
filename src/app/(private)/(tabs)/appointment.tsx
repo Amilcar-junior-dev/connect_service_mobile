@@ -1,6 +1,8 @@
-import ApointmentScreen from "~/screens/appointments/appointments.view";
+import { useLocalSearchParams } from 'expo-router';
 
-export default function Home(){
+import ApointmentScreen from '~/screens/appointments/appointments.view';
 
-    return <ApointmentScreen />
+export default function AppointmentRoute() {
+  const { date, request } = useLocalSearchParams<{ date?: string; request?: string }>();
+  return <ApointmentScreen initialDate={date} requestId={request} />;
 }

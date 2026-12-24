@@ -1,35 +1,51 @@
-export type AppointmentStatus = 'confirmed' | 'completed' | 'pending' | 'canceled' | 'no_show';
+export type AppointmentStatus = 'pending' | 'confirmed' | 'completed' | 'canceled' | 'no_show';
+export type PaymentMethod = 'pix' | 'cash' | 'credit' | 'debit';
+
+/** Cópia do serviço no dia da marcação. */
+export interface AppointmentService {
+  service_id: string | null;
+  name: string;
+  price: number;
+  duration_minutes: number;
+}
 
 export interface Appointment {
   id: string;
-  
-  // Relacionamentos reais para back-end / banco de dados
-  client_id: string;
-  service_ids: string[];
-  
-  // Dados de exibição direta (consumidos pelas views atuais)
-  clientName: string;       // Concatenado: first_name + last_name
-  serviceName: string;      // Concatenado se múltiplos: "Corte, Chapinha"
-  
-  // Tempo e Datas
-  appointment_date: string; // Formato "YYYY-MM-DD"
-  startTime: string;        // Formato "HH:MM", ex: "09:30"
-  endTime: string;          // Formato "HH:MM", ex: "10:30"
-  
-  // Valores e Configurações
-  price: number;            // Soma dos valores de todos os serviços selecionados
+  client_id: string | null;
+  client_name: string;
+  employee_id: string | null;
+  employee_name: string;
+  /** AAAA-MM-DD */
+  appointment_date: string;
+  /** HH:MM */
+  start_time: string;
+  end_time: string;
   status: AppointmentStatus;
-  notes?: string;           // Notas/observações
-  reminder?: string;        // Lembrete (opcional)
-  repeat?: string;          // Repetição (opcional)
-  
-  created_at: string;       // Timestamp ISO de criação
+  /** Valor cobrado. Pode ter sido ajustado pelo dono. */
+  total_price: number;
+  /** Soma dos serviços no dia da marcação. */
+  original_price: number;
+  payment_method: PaymentMethod | null;
+  notes: string | null;
+  /** Versão lida do banco: gravar por cima de outra é recusado. */
+  updated_at: string;
+  services: AppointmentService[];
 }
 
-export interface DailyAgenda {
+export interface AppointmentInput {
+  /** Ao criar, vem do app: repetir o envio não duplica. */
   id: string;
-  formattedDate: string;
-  totalEvents: number;
-  totalValue: number;
-  appointments: Appointment[];
+  /** Versão que estava na tela. Nulo cria. */
+  updatedAt: string | null;
+  clientId: string;
+  employeeId: string;
+  date: string;
+  startTime: string;
+  serviceIds: string[];
+  /** Soma dos serviços mostrada na tela. O banco recusa se tiver mudado. */
+  price: number;
+  minutes: number;
+  /** Nulo usa a soma dos serviços. */
+  total: number | null;
+  notes: string | null;
 }

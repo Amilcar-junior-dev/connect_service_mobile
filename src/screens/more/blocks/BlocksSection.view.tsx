@@ -7,11 +7,11 @@ import Trash from '~/assets/svg/Trash.svg';
 import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
 import { TimePickerModal } from '~/components/modals/timePicker/TimePickerModal.view';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
+import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
 import { SaveButton } from '~/components/saveButton/SaveButton.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 
 import { Chip } from '../Chip.view';
-import { RetryMessage } from '../RetryMessage.view';
 import { SectionProps } from '../section.types';
 import { TimeButton } from '../TimeButton.view';
 import { describeBlock, useBlocksSectionViewModel } from './blocksSection.viewModel';

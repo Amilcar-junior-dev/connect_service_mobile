@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { bumpAccountVersion } from './accountVersion';
 import { mmkvStorage } from './mmkvStorage';
+import { useAgendaStore } from './useAgendaStore';
 import { useAppointmentStore } from './useAppointmentStore';
 import { useClientStore } from './useClientStore';
 import { useCompanyStore } from './useCompanyStore';
@@ -29,13 +30,13 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
-// A agenda ainda só existe no aparelho: sair a apaga de vez
 function clearAccountData() {
   bumpAccountVersion();
   useClientStore.getState().clearClients();
   useCompanyStore.getState().clearCompany();
   useServiceStore.getState().clearServices();
   useAppointmentStore.getState().clearAppointments();
+  useAgendaStore.getState().resetAgenda();
   useEmployeeStore.getState().clearEmployees();
   useOnboardingStore.getState().resetOnboarding();
   useModalStore.getState().closeModal();

@@ -24,7 +24,7 @@ export function useMoreScreenViewModel() {
   const handleLogout = useCallback(() => {
     Alert.alert(
       'Sair da conta',
-      'Equipe, serviços e clientes continuam salvos na sua conta. Já os agendamentos ainda ficam só neste aparelho e serão apagados. Deseja sair?',
+      'Agendamentos, equipe, serviços e clientes continuam salvos na sua conta. Deseja sair?',
       [
         { text: 'Cancelar', style: 'cancel' },
         {

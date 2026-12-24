@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from "react";
+
 import { View, Dimensions, Text, TouchableOpacity, Platform, Image } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import {
+  Gesture,
+  GestureDetector,
+  type GestureUpdateEvent,
+  type PanGestureHandlerEventPayload,
+} from "react-native-gesture-handler";
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
@@ -9,21 +16,18 @@ import Animated, {
   Extrapolation,
   SharedValue,
 } from "react-native-reanimated";
-import {
-  Gesture,
-  GestureDetector,
-  type GestureUpdateEvent,
-  type PanGestureHandlerEventPayload,
-} from "react-native-gesture-handler";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Notification from '~/assets/svg/Notification.svg';
-
 import { useActiveTheme } from "~/hooks/colorScheme";
+import { supabase } from "~/lib/supabase";
 import { useAuthStore } from "~/store/useAuthStore";
 import { useCompanyStore } from "~/store/useCompanyStore";
 import { useOnboardingStore } from "~/store/useOnboardingStore";
-import { supabase } from "~/lib/supabase";
 import { remoteImage } from "~/utils/remoteImage";
+
+import { AgendaSummary } from './AgendaSummary.view';
+
 
 interface TopSheetProps {
   translateY: SharedValue<number>;
@@ -182,9 +186,7 @@ export function TopSheet({ translateY }: TopSheetProps) {
           </Animated.View>
 
           <Animated.View className="flex-row flex-wrap mt-2" style={summaryAnimatedStyle}>
-            <Text className={`text-sm text-muted font-robotoRegular`}>
-              O resumo dos atendimentos aparecerá aqui em breve.
-            </Text>
+            <AgendaSummary />
           </Animated.View>
         </View>
       </Animated.View>

@@ -6,11 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ArrowLeft from '~/assets/svg/ArrowLeft.svg';
 import Peoples from '~/assets/svg/Peoples.svg';
 import { FormScrollContainer } from '~/components/formScroll/FormScrollContainer';
+import { FutureAppointments } from '~/components/futureAppointments/FutureAppointments.view';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
+import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
 import { SaveButton } from '~/components/saveButton/SaveButton.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 import { BlocksSection } from '~/screens/more/blocks/BlocksSection.view';
-import { RetryMessage } from '~/screens/more/RetryMessage.view';
 
 import { EmployeeSection, useEmployeeScreenViewModel } from './employee.viewModel';
 import { EmployeeHoursSection } from './HoursSection.view';
@@ -107,6 +108,13 @@ export function EmployeeScreen({ employeeId }: { employeeId: string }) {
                     onPress={employee.active ? vm.confirmDeactivate : vm.reactivate}
                     isSaving={vm.isSaving}
                     disabled={!vm.canSave}
+                  />
+                )}
+                {employee.active && (
+                  <FutureAppointments
+                    list={vm.futureAppointments}
+                    message="Toque em cada um para remarcar, trocar o profissional ou cancelar:"
+                    doneMessage="Nenhum agendamento futuro. Já dá para desativar."
                   />
                 )}
               </MoreDropdown>

@@ -8,7 +8,7 @@ const { Pressable, View } = require('react-native');
 let onBack = null;
 
 const Modalize = React.forwardRef((props, ref) => {
-  const { HeaderComponent, children, onClosed, onBackButtonPress, closeOnOverlayTap = true } = props;
+  const { HeaderComponent, FooterComponent, children, onClosed, onBackButtonPress, closeOnOverlayTap = true } = props;
   const [isOpen, setIsOpen] = React.useState(false);
   const close = () => {
     onBack = null;
@@ -27,7 +27,7 @@ const Modalize = React.forwardRef((props, ref) => {
     testID: 'modalize-overlay',
     onPress: () => closeOnOverlayTap && close(),
   });
-  return React.createElement(View, null, overlay, HeaderComponent, children);
+  return React.createElement(View, null, overlay, HeaderComponent, children, FooterComponent);
 });
 Modalize.displayName = 'Modalize';
 

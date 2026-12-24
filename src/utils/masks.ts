@@ -40,3 +40,9 @@ export function phoneMask(text = ''): MaskArray {
     '-', digit, digit, digit, digit,
   ];
 }
+
+/** De "R$ 40,00" para 40. Campo vazio não é zero: devolve nulo. */
+export const parseCurrency = (text: string): number | null => {
+  const digits = text.replace(/\D/g, '');
+  return digits ? Number(digits) / 100 : null;
+};

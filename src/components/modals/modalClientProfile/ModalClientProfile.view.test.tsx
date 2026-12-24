@@ -1,14 +1,22 @@
 import { act, fireEvent, screen } from '@testing-library/react-native';
 import { Alert, Linking } from 'react-native';
 
+import { router } from 'expo-router';
+
+import { appointmentService } from '~/services/appointmentService';
 import { clientService } from '~/services/clientService';
 import { useModalStore } from '~/store/useModalStore';
 import { calculateAge } from '~/utils/birthDate';
+import { answerAlert, booking } from '~/utils/testing/appointmentFixtures';
 import { renderWithProviders } from '~/utils/testing/renderWithProviders';
 
 import { ModalClientProfile } from './ModalClientProfile.view';
 
 jest.mock('~/services/clientService', () => ({ clientService: { deleteClient: jest.fn() } }));
+jest.mock('~/services/appointmentService', () => ({
+  ...jest.requireActual('~/services/appointmentService'),
+  appointmentService: { fetchAppointments: jest.fn() },
+}));
 
 const { pressHardwareBack } = jest.requireActual<{ pressHardwareBack: () => void }>('react-native-modalize');
 const ana = {
@@ -66,6 +74,26 @@ describe('ModalClientProfile', () => {
 
     await act(async () => fail());
     await act(async () => pressHardwareBack());
+    expect(useModalStore.getState().activeModal).toBeNull();
+  });
+
+  it('[TDD-18] agenda futura impede excluir e abre cada agendamento', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    jest.mocked(clientService.deleteClient).mockRejectedValue({ code: 'AG005' });
+    jest.mocked(appointmentService.fetchAppointments).mockResolvedValue([
+      { ...booking, id: 'f1', client_id: '1', appointment_date: '2999-01-05' },
+    ]);
+    useModalStore.getState().openModal('CLIENT_PROFILE', { client: ana });
+    await renderWithProviders(<ModalClientProfile data={{ client: ana }} />);
+    await fireEvent.press(screen.getByText('Excluir Cliente'));
+    await answerAlert('Excluir');
+    expect(await screen.findByText('Toque em cada um para cancelar:')).toBeTruthy();
+    expect(appointmentService.fetchAppointments).toHaveBeenCalledWith(
+      expect.objectContaining({ clientId: '1', onlyOpen: true })
+    );
+    await fireEvent.press(screen.getByLabelText(/Abrir agendamento de Ana/));
+    expect(router.navigate).toHaveBeenCalledWith({ pathname: '/booking/[id]', params: { id: 'f1' } });
+    // A janela sai da frente dos detalhes
     expect(useModalStore.getState().activeModal).toBeNull();
   });
 

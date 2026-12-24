@@ -1,123 +1,132 @@
-import React, { memo, useCallback } from 'react';
-import {
-  View,
-  Text,
-  TouchableOpacity,
-  Dimensions,
-  ScrollView,
-} from 'react-native';
-import { Modalize } from 'react-native-modalize';
+import React from 'react';
+
+import { ActivityIndicator, Text, TouchableOpacity, useWindowDimensions, View } from 'react-native';
+
 import { Calendar, DateData } from 'react-native-calendars';
-import dayjs from 'dayjs';
+import { Modalize } from 'react-native-modalize';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useModalSelectDateTimeViewModel } from './modalSelectDateTime.viewModel';
 import Close from '~/assets/svg/Close.svg';
+import { TimePickerModal } from '~/components/modals/timePicker/TimePickerModal.view';
+import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
+import { SaveButton } from '~/components/saveButton/SaveButton.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
+import { describeDate } from '~/utils/agenda';
+import { TimeSlot } from '~/utils/availability';
 import { cn } from '~/utils/cx';
-import { DayState } from '~/components/calendar/expandableCalendar.scheme';
 
-interface ModalSelectDateTimeProps {
-  data?: Record<string, unknown> | null;
-}
+import { ModalSelectDateTimeData, useModalSelectDateTimeViewModel } from './modalSelectDateTime.viewModel';
 
-export function ModalSelectDateTime({ data }: ModalSelectDateTimeProps) {
+export function ModalSelectDateTime({ data }: { data: ModalSelectDateTimeData }) {
   const { colors } = useActiveTheme();
-  const { height: SCREEN_HEIGHT } = Dimensions.get('window');
-  const vm = useModalSelectDateTimeViewModel();
+  const { height } = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const vm = useModalSelectDateTimeViewModel(data);
 
-  const MAX_MODAL_HEIGHT = SCREEN_HEIGHT * 0.92;
-
-  // Custom Day Component for the Calendar inside the Modal
-  const renderCustomDay = useCallback(({ date, state, onPress }: { date?: DateData; state?: any; onPress?: (date?: DateData) => void }) => {
+  const renderDay = ({ date }: { date?: DateData }) => {
     if (!date) return null;
-  
-    const dateString = date.dateString;
-    const isSelected = dateString === vm.selectedDate;
-    const isToday = dateString === dayjs().format('YYYY-MM-DD');
-    const isDisabled = state === DayState.DISABLED;
-
-    let bgClass = `bg-transparent`;
-    let textClass = `text-ink`;
-
-    if (isSelected) {
-      bgClass = `bg-accent rounded-full`; // Highlight in light blue/cyan (accent)
-      textClass = `text-onAccent font-bold`;
-    } else if (isToday) {
-      bgClass = `bg-tintBlue rounded-full`;
-      textClass = `text-ink font-bold`;
-    } else if (isDisabled) {
-      textClass = `text-muted`;
-    }
-
+    const isPast = date.dateString < vm.today;
+    const isSelected = date.dateString === vm.selectedDate;
     return (
       <TouchableOpacity
-        onPress={() => !isDisabled && onPress?.(date)}
+        onPress={() => vm.handleDayPress(date.dateString)}
         activeOpacity={0.7}
-        disabled={isDisabled}
-        className={cn(`w-9 h-9 items-center justify-center`, bgClass)}
+        disabled={isPast}
+        accessibilityRole="button"
+        accessibilityLabel={describeDate(date.dateString)}
+        accessibilityState={{ selected: isSelected, disabled: isPast }}
+        className={cn(
+          `w-9 h-9 items-center justify-center rounded-full`,
+          isSelected ? `bg-accent` : date.dateString === vm.today && `bg-tintBlue`
+        )}
       >
-        <Text className={cn(`text-sm font-robotoMedium`, textClass)}>
+        <Text
+          className={cn(
+            `text-sm font-robotoMedium`,
+            isSelected ? `text-onAccent font-bold` : isPast ? `text-muted opacity-60` : `text-ink`
+          )}
+        >
           {date.day}
         </Text>
       </TouchableOpacity>
     );
-  }, [vm.selectedDate, colors]);
+  };
 
-  const formattedHeaderDate = dayjs(vm.selectedDate).format('DD [de] MMMM YYYY');
+  const renderSlot = ({ time, blocker, warnings }: TimeSlot) => {
+    const isSelected = vm.selectedTime === time;
+    const isMarked = warnings.length > 0 || blocker !== null;
+    return (
+      <TouchableOpacity
+        key={time}
+        onPress={() => {
+          vm.pick(time);
+        }}
+        activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel={isMarked ? `${time}, indisponível` : time}
+        accessibilityState={{ selected: isSelected }}
+        className={cn(
+          `w-[23%] h-10 items-center justify-center rounded-lg border`,
+          isSelected ? `bg-accent border-accent` : isMarked ? `bg-divider border-stone border-dashed` : `border-stone`
+        )}
+      >
+        <Text
+          className={cn(
+            `text-sm font-robotoMedium`,
+            isSelected ? `text-onAccent` : isMarked ? `text-muted line-through` : `text-ink`
+          )}
+        >
+          {time}
+        </Text>
+      </TouchableOpacity>
+    );
+  };
 
   return (
     <Modalize
       ref={vm.modalRef}
-      modalHeight={MAX_MODAL_HEIGHT}
-      openAnimationConfig={{
-        timing: { duration: 400 },
-      }}
+      modalHeight={height * 0.92}
       handlePosition="inside"
-      keyboardAvoidingBehavior="padding"
       tapGestureEnabled={false}
       panGestureEnabled={false}
       closeOnOverlayTap={false}
       withHandle={false}
-      modalStyle={{
-        borderTopLeftRadius: 25,
-        borderTopRightRadius: 25,
-        backgroundColor: colors.surface,
-      }}
+      modalStyle={{ borderTopLeftRadius: 25, borderTopRightRadius: 25, backgroundColor: colors.surface }}
+      scrollViewProps={{ contentContainerStyle: { paddingBottom: 24 }, showsVerticalScrollIndicator: false }}
       HeaderComponent={
-        <View className={`w-full px-5 pt-6 pb-2 relative flex-row justify-between items-center border-b border-divider`}>
-          <Text className={`text-xl text-ink font-bold self-center flex-1 text-center`}>
-            Selecione data e hora
-          </Text>
-          <TouchableOpacity 
-            onPress={vm.handleClose} 
-            className={`absolute right-5 top-5 p-1 rounded-full active:bg-divider`}
+        <View className={`w-full px-5 pt-6 pb-2 flex-row items-center border-b border-divider`}>
+          <Text className={`text-xl text-ink font-bold flex-1 text-center`}>Selecione data e hora</Text>
+          <TouchableOpacity
+            onPress={vm.handleClose}
+            accessibilityRole="button"
+            accessibilityLabel="Fechar"
+            className={`absolute right-5 top-5 p-1`}
           >
             <Close color={colors.ink} height={24} width={24} />
           </TouchableOpacity>
         </View>
       }
+      FooterComponent={
+        <View className={`px-4 border-t border-divider`} style={{ paddingBottom: insets.bottom + 12 }}>
+          <SaveButton
+            label={vm.selectedTime ? `Confirmar ${vm.selectedTime}` : 'Escolha um horário'}
+            onPress={vm.handleConfirm}
+            isSaving={false}
+            disabled={!vm.canConfirm}
+          />
+        </View>
+      }
       onClosed={vm.closeModal}
     >
-      <View className={`flex-1 px-4 pt-4`}>
-        {/* Sub-header Date Indicator */}
-        <View className={`flex-row items-center justify-center mb-4`}>
-          <Text className={`text-base text-ink font-bold capitalize`}>
-            {formattedHeaderDate}
-          </Text>
-        </View>
-
-        {/* Modal Calendar Component */}
-        <View className={`mb-6 rounded-2xl overflow-hidden border border-divider`}>
+      <View className={`px-4 pt-4`}>
+        <View className={`mb-4 rounded-2xl overflow-hidden border border-divider`}>
           <Calendar
+            // O calendário guarda as cores da primeira vez: a chave o refaz quando o tema muda
+            key={colors.surface}
             current={vm.selectedDate}
-            onDayPress={(day) => vm.handleDayPress(day.dateString)}
-            dayComponent={({ date, state }: any) => 
-              renderCustomDay({ 
-                date, 
-                state, 
-                onPress: (d) => d && vm.handleDayPress(d.dateString) 
-              })
-            }
+            minDate={vm.today}
+            dayComponent={renderDay}
+            markedDates={{ [vm.selectedDate]: { selected: true } }}
             firstDay={1}
             theme={{
               calendarBackground: colors.surface,
@@ -130,64 +139,33 @@ export function ModalSelectDateTime({ data }: ModalSelectDateTimeProps) {
           />
         </View>
 
-        {/* Divider */}
-        <View className={`h-[1px] bg-divider mb-6 w-full`} />
-
-        {/* Time Slots Title */}
-        <Text className={`text-base font-bold text-ink mb-4`}>
-          Horários Disponíveis (Duração: {vm.totalDuration} min)
+        <Text className={`text-base font-bold text-ink`}>{describeDate(vm.selectedDate)}</Text>
+        <Text className={`text-sm text-muted mb-3`}>
+          {data.employeeName} · {data.duration} min
         </Text>
 
-        {/* Time Slots Grid */}
-        <View className={`flex-row flex-wrap justify-between mb-8`}>
-          {vm.timeSlots.map((slot) => {
-            const isSelected = vm.selectedTime === slot.time;
-            const isDisabled = !slot.available;
+        {vm.isLoading && <ActivityIndicator accessibilityLabel="Carregando horários" color={colors.action} />}
+        {vm.hasLoadError && <RetryMessage message="Não foi possível carregar os horários." onRetry={vm.load} />}
+        {vm.isClosedDay && <Text className={`text-ink text-sm mb-2`}>Não há atendimento neste dia.</Text>}
 
-            let slotStyle = `border border-stone bg-surface`;
-            let textStyle = `text-ink font-semibold`;
-
-            if (isSelected) {
-              slotStyle = `bg-action border border-action`;
-              textStyle = `text-onAction font-bold`;
-            } else if (isDisabled) {
-              slotStyle = `bg-stone/30 border border-stone/30`; // Greyed out
-              textStyle = `text-muted font-normal`;
-            }
-
-            return (
-              <TouchableOpacity
-                key={slot.time}
-                disabled={isDisabled}
-                onPress={() => vm.setSelectedTime(slot.time)}
-                activeOpacity={0.7}
-                className={cn(
-                  `w-[23%] py-2.5 mb-3 items-center justify-center rounded-xl transition-all duration-150`,
-                  slotStyle
-                )}
-              >
-                <Text className={cn(`text-sm`, textStyle)}>
-                  {slot.time}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </View>
-
-        {/* Action Button */}
-        <TouchableOpacity
-          disabled={!vm.selectedTime}
-          onPress={vm.handleConfirm}
-          className={cn(
-            `w-full h-12 items-center justify-center rounded-xl mb-12 shadow-sm`,
-            vm.selectedTime ? `bg-action active:opacity-90` : `bg-stone/50`
-          )}
-        >
-          <Text className={`font-bold ${vm.selectedTime ? `text-onAction` : `text-muted`} text-base`}>
-            Confirmar Horário
-          </Text>
-        </TouchableOpacity>
+        <View className={`flex-row flex-wrap gap-2`}>{vm.slots.map(renderSlot)}</View>
+        {vm.slots.some(({ warnings, blocker }) => warnings.length > 0 || blocker !== null) && (
+          <Text className={`text-muted text-xs mt-3`}>Toque em um horário riscado para ver o motivo.</Text>
+        )}
+        {!vm.isLoading && !vm.hasLoadError && (
+          <TouchableOpacity onPress={vm.openPicker} accessibilityRole="button" className={`self-start py-3`}>
+            <Text className={`text-action text-sm font-robotoMedium`}>Escolher outro horário</Text>
+          </TouchableOpacity>
+        )}
       </View>
+      <TimePickerModal
+        visible={vm.isPickerOpen}
+        onClose={vm.closePicker}
+        hours={vm.pickerTime.hours}
+        minutes={vm.pickerTime.minutes}
+        onTimeChange={vm.pickOther}
+        minuteInterval={5}
+      />
     </Modalize>
   );
 }

@@ -1,39 +1,33 @@
+import { router } from 'expo-router';
+
 import { Appointment, AppointmentStatus } from '~/models/appointment.model';
+import { formatMoney, STATUS_LABELS } from '~/utils/agenda';
+import { toBrDate } from '~/utils/localDate';
 
-export function useAppointmentCardViewModel(appointment: Appointment) {
-  
-  const getStatusColor = (status: AppointmentStatus) => {
-    switch (status) {
-      case 'confirmed': return '#3B82F6';
-      case 'completed': return '#10B981';
-      case 'pending': return '#F59E0B';
-      case 'canceled': return '#EF4444';
-      case 'no_show': return '#1F2937';
-      default: return '#3B82F6';
-    }
-  };
+const STATUS_CLASSES: Record<AppointmentStatus, string> = {
+  confirmed: 'bg-accent',
+  completed: 'bg-success',
+  pending: 'bg-warning',
+  canceled: 'bg-danger',
+  no_show: 'bg-muted',
+};
 
-  const statusColor = getStatusColor(appointment.status);
-  const isCanceled = appointment.status === 'canceled';
-
-  const handleEdit = () => {
-    console.log('Navegar para edição do agendamento:', appointment.id);
-  };
-
-  const handleDelete = () => {
-    console.log('Abrir alerta de confirmação para excluir:', appointment.id);
-  };
-
-  const formattedAppoitmentValue = new Intl.NumberFormat('pt-BR', {
-    style: 'currency',
-    currency: 'BRL',
-  }).format(appointment?.price);
-
+export function useAppointmentCardViewModel(appointment: Appointment, onOpen?: () => void) {
+  const { id, status, start_time, end_time, appointment_date, services, total_price, client_name } = appointment;
+  const time = `${start_time} às ${end_time}`;
   return {
-    statusColor,
-    isCanceled,
-    formattedAppoitmentValue,
-    handleEdit,
-    handleDelete,
+    statusClass: STATUS_CLASSES[status],
+    statusLabel: STATUS_LABELS[status],
+    isReleased: status === 'canceled' || status === 'no_show',
+    time,
+    dateLabel: toBrDate(appointment_date),
+    price: formatMoney(total_price),
+    serviceNames: services.map(({ name }) => name).join(', '),
+    label: `Abrir agendamento de ${client_name}, ${toBrDate(appointment_date)}, ${time}`,
+    open: () => {
+      onOpen?.();
+      // navigate, e não push: dois toques rápidos não abrem duas telas
+      router.navigate({ pathname: '/booking/[id]', params: { id } });
+    },
   };
 }

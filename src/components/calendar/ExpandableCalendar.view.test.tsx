@@ -1,6 +1,9 @@
 import React from 'react';
+
 import { render } from '@testing-library/react-native';
+
 import { Theme } from '~/styles/colors';
+
 import { ExpandableCalendarScreen } from './ExpandableCalendar.view';
 
 type CalendarProps = { theme: Record<string, string> };
@@ -20,5 +23,5 @@ it('[TDD-03] calendário usa o fundo do tema, sem vermelho', async () => {
   const { theme } = mockCalendar.mock.calls[0][0];
   expect(theme.calendarBackground).toBe(Theme.dark.colors.surface);
   expect(theme.textDisabledColor).toBe(Theme.dark.colors.muted);
-  expect(JSON.stringify(view.toJSON())).not.toContain('bg-red-600');
+  expect(JSON.stringify(view.toJSON(), (key, value) => (key === 'refreshControl' ? undefined : value))).not.toContain('bg-red-600');
 });

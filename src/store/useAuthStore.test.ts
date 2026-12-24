@@ -167,10 +167,10 @@ describe('useAuthStore', () => {
     it('[TDD-23] abrir sem internet mantém a conta e os dados do aparelho', () => {
       (hasStoredSession as jest.Mock).mockReturnValueOnce(true);
       useAuthStore.setState({ token: 'token-a', user: { name: 'a', email: 'a@example.com' } });
-      useAppointmentStore.setState({ appointments: [{ id: '1' } as never] });
+      useAppointmentStore.setState({ openUntilToday: [{ id: '1' } as never] });
       __triggerAuthStateChange('INITIAL_SESSION', null);
       expect(useAuthStore.getState().token).toBe('token-a');
-      expect(useAppointmentStore.getState().appointments).toHaveLength(1);
+      expect(useAppointmentStore.getState().openUntilToday).toHaveLength(1);
     });
 
     it('[TDD-26] avisa quando a sessão termina sem a pessoa pedir', () => {
@@ -182,10 +182,10 @@ describe('useAuthStore', () => {
 
     it('[TDD-23] abrir sem sessão salva limpa o aparelho', () => {
       useAuthStore.setState({ token: 'token-a' });
-      useAppointmentStore.setState({ appointments: [{ id: '1' } as never] });
+      useAppointmentStore.setState({ openUntilToday: [{ id: '1' } as never] });
       __triggerAuthStateChange('INITIAL_SESSION', null);
       expect(useAuthStore.getState().token).toBeNull();
-      expect(useAppointmentStore.getState().appointments).toEqual([]);
+      expect(useAppointmentStore.getState().openUntilToday).toEqual([]);
     });
 
     it.each([
@@ -193,11 +193,11 @@ describe('useAuthStore', () => {
       ['a sessão terminar', () => __triggerAuthStateChange('SIGNED_OUT', null)],
       ['outra conta entrar', () => __triggerAuthStateChange('SIGNED_IN', sessionOf('b@example.com'))],
     ])('[TDD-04] apaga agenda, equipe e configuração inicial ao %s', (_name, change) => {
-      useAppointmentStore.setState({ appointments: [{ id: '1' } as never] });
+      useAppointmentStore.setState({ openUntilToday: [{ id: '1' } as never] });
       useEmployeeStore.setState({ employees: [{ id: '1', name: 'Léo' } as never], isFresh: true });
       useOnboardingStore.setState({ firstName: 'Ana', avatarUrl: 'https://x/a.jpg', isOnboardingCompleted: true });
       change();
-      expect(useAppointmentStore.getState().appointments).toEqual([]);
+      expect(useAppointmentStore.getState().openUntilToday).toEqual([]);
       expect(useEmployeeStore.getState()).toMatchObject({ employees: [], isFresh: false });
       expect(useOnboardingStore.getState()).toMatchObject({
         firstName: '',

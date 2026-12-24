@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import Exit from '~/assets/svg/Exit.svg';
 import { FormScrollContainer } from '~/components/formScroll/FormScrollContainer';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
+import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 
 import { BlocksSection } from './blocks/BlocksSection.view';
@@ -13,7 +14,6 @@ import { BookingRulesSection } from './bookingRules/BookingRulesSection.view';
 import { HoursSection } from './hours/HoursSection.view';
 import { SectionKey, useMoreScreenViewModel } from './moreScreen.viewModel';
 import { ProfileSection } from './profile/ProfileSection.view';
-import { RetryMessage } from './RetryMessage.view';
 import { TeamSection } from './team/TeamSection.view';
 
 export function MoreScreen() {

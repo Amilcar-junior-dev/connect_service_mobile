@@ -6,9 +6,9 @@ import Plus from '~/assets/svg/Plus.svg';
 import { CardUser } from '~/components/cardUser/CardUser.view';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
 import { ResearchBar } from '~/components/researchBar/ResearchBar.view';
+import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 
-import { RetryMessage } from '../RetryMessage.view';
 import { SectionProps } from '../section.types';
 import { useTeamSectionViewModel } from './teamSection.viewModel';
 

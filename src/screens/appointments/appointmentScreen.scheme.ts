@@ -1,16 +1,21 @@
-import { CustomSelectOption } from "~/components/inputs/selectInput/customSelectDropdown.scheme";
+import { z } from 'zod';
 
-export interface AppointmentFormValues {
-    client: CustomSelectOption | null;
-    services: CustomSelectOption[];
-    date: string | null;
-    time: string | null;
-    reminder: CustomSelectOption | null;
-    repeat: CustomSelectOption | null;
-    notes?: string;
-}
+import { CustomSelectOption } from '~/components/inputs/selectInput/customSelectDropdown.scheme';
 
-export interface ServiceTime {
-    hours: number;
-    minutes: number;
-}
+const option = (message: string) =>
+  z.custom<CustomSelectOption | null>().refine((value) => value !== null && value !== undefined, message);
+
+export const AppointmentSchema = z
+  .object({
+    client: option('Selecione um cliente'),
+    services: z.array(z.custom<CustomSelectOption>()).min(1, 'Selecione pelo menos um serviço'),
+    employee: option('Selecione o profissional'),
+    date: z.string().nullable(),
+    time: z.string().nullable(),
+    /** Valor ajustado, como aparece no campo. Nulo acompanha a soma dos serviços. */
+    total: z.string().nullable(),
+    notes: z.string().trim().max(200, 'A nota precisa ter até 200 caracteres'),
+  })
+  .refine(({ date, time }) => date && time, { message: 'Selecione a data e a hora', path: ['time'] });
+
+export type AppointmentFormValues = z.input<typeof AppointmentSchema>;

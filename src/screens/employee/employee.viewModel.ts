@@ -3,6 +3,9 @@ import { Alert } from 'react-native';
 
 import { router } from 'expo-router';
 
+import { useFutureAppointments } from '~/components/futureAppointments/useFutureAppointments';
+import { useUnsavedGuard } from '~/hooks/useUnsavedGuard';
+import { APPOINTMENT_ERROR, hasErrorCode } from '~/services/appointmentService';
 import { employeeService } from '~/services/employeeService';
 import { getAccountVersion } from '~/store/accountVersion';
 import { useCompanyStore } from '~/store/useCompanyStore';
@@ -10,14 +13,10 @@ import { useEmployeeStore } from '~/store/useEmployeeStore';
 import { toast } from '~/store/useToastStore';
 
 import { useEmployeeSave } from './useEmployeeSave';
-import { useUnsavedGuard } from './useUnsavedGuard';
 
 export type EmployeeSection = 'dados' | 'servicos' | 'horario' | 'folgas' | 'situacao';
 
 const LAST_ACTIVE = 'P0001';
-
-const isLastActiveError = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === LAST_ACTIVE;
 
 export function useEmployeeScreenViewModel(employeeId: string) {
   const employees = useEmployeeStore((state) => state.employees);
@@ -32,6 +31,7 @@ export function useEmployeeScreenViewModel(employeeId: string) {
   const [openSection, setOpenSection] = useState<EmployeeSection | null>('dados');
   const [dirtySections, setDirtySections] = useState<EmployeeSection[]>([]);
   const { save, isSaving, canSave } = useEmployeeSave(employeeId);
+  const futureAppointments = useFutureAppointments({ employeeId });
   useUnsavedGuard(dirtySections.length > 0);
 
   const employee = employees.find(({ id }) => id === employeeId);
@@ -64,7 +64,12 @@ export function useEmployeeScreenViewModel(employeeId: string) {
       },
       success: active ? 'Profissional reativado!' : 'Profissional desativado!',
       onError: (error) => {
-        if (!isLastActiveError(error)) return false;
+        if (hasErrorCode(error, APPOINTMENT_ERROR.hasFuture)) {
+          toast.error('Há agendamentos futuros com este profissional. Resolva cada um antes de desativar.');
+          futureAppointments.show();
+          return true;
+        }
+        if (!hasErrorCode(error, LAST_ACTIVE)) return false;
         toast.error('A empresa precisa de pelo menos um profissional ativo.');
         fetchEmployees();
         return true;
@@ -99,6 +104,7 @@ export function useEmployeeScreenViewModel(employeeId: string) {
     onDirtyChange,
     isOnlyActive: Boolean(employee?.active) && employees.filter(({ active }) => active).length === 1,
     confirmDeactivate,
+    futureAppointments,
     reactivate: () => changeActive(true),
     isSaving,
     canSave,

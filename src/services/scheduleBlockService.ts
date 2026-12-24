@@ -17,6 +17,20 @@ export const scheduleBlockService = {
     return data;
   },
 
+  /** Folgas de um dia: as da empresa toda e as do profissional. */
+  async fetchBlocksOfDay(date: string, employeeId: string): Promise<ScheduleBlock[]> {
+    const companyId = await getCompanyId();
+    const { data, error } = await supabase
+      .from('schedule_blocks')
+      .select(COLUMNS)
+      .eq('company_id', companyId)
+      .or(`employee_id.is.null,employee_id.eq.${employeeId}`)
+      .lte('start_date', date)
+      .gte('end_date', date);
+    if (error) throw error;
+    return data;
+  },
+
   async createBlock(block: Omit<ScheduleBlock, 'id'>, employeeId?: string): Promise<ScheduleBlock> {
     const companyId = await getCompanyId();
     const { data, error } = await supabase

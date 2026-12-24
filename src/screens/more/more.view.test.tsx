@@ -654,7 +654,7 @@ it('[TDD-31] sair explica o que fica e o que se perde', async () => {
   await open('Sair');
   await fireEvent.press(screen.getByText('Confirmar Logout'));
   const message = jest.mocked(Alert.alert).mock.calls[0][1];
-  expect(message).toContain('Equipe, serviços e clientes continuam salvos');
-  // Só os agendamentos se perdem
-  expect(message).toMatch(/Já os agendamentos ainda ficam só neste aparelho e serão apagados/);
+  expect(message).toContain('Agendamentos, equipe, serviços e clientes continuam salvos');
+  // Nada mais se perde ao sair
+  expect(message).not.toMatch(/apagad/);
 });

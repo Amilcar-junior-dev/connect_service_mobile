@@ -4,9 +4,9 @@ import { ActivityIndicator, Text, View } from 'react-native';
 import Services from '~/assets/svg/Services.svg';
 import { CustomToggle } from '~/components/inputs/toggle/CustomToggle.view';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
+import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
 import { SaveButton } from '~/components/saveButton/SaveButton.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
-import { RetryMessage } from '~/screens/more/RetryMessage.view';
 
 import { EmployeeSectionProps } from './employeeSection.types';
 import { useEmployeeServicesViewModel } from './servicesSection.viewModel';

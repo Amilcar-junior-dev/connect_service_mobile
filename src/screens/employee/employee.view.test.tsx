@@ -2,20 +2,24 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert, AlertButton } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
+import { router } from 'expo-router';
 
 import { Company } from '~/models/company.model';
 import { Employee } from '~/models/employee.model';
 import { Service } from '~/models/service.model';
+import { appointmentService } from '~/services/appointmentService';
 import { companyService } from '~/services/companyService';
 import { employeeService } from '~/services/employeeService';
 import { scheduleBlockService } from '~/services/scheduleBlockService';
 import { bumpAccountVersion } from '~/store/accountVersion';
 import { loadServices } from '~/store/loadServices';
+import { useAppointmentStore } from '~/store/useAppointmentStore';
 import { useAuthStore } from '~/store/useAuthStore';
 import { useCompanyStore } from '~/store/useCompanyStore';
 import { useEmployeeStore } from '~/store/useEmployeeStore';
 import { useServiceStore } from '~/store/useServiceStore';
 import { useToastStore } from '~/store/useToastStore';
+import { booking } from '~/utils/testing/appointmentFixtures';
 import { renderWithProviders } from '~/utils/testing/renderWithProviders';
 
 import { EmployeeScreen } from './employee.view';
@@ -32,12 +36,16 @@ const mockNavigation = {
   },
 };
 jest.mock('expo-router', () => ({
-  router: { push: jest.fn(), back: jest.fn(), replace: jest.fn() },
+  router: { push: jest.fn(), navigate: jest.fn(), back: jest.fn(), replace: jest.fn() },
   useNavigation: () => mockNavigation,
 }));
 jest.mock('expo-image-picker', () => ({
   requestMediaLibraryPermissionsAsync: jest.fn(),
   launchImageLibraryAsync: jest.fn(),
+}));
+jest.mock('~/services/appointmentService', () => ({
+  ...jest.requireActual('~/services/appointmentService'),
+  appointmentService: { fetchAppointments: jest.fn() },
 }));
 jest.mock('~/store/loadServices', () => ({ loadServices: jest.fn() }));
 jest.mock('~/services/companyService', () => ({ companyService: { getCompanyByOwner: jest.fn(), uploadImage: jest.fn() } }));
@@ -507,6 +515,28 @@ describe('folgas e situação', () => {
     await answer('Desativar');
     expect(toastText()).toBe('A empresa precisa de pelo menos um profissional ativo.');
     expect(service.fetchEmployees).toHaveBeenCalledTimes(2);
+  });
+
+  it('[TDD-18] agenda futura impede desativar e mostra cada agendamento', async () => {
+    const future = { ...booking, id: 'f1', employee_id: 'e2', client_name: 'Lia', appointment_date: '2999-01-05' };
+    const fetchFuture = jest.mocked(appointmentService.fetchAppointments);
+    // Um já terminou: não impede e não aparece
+    fetchFuture.mockResolvedValue([{ ...future, id: 'f0', client_name: 'Rui', appointment_date: '2020-01-01' }, future]);
+    service.setActive.mockRejectedValue({ code: 'AG005' });
+    await setup();
+    await open('Desativar');
+    await press('Desativar profissional');
+    await answer('Desativar');
+    expect(await screen.findByText('Lia')).toBeTruthy();
+    expect(screen.queryByText('Rui')).toBeNull();
+    expect(fetchFuture).toHaveBeenCalledWith(expect.objectContaining({ employeeId: 'e2', onlyOpen: true }));
+    expect(stored()?.active).toBe(true);
+    await fireEvent.press(screen.getByText('Lia'));
+    expect(router.navigate).toHaveBeenCalledWith({ pathname: '/booking/[id]', params: { id: 'f1' } });
+
+    fetchFuture.mockResolvedValue([]);
+    await act(async () => useAppointmentStore.getState().refresh());
+    expect(await screen.findByText(/Já dá para desativar/)).toBeTruthy();
   });
 });
 

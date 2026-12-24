@@ -1,72 +1,112 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { AppState } from 'react-native';
+
 import dayjs from 'dayjs';
-import 'dayjs/locale/pt-br';
-import { useMemo, useRef, useState } from 'react';
-import { Appointment, DailyAgenda } from '~/models/appointment.model';
+
+import { useAgendaStore } from '~/store/useAgendaStore';
 import { useAppointmentStore } from '~/store/useAppointmentStore';
+import { useEmployeeStore } from '~/store/useEmployeeStore';
+import { describeDate, formatMoney, isOverdue, summarize } from '~/utils/agenda';
+import { todayIso } from '~/utils/localDate';
+import { openNewAppointment } from '~/utils/openNewAppointment';
 
-dayjs.locale('pt-br');
+const MAX_OVERDUE = 20;
 
+/** Agenda da Home: dia tocado, dias marcados, atendimentos para concluir e filtro por profissional. */
 export function useCalendarViewModel() {
-  const todayString = dayjs().format('YYYY-MM-DD');
-  const initialDate = useRef(todayString).current;
+  const selectedDate = useAgendaStore((state) => state.selectedDate);
+  const employeeId = useAgendaStore((state) => state.employeeId);
+  const isValueHidden = useAgendaStore((state) => state.isValueHidden);
+  const selectDate = useAgendaStore((state) => state.selectDate);
+  const selectEmployee = useAgendaStore((state) => state.selectEmployee);
+  const month = selectedDate.slice(0, 7);
+  const monthAppointments = useAppointmentStore((state) => state.months[month]);
+  const openUntilToday = useAppointmentStore((state) => state.openUntilToday);
+  const isLoading = useAppointmentStore((state) => state.isLoading);
+  const hasLoadError = useAppointmentStore((state) => state.hasLoadError);
+  const fetchMonth = useAppointmentStore((state) => state.fetchMonth);
+  const allEmployees = useEmployeeStore((state) => state.employees);
+  const fetchEmployees = useEmployeeStore((state) => state.fetchEmployees);
+  const [isOverdueOpen, setIsOverdueOpen] = useState(false);
+  const [now, setNow] = useState(() => dayjs());
 
-  const [selectedDate, setSelectedDate] = useState(todayString);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const load = useCallback(() => {
+    setNow(dayjs());
+    return fetchMonth(month);
+  }, [fetchMonth, month]);
 
-  const isSelectedToday = selectedDate === todayString;
+  useEffect(() => {
+    load();
+  }, [load]);
 
-  const storeAppointments = useAppointmentStore((state) => state.appointments);
+  useEffect(() => {
+    fetchEmployees();
+  }, [fetchEmployees]);
 
-  const handleDayPress = (dateString: string) => {
-    setSelectedDate(dateString);
-  };
-
-  const goToToday = () => {
-    setSelectedDate(todayString);
-  };
-
-  const handleCalendarToggled = (isOpen: boolean) => {
-    setIsExpanded(isOpen);
-  };
-
-  const mockDailyAgendas = useMemo<DailyAgenda[]>(() => {
-    const groups: Record<string, Appointment[]> = {};
-
-    storeAppointments.forEach((app) => {
-      const dateKey = app.appointment_date;
-      if (!groups[dateKey]) {
-        groups[dateKey] = [];
-      }
-      groups[dateKey].push(app);
+  // Ao voltar para o app, a agenda pode ter mudado em outro aparelho, e o dia também
+  useEffect(() => {
+    let lastDay = todayIso();
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') return;
+      const today = todayIso();
+      if (useAgendaStore.getState().selectedDate === lastDay && lastDay !== today) selectDate(today);
+      lastDay = today;
+      load();
     });
+    return () => subscription.remove();
+  }, [load, selectDate]);
 
-    const sortedDates = Object.keys(groups).sort((a, b) => a.localeCompare(b));
+  // O relógio anda com a tela aberta: atendimentos terminam e entram em "Para concluir"
+  useEffect(() => {
+    const timer = setInterval(() => setNow(dayjs()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
 
-    return sortedDates.map((dateString) => {
-      const dayAppointments = groups[dateString].sort((a, b) => a.startTime.localeCompare(b.startTime));
-      const totalValue = dayAppointments.reduce((sum, app) => sum + app.price, 0);
+  const employees = useMemo(() => allEmployees.filter(({ active }) => active), [allEmployees]);
+  const hasFilter = employees.length > 1;
+  // Quem foi desativado sai do filtro
+  const filterId = hasFilter && employees.some(({ id }) => id === employeeId) ? employeeId : null;
 
-      const rawFormat = dayjs(dateString).format('dddd, D [de] MMMM');
-      const formattedDate = rawFormat.charAt(0).toUpperCase() + rawFormat.slice(1);
-
-      return {
-        id: dateString,
-        formattedDate,
-        totalEvents: dayAppointments.length,
-        totalValue,
-        appointments: dayAppointments,
-      };
-    });
-  }, [storeAppointments]);
+  const shown = useMemo(
+    () => (monthAppointments ?? []).filter((item) => !filterId || item.employee_id === filterId),
+    [monthAppointments, filterId]
+  );
+  const dayAppointments = useMemo(
+    () => shown.filter(({ appointment_date }) => appointment_date === selectedDate),
+    [shown, selectedDate]
+  );
+  const overdue = useMemo(
+    () => openUntilToday.filter((item) => (!filterId || item.employee_id === filterId) && isOverdue(item, now)),
+    [openUntilToday, filterId, now]
+  );
+  const markedDates = useMemo(() => {
+    const dates = shown.filter(({ status }) => status !== 'canceled' && status !== 'no_show');
+    return Object.fromEntries(dates.map(({ appointment_date }) => [appointment_date, { marked: true }]));
+  }, [shown]);
+  const { count, total } = summarize(dayAppointments, { from: selectedDate, to: selectedDate });
 
   return {
-    initialDate,
     selectedDate,
-    isExpanded,
-    isSelectedToday,
-    mockDailyAgendas,
-    handleCalendarToggled,
-    handleDayPress,
-    goToToday,
+    handleDayPress: selectDate,
+    title: describeDate(selectedDate),
+    dayTotal: `${count} ${count === 1 ? 'atendimento' : 'atendimentos'}${isValueHidden ? '' : ` · ${formatMoney(total)}`}`,
+    hasData: monthAppointments !== undefined,
+    isLoading,
+    hasLoadError,
+    load,
+    dayAppointments,
+    overdueCount: overdue.length,
+    // Quem nunca conclui acumula centenas: mostra os mais antigos, e os outros aparecem conforme são resolvidos
+    overdue: overdue.slice(0, MAX_OVERDUE),
+    isOverdueOpen,
+    toggleOverdue: () => setIsOverdueOpen((current) => !current),
+    markedDates,
+    employees: hasFilter ? employees : [],
+    employeeId: filterId,
+    selectEmployee,
+    showEmployee: hasFilter && !filterId,
+    isValueHidden,
+    addAppointment: () => openNewAppointment(selectedDate),
   };
 }

@@ -1,149 +1,132 @@
-import { useEffect, useRef, useState, useMemo } from 'react';
-import { Modalize } from 'react-native-modalize';
-import dayjs from 'dayjs';
-import { useModalStore } from '~/store/useModalStore';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-export interface TimeSlot {
-  time: string;
-  available: boolean;
+import { Modalize } from 'react-native-modalize';
+
+import { getAccountVersion } from '~/store/accountVersion';
+import { loadDaySchedule } from '~/store/loadDaySchedule';
+import { useModalStore } from '~/store/useModalStore';
+import { checkSlot, DaySchedule, getDaySlots, toMinutes } from '~/utils/availability';
+import { askConfirmation, showNotice } from '~/utils/confirm';
+import { todayIso } from '~/utils/localDate';
+import { formatTime, Time } from '~/utils/workingHours';
+
+export interface ModalSelectDateTimeData {
+  employeeId: string;
+  employeeName: string;
+  /** Minutos. */
+  duration: number;
+  date: string | null;
+  time: string | null;
+  /** Agendamento em edição. */
+  ignoreId?: string;
+  /** warnings: avisos que o dono confirmou. */
+  onSelect: (choice: { date: string; time: string; warnings: string[] }) => void;
 }
 
-// Mock de agendamentos existentes para simular colisões
-const MOCK_BOOKED_APPOINTMENTS: Record<string, Array<{ startTime: string; endTime: string }>> = {
-  '2026-06-07': [
-    { startTime: '09:00', endTime: '10:00' },
-    { startTime: '14:00', endTime: '14:30' },
-  ],
-  '2026-06-08': [
-    { startTime: '10:30', endTime: '12:30' },
-    { startTime: '15:00', endTime: '15:45' },
-    { startTime: '16:00', endTime: '16:30' },
-  ],
-  // Agenda da home (para testes com as datas de dezembro do mock existente)
-  '2026-12-19': [
-    { startTime: '09:00', endTime: '10:00' },
-    { startTime: '10:30', endTime: '12:30' },
-    { startTime: '14:00', endTime: '14:15' },
-    { startTime: '15:00', endTime: '15:45' },
-    { startTime: '16:00', endTime: '16:30' },
-  ],
-  '2026-12-20': [
-    { startTime: '10:00', endTime: '10:45' },
-    { startTime: '11:00', endTime: '12:30' },
-    { startTime: '13:00', endTime: '13:45' },
-    { startTime: '14:30', endTime: '15:30' },
-  ]
-};
-
-export function useModalSelectDateTimeViewModel() {
+export function useModalSelectDateTimeViewModel(data: ModalSelectDateTimeData) {
+  const { employeeId, duration, ignoreId, onSelect } = data;
   const modalRef = useRef<Modalize>(null);
-  const { closeModal, modalData } = useModalStore();
-
-  const [selectedDate, setSelectedDate] = useState<string>(
-    dayjs().format('YYYY-MM-DD')
+  const closeModal = useModalStore((state) => state.closeModal);
+  const today = todayIso();
+  const [selectedDate, setSelectedDate] = useState(data.date && data.date >= today ? data.date : today);
+  const [choice, setChoice] = useState<{ time: string; warnings: string[] } | null>(
+    data.time && data.date === selectedDate ? { time: data.time, warnings: [] } : null
   );
-  const [selectedTime, setSelectedTime] = useState<string | null>(null);
-
-  // Extrai informações passadas para a modal
-  const totalDuration = useMemo(() => {
-    const duration = modalData?.totalDuration as { hours?: number; minutes?: number } | undefined;
-    const hours = duration?.hours || 0;
-    const minutes = duration?.minutes || 0;
-    const totalMin = hours * 60 + minutes;
-    return totalMin > 0 ? totalMin : 60; // Padrão: 60 minutos (1 hora)
-  }, [modalData]);
-
-  const onSelectCallback = useMemo(() => {
-    return modalData?.onSelect as ((date: string, time: string) => void) | undefined;
-  }, [modalData]);
+  const [loaded, setLoaded] = useState<{ date: string; schedule: DaySchedule } | null>(null);
+  const [hasLoadError, setHasLoadError] = useState(false);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const lastLoad = useRef(0);
 
   useEffect(() => {
     modalRef.current?.open();
   }, []);
 
-  const handleClose = () => {
-    modalRef.current?.close();
-  };
+  const load = useCallback(async () => {
+    const account = getAccountVersion();
+    const current = ++lastLoad.current;
+    const isCurrent = () => current === lastLoad.current && account === getAccountVersion();
+    setHasLoadError(false);
+    try {
+      const schedule = await loadDaySchedule({ date: selectedDate, employeeId, ignoreId });
+      if (isCurrent()) setLoaded({ date: selectedDate, schedule });
+    } catch {
+      if (isCurrent()) setHasLoadError(true);
+    }
+  }, [selectedDate, employeeId, ignoreId]);
 
-  const handleDayPress = (dateString: string) => {
-    setSelectedDate(dateString);
-    setSelectedTime(null); // Reseta a hora selecionada ao mudar de dia
-  };
+  useEffect(() => {
+    load();
+    return () => {
+      lastLoad.current += 1;
+    };
+  }, [load]);
 
-  // Definições da Grade de Atendimento (8:00 às 18:00)
-  const startTimeLimit = '08:00';
-  const endTimeLimit = '18:00';
-  const slotIntervalMinutes = 15;
+  // Enquanto o dia novo carrega, os horários do anterior não podem aparecer
+  const schedule = loaded?.date === selectedDate ? loaded.schedule : null;
+  const slots = useMemo(
+    () => (schedule ? getDaySlots({ date: selectedDate, duration, schedule, today }) : []),
+    [schedule, selectedDate, duration, today]
+  );
 
-  // Geração dinâmica de slots baseada no dia e duração do serviço
-  const timeSlots = useMemo<TimeSlot[]>(() => {
-    const slots: TimeSlot[] = [];
-    const todayStr = dayjs().format('YYYY-MM-DD');
-
-    let current = dayjs(`${selectedDate}T${startTimeLimit}`);
-    const end = dayjs(`${selectedDate}T${endTimeLimit}`);
-
-    const booked = MOCK_BOOKED_APPOINTMENTS[selectedDate] || [];
-
-    while (current.isBefore(end) || current.isSame(end)) {
-      const slotTimeStr = current.format('HH:mm');
-      const candidateStart = current;
-      const candidateEnd = current.add(totalDuration, 'minute');
-
-      let isAvailable = true;
-
-      // Regra 1: O slot + duração não pode ultrapassar o horário final de expediente
-      if (candidateEnd.isAfter(end)) {
-        isAvailable = false;
-      }
-
-      // Regra 2: Se for o dia atual, não permitir horários passados (antecedência)
-      if (selectedDate === todayStr && candidateStart.isBefore(dayjs().add(1, 'hour'))) {
-        isAvailable = false;
-      }
-
-      // Regra 3: Checar colisão com agendamentos existentes
-      if (isAvailable) {
-        for (const appt of booked) {
-          const bookedStart = dayjs(`${selectedDate}T${appt.startTime}`);
-          const bookedEnd = dayjs(`${selectedDate}T${appt.endTime}`);
-
-          // Intersecção: candidateStart < bookedEnd AND candidateEnd > bookedStart
-          if (candidateStart.isBefore(bookedEnd) && candidateEnd.isAfter(bookedStart)) {
-            isAvailable = false;
-            break;
-          }
-        }
-      }
-
-      slots.push({
-        time: slotTimeStr,
-        available: isAvailable,
+  const pick = async (time: string) => {
+    if (!schedule) return;
+    const { blocker, warnings } = checkSlot({ date: selectedDate, start: toMinutes(time), duration, schedule, today });
+    if (blocker) {
+      showNotice('Horário indisponível', blocker);
+      return;
+    }
+    if (warnings.length > 0) {
+      const isAccepted = await askConfirmation({
+        title: `Marcar às ${time}?`,
+        message: warnings.join('\n'),
+        confirm: 'Marcar mesmo assim',
       });
-
-      current = current.add(slotIntervalMinutes, 'minute');
+      if (!isAccepted) return;
     }
-
-    return slots;
-  }, [selectedDate, totalDuration]);
-
-  const handleConfirm = () => {
-    if (selectedDate && selectedTime && onSelectCallback) {
-      onSelectCallback(selectedDate, selectedTime);
-      handleClose();
-    }
+    setChoice({ time, warnings });
   };
+
+  const [hours, minutes] = (choice?.time ?? slots[0]?.time ?? '09:00').split(':').map(Number);
 
   return {
     modalRef,
+    today,
     selectedDate,
-    selectedTime,
-    setSelectedTime,
-    timeSlots,
-    totalDuration,
-    handleDayPress,
-    handleConfirm,
-    handleClose,
+    selectedTime: choice?.time ?? null,
+    slots,
+    isLoading: !schedule && !hasLoadError,
+    hasLoadError: hasLoadError && !schedule,
+    isClosedDay: schedule !== null && !schedule.hours.active,
+    load,
+    // Dia que já passou não pode ser marcado
+    handleDayPress: (date: string) => {
+      if (date < today || date === selectedDate) return;
+      setSelectedDate(date);
+      setChoice(null);
+    },
+    pick,
+    isPickerOpen,
+    openPicker: () => setIsPickerOpen(true),
+    closePicker: () => setIsPickerOpen(false),
+    pickerTime: { hours, minutes },
+    pickOther: (time: Time) => {
+      // Dois avisos seguidos: espera a janela da hora fechar, senão o iPhone engole o alerta
+      setTimeout(() => pick(formatTime(time.hours, time.minutes)), 400);
+    },
+    canConfirm: Boolean(choice && schedule),
+    handleConfirm: () => {
+      if (!choice || !schedule) return;
+      // A hora que já veio escolhida pode ter ficado ocupada, ou os serviços podem durar mais agora
+      const { blocker } = checkSlot({ date: selectedDate, start: toMinutes(choice.time), duration, schedule, today });
+      if (blocker) {
+        showNotice('Horário indisponível', blocker);
+        setChoice(null);
+        return;
+      }
+      onSelect({ date: selectedDate, ...choice });
+      modalRef.current?.close();
+    },
+    handleClose: () => modalRef.current?.close(),
     closeModal,
   };
 }
