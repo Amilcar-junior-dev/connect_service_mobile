@@ -1,6 +1,7 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 
+import { useFutureAppointments } from '~/components/futureAppointments/useFutureAppointments';
 import { Company, WeekHours } from '~/models/company.model';
 import { Employee } from '~/models/employee.model';
 import { useWeekDraft } from '~/screens/more/hours/useWeekDraft';
@@ -10,6 +11,8 @@ import { getAccountVersion } from '~/store/accountVersion';
 import { useCompanyStore } from '~/store/useCompanyStore';
 import { useEmployeeStore } from '~/store/useEmployeeStore';
 import { toast } from '~/store/useToastStore';
+import { leftHours } from '~/utils/affected';
+import { getHoursOfDate } from '~/utils/availability';
 import { describeDay, getEffectiveWeek, validateEmployeeWeek } from '~/utils/employeeHours';
 import { readWeekHours, WEEK_DAYS } from '~/utils/workingHours';
 
@@ -58,6 +61,26 @@ export function useEmployeeHoursViewModel(employee: Employee, company: Company) 
     setIsStartingOwn(false);
   };
 
+  const affected = useFutureAppointments({ employeeId: employee.id });
+  // Horários de antes da primeira mudança. Quem ainda está na lista não pode sumir ao salvar outro dia
+  const baseHours = useRef<{ company: unknown; own: unknown }>({ company: null, own: null });
+  const finish = () => {
+    if (affected.isClear) baseHours.current = { company: company.operating_hours, own: employee.working_hours };
+    const before = baseHours.current;
+    // Lidos depois de gravar: outro aparelho pode ter mudado os dois
+    const after = {
+      company: useCompanyStore.getState().company?.operating_hours,
+      own: useEmployeeStore.getState().employees.find(({ id }) => id === employee.id)?.working_hours,
+    };
+    discard();
+    affected.show((appointments) =>
+      appointments.filter((item) => {
+        const hoursIn = ({ company: week, own }: typeof before) => getHoursOfDate(item.appointment_date, week, own);
+        return leftHours(item, hoursIn(before), hoursIn(after));
+      })
+    );
+  };
+
   const onSave = async () => {
     if (editor.hasErrors) {
       toast.error('Corrija os dias com erro para salvar.');
@@ -71,7 +94,7 @@ export function useEmployeeHoursViewModel(employee: Employee, company: Company) 
         return { working_hours: week };
       },
       success: 'Horário salvo!',
-      onSaved: discard,
+      onSaved: finish,
       onError: (error) => {
         if (!(error instanceof CompanyHoursChangedError)) return false;
         toast.error('O horário mudou em outro aparelho e este não cabe mais no da empresa. Confira e salve de novo.');
@@ -100,7 +123,7 @@ export function useEmployeeHoursViewModel(employee: Employee, company: Company) 
               return { working_hours: null };
             },
             success: 'Agora segue o horário da empresa!',
-            onSaved: discard,
+            onSaved: finish,
           });
         },
       },
@@ -108,6 +131,7 @@ export function useEmployeeHoursViewModel(employee: Employee, company: Company) 
   };
 
   return {
+    affected,
     editor,
     hasOwn,
     lockedDays: WEEK_DAYS.map(({ key }) => key).filter((key) => !companyWeek[key].active),

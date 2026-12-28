@@ -14,6 +14,7 @@ import { BookingRulesSection } from './bookingRules/BookingRulesSection.view';
 import { HoursSection } from './hours/HoursSection.view';
 import { SectionKey, useMoreScreenViewModel } from './moreScreen.viewModel';
 import { ProfileSection } from './profile/ProfileSection.view';
+import { RemindersSection } from './reminders/RemindersSection.view';
 import { TeamSection } from './team/TeamSection.view';
 
 export function MoreScreen() {
@@ -58,6 +59,7 @@ export function MoreScreen() {
             )}
 
             <TeamSection {...section('equipe')} />
+            <RemindersSection {...section('avisos')} />
 
             <MoreDropdown
               title="Sair"

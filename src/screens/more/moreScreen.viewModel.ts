@@ -6,7 +6,7 @@ import { router } from 'expo-router';
 import { useAuthStore } from '~/store/useAuthStore';
 import { useCompanyStore } from '~/store/useCompanyStore';
 
-export type SectionKey = 'dados' | 'horarios' | 'folgas' | 'link' | 'equipe' | 'sair';
+export type SectionKey = 'dados' | 'horarios' | 'folgas' | 'link' | 'equipe' | 'avisos' | 'sair';
 
 export function useMoreScreenViewModel() {
   const [openSection, setOpenSection] = useState<SectionKey | null>(null);

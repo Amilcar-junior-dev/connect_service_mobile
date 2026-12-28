@@ -2,6 +2,7 @@ import React from 'react';
 import { Text, View } from 'react-native';
 
 import Clock from '~/assets/svg/Clock.svg';
+import { FutureAppointments } from '~/components/futureAppointments/FutureAppointments.view';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
 import { SaveButton } from '~/components/saveButton/SaveButton.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
@@ -31,6 +32,12 @@ export function HoursSection({ company, isOpen, onToggle }: SectionProps) {
           </Text>
         )}
         <SaveButton label="Salvar horários" onPress={vm.onSave} isSaving={vm.isSaving} disabled={!vm.canSave} />
+        <FutureAppointments
+          list={vm.affected}
+          message="Estes agendamentos ficaram fora do horário novo e continuam marcados. Toque em cada um para remarcar ou cancelar:"
+          doneMessage="Nenhum agendamento ficou fora do horário novo."
+          showEmployee
+        />
       </View>
     </MoreDropdown>
   );

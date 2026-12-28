@@ -26,7 +26,7 @@ export const caio: Employee = { ...bruno, id: 'e2', name: 'Caio', is_owner: fals
 export const booking: Appointment = {
   id: 'a1', client_id: 'k1', client_name: 'Ana', employee_id: 'e1', employee_name: 'Bruno',
   appointment_date: TODAY, start_time: '10:00', end_time: '10:30', status: 'confirmed',
-  total_price: 50, original_price: 50, payment_method: null, notes: null, updated_at: '2027-01-01T10:00:00+00:00',
+  total_price: 50, original_price: 50, payment_method: null, notes: null, series_id: null, updated_at: '2027-01-01T10:00:00+00:00',
   services: [{ service_id: 's1', name: 'Corte', price: 50, duration_minutes: 30 }],
 };
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Keyboard } from 'react-native';
 
+import { useFutureAppointments } from '~/components/futureAppointments/useFutureAppointments';
 import { useAppForm } from '~/hooks/useAppForm';
 import { ScheduleBlock } from '~/models/company.model';
 import { scheduleBlockService } from '~/services/scheduleBlockService';
@@ -8,6 +9,7 @@ import { getAccountVersion } from '~/store/accountVersion';
 import { useCompanyStore } from '~/store/useCompanyStore';
 import { useEmployeeStore } from '~/store/useEmployeeStore';
 import { toast } from '~/store/useToastStore';
+import { isInBlock } from '~/utils/affected';
 import { toBrDate, todayIso, toIsoDate } from '~/utils/localDate';
 import { formatTime, Time } from '~/utils/workingHours';
 
@@ -43,6 +45,9 @@ export function useBlocksSectionViewModel(employeeId?: string) {
   const { isSubmitted } = methods.formState;
   const isCompanyFresh = useCompanyStore((state) => state.isFresh);
   const isTeamFresh = useEmployeeStore((state) => state.isFresh);
+  const affected = useFutureAppointments({ employeeId });
+  // Folga a que a lista de afetados se refere
+  const affectedBlockId = useRef<string | null>(null);
   const canSave = isCompanyFresh && (!employeeId || isTeamFresh);
 
   const load = useCallback(async () => {
@@ -102,6 +107,8 @@ export function useBlocksSectionViewModel(employeeId?: string) {
         return () => {
           setBlocks((current) => [...current, created].sort(byStart));
           reset(EMPTY);
+          affectedBlockId.current = created.id;
+          affected.show((appointments) => appointments.filter((item) => isInBlock(item, created)));
         };
       },
       success: 'Folga adicionada!',
@@ -121,7 +128,10 @@ export function useBlocksSectionViewModel(employeeId?: string) {
           return run({
             request: async () => {
               await scheduleBlockService.deleteBlock(block.id);
-              return () => setBlocks((current) => current.filter(({ id }) => id !== block.id));
+              return () => {
+                setBlocks((current) => current.filter(({ id }) => id !== block.id));
+                if (affectedBlockId.current === block.id) affected.hide();
+              };
             },
             success: 'Folga excluída!',
             failure: 'Não foi possível excluir a folga. Tente novamente.',
@@ -160,6 +170,7 @@ export function useBlocksSectionViewModel(employeeId?: string) {
     pickTime: (time: Time) => {
       if (timeField) setValue(timeField, formatTime(time.hours, time.minutes), { shouldDirty: true });
     },
+    affected,
     onCreate,
     onDelete,
     isBusy,

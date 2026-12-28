@@ -27,10 +27,12 @@ jest.mock('~/services/clientService', () => ({ clientService: { fetchClients: je
 jest.mock('~/services/serviceCatalogService', () => ({ serviceCatalogService: { fetchServices: jest.fn() } }));
 jest.mock('~/services/employeeService', () => ({ employeeService: { fetchEmployees: jest.fn() } }));
 jest.mock('~/services/companyService', () => ({ companyService: { getCompanyByOwner: jest.fn() } }));
-jest.mock('~/services/scheduleBlockService', () => ({ scheduleBlockService: { fetchBlocksOfDay: jest.fn() } }));
+jest.mock('~/services/scheduleBlockService', () => ({ scheduleBlockService: { fetchBlocksBetween: jest.fn() } }));
 jest.mock('~/services/appointmentService', () => ({
   ...jest.requireActual('~/services/appointmentService'),
-  appointmentService: { fetchAppointments: jest.fn(), save: jest.fn() },
+  appointmentService: {
+    fetchAppointments: jest.fn(), save: jest.fn(), saveSeries: jest.fn(), fetchFollowing: jest.fn(async () => []),
+  },
 }));
 jest.mock('~/utils/localDate', () => ({ ...jest.requireActual('~/utils/localDate'), todayIso: () => '2027-01-05' }));
 
@@ -87,9 +89,11 @@ beforeEach(() => {
     { id: 's1', name: 'Corte', price: 50, duration_minutes: 30 },
     { id: 's2', name: 'Barba', price: 30, duration_minutes: 30 },
   ] as never);
-  jest.mocked(scheduleBlockService.fetchBlocksOfDay).mockResolvedValue([]);
+  jest.mocked(scheduleBlockService.fetchBlocksBetween).mockResolvedValue([]);
   service.fetchAppointments.mockResolvedValue([]);
   service.save.mockResolvedValue('a1');
+  service.saveSeries.mockResolvedValue(undefined);
+  service.fetchFollowing.mockResolvedValue([]);
 });
 
 describe('profissional', () => {
@@ -145,7 +149,7 @@ describe('horário', () => {
 
   it('[TDD-10] aviso já confirmado na escolha não pergunta de novo', async () => {
     const { submit } = await filled(['Folga o dia todo.']);
-    jest.mocked(scheduleBlockService.fetchBlocksOfDay).mockResolvedValue([
+    jest.mocked(scheduleBlockService.fetchBlocksBetween).mockResolvedValue([
       { id: 'b1', employee_id: null, start_date: TODAY, end_date: TODAY, start_time: null, end_time: null, reason: null },
     ] as never);
     await submit();
@@ -348,5 +352,213 @@ describe('edição', () => {
     await submit();
     expect(toastText()).toMatch(/já foi alterado/);
     expect(router.back).not.toHaveBeenCalled();
+  });
+});
+
+describe('repetição', () => {
+  const series = [
+    { ...booking, series_id: 'r1' },
+    { ...booking, id: 'a2', series_id: 'r1', appointment_date: '2027-01-12', updated_at: 'v2' },
+    { ...booking, id: 'a3', series_id: 'r1', appointment_date: '2027-01-19', updated_at: 'v3' },
+  ];
+  const rui = { ...booking, id: 'a9', client_id: 'k9', client_name: 'Rui' };
+  const repeating = async (until = '26/01/2027') => {
+    const form = await filled();
+    await act(async () => form.vm().setRepeat('weekly'));
+    await act(async () => form.vm().methods.setValue('repeatUntil', until));
+    return form;
+  };
+  const savedItems = () => service.saveSeries.mock.calls.at(-1)?.[0].items.map(({ id, date }) => [id, date]);
+
+  it('[TDD-22] grava todas as datas em uma operação', async () => {
+    const { vm, submit } = await repeating();
+    expect(vm().repeatSummary).toBe('4 atendimentos, o último em 26/01/2027');
+    await submit();
+    expect(Alert.alert).not.toHaveBeenCalled();
+    expect(service.save).not.toHaveBeenCalled();
+    const [input] = service.saveSeries.mock.calls[0];
+    expect(input).toMatchObject({ clientId: 'k1', startTime: '10:00', price: 50, minutes: 30, mainId: null });
+    expect(input.items.map(({ date }) => date)).toEqual(['2027-01-05', '2027-01-12', '2027-01-19', '2027-01-26']);
+    expect(new Set(input.items.map(({ id }) => id)).size).toBe(4);
+    expect(toastText()).toBe('4 agendamentos salvos!');
+    expect(vm().repeat).toBeNull();
+  });
+
+  it('[TDD-22] recusa data final inválida, sem repetição ou depois de 6 meses', async () => {
+    for (const until of ['', '31/02/2027', '06/01/2027', '06/07/2027']) {
+      const { vm, submit } = await repeating(until);
+      await submit();
+      expect(vm().methods.getFieldState('repeatUntil').invalid).toBe(true);
+    }
+    expect(service.saveSeries).not.toHaveBeenCalled();
+  });
+
+  it('[TDD-23] mostra a data ocupada antes de gravar, e o dono pode desistir ou pular', async () => {
+    const { vm, submit } = await repeating();
+    service.fetchAppointments.mockResolvedValue([{ ...rui, appointment_date: '2027-01-19' }]);
+    await submit();
+    expect(lastAlert()?.[0]).toBe('1 data com horário ocupado');
+    expect(lastAlert()?.[1]).toBe('19/01/2027: Ocupado com Rui, das 10:00 às 10:30.');
+    await answerAlert('Trocar o horário');
+    expect(service.saveSeries).not.toHaveBeenCalled();
+    expect(vm()).toMatchObject({ repeat: 'weekly', time: '10:00' });
+    await submit();
+    await answerAlert('Pular essa data');
+    expect(savedItems()?.map(([, date]) => date)).toEqual(['2027-01-05', '2027-01-12', '2027-01-26']);
+  });
+
+  it('[TDD-23] todas ocupadas não oferece pular', async () => {
+    const { submit } = await repeating('12/01/2027');
+    service.fetchAppointments.mockResolvedValue([rui, { ...rui, id: 'a8', appointment_date: '2027-01-12' }]);
+    await submit();
+    expect(lastAlert()?.[0]).toBe('Horário ocupado');
+    await answerAlert('Entendi');
+    expect(service.saveSeries).not.toHaveBeenCalled();
+  });
+
+  it('[TDD-23] folga em uma data pode ser pulada ou marcada', async () => {
+    const { submit } = await repeating();
+    jest.mocked(scheduleBlockService.fetchBlocksBetween).mockResolvedValue([
+      { id: 'b1', start_date: '2027-01-12', end_date: '2027-01-12', start_time: null, end_time: null, reason: 'Feriado' },
+    ]);
+    await submit();
+    expect(lastAlert()?.[1]).toBe('12/01/2027: Folga o dia todo: Feriado.');
+    await answerAlert('Pular essa data');
+    expect(savedItems()).toHaveLength(3);
+  });
+
+  it('[TDD-23] recusa do banco diz a data e mantém o formulário', async () => {
+    const { vm, submit } = await repeating();
+    service.saveSeries.mockRejectedValueOnce({ code: 'AG001', details: '2027-01-12' });
+    await submit();
+    expect(lastAlert()?.[1]).toMatch(/12\/01\/2027/);
+    expect(vm().repeat).toBe('weekly');
+  });
+
+  it('[TDD-20] repetir o envio da repetição usa os mesmos ids', async () => {
+    const { submit } = await repeating();
+    service.saveSeries.mockRejectedValueOnce(new Error('sem resposta'));
+    await submit();
+    const first = savedItems();
+    await submit();
+    expect(savedItems()).toEqual(first);
+  });
+
+  const editSeries = async () => {
+    service.fetchFollowing.mockResolvedValue(series.slice(1));
+    const form = await setup([bruno], { appointment: series[0] });
+    service.fetchAppointments.mockResolvedValue(series);
+    return form;
+  };
+
+  it('[TDD-24] mudar só este não toca nos próximos', async () => {
+    const { pickTime, submit } = await editSeries();
+    await pickTime('11:00');
+    await submit();
+    expect(lastAlert()?.[0]).toBe('Mudar só este?');
+    await answerAlert('Só este');
+    expect(service.save).toHaveBeenCalledWith(expect.objectContaining({ id: 'a1', startTime: '11:00' }));
+    expect(service.saveSeries).not.toHaveBeenCalled();
+  });
+
+  it('[TDD-24] desistir na pergunta não grava', async () => {
+    const { pickTime, submit } = await editSeries();
+    await pickTime('11:00');
+    await submit();
+    await answerAlert('Cancelar');
+    expect(service.save).not.toHaveBeenCalled();
+    expect(service.saveSeries).not.toHaveBeenCalled();
+  });
+
+  it('[TDD-24] este e os próximos andam os mesmos dias, do último para o primeiro', async () => {
+    const { vm, submit } = await editSeries();
+    await act(async () => vm().methods.setValue('date', '2027-01-12', { shouldDirty: true }));
+    await submit();
+    await answerAlert('Este e os próximos');
+    expect(service.saveSeries).toHaveBeenCalledWith(expect.objectContaining({
+      seriesId: 'r1', mainId: 'a1',
+      items: [
+        { id: 'a3', date: '2027-01-26', updatedAt: 'v3' },
+        { id: 'a2', date: '2027-01-19', updatedAt: 'v2' },
+        { id: 'a1', date: '2027-01-12', updatedAt: booking.updated_at },
+      ],
+    }));
+    expect(toastText()).toBe('3 agendamentos atualizados!');
+  });
+
+  it('[TDD-24] pular um próximo o deixa no lugar, e ele volta a contar como ocupado', async () => {
+    const { vm, submit } = await editSeries();
+    // a3 iria para o dia 26, ocupado; parado no dia 19, ele impede a2 de ir para lá
+    service.fetchAppointments.mockResolvedValue([...series, { ...rui, appointment_date: '2027-01-26' }]);
+    await act(async () => vm().methods.setValue('date', '2027-01-12', { shouldDirty: true }));
+    await submit();
+    await answerAlert('Este e os próximos');
+    await answerAlert('Pular essa data');
+    expect(lastAlert()?.[1]).toBe('19/01/2027: Ocupado com Ana, das 10:00 às 10:30.');
+    await answerAlert('Pular essa data');
+    // Agora a2 fica no dia 12, que é o destino do agendamento aberto: não há como seguir
+    expect(lastAlert()?.[0]).toBe('Horário ocupado');
+    expect(service.saveSeries).not.toHaveBeenCalled();
+  });
+
+  it('[TDD-24] dois da repetição no mesmo dia: um precisa ser pulado', async () => {
+    // a2 foi movido sozinho para o dia de a3
+    const moved = { ...series[1], appointment_date: '2027-01-19', start_time: '14:00', end_time: '14:30' };
+    const { pickTime, submit } = await editSeries();
+    service.fetchFollowing.mockResolvedValue([moved, series[2]]);
+    service.fetchAppointments.mockResolvedValue([series[0], moved, series[2]]);
+    await pickTime('11:00');
+    await submit();
+    await answerAlert('Este e os próximos');
+    expect(lastAlert()?.[1]).toBe('19/01/2027: Outro desta repetição já fica neste horário.');
+    await answerAlert('Pular essa data');
+    expect(savedItems()).toEqual([['a1', '2027-01-05'], ['a2', '2027-01-19']]);
+  });
+
+  it('[TDD-24] cada próximo é conferido com a própria duração', async () => {
+    const long = { ...series[1], services: series[1].services.map((item) => ({ ...item, duration_minutes: 60 })) };
+    const { pickTime, submit } = await editSeries();
+    service.fetchFollowing.mockResolvedValue([long]);
+    service.fetchAppointments.mockResolvedValue([
+      series[0], long, { ...rui, appointment_date: '2027-01-12', start_time: '11:30', end_time: '12:00' },
+    ]);
+    await pickTime('11:00');
+    await submit();
+    await answerAlert('Este e os próximos');
+    expect(lastAlert()?.[1]).toBe('12/01/2027: Ocupado com Rui, das 11:30 às 12:00.');
+  });
+
+  it('[TDD-24] a pergunta diz quantos dias os próximos andam', async () => {
+    const { vm, submit } = await editSeries();
+    await act(async () => vm().methods.setValue('date', '2027-01-06', { shouldDirty: true }));
+    await submit();
+    expect(lastAlert()?.[1]).toMatch(/A data de cada um avança 1 dia\.$/);
+    await answerAlert('Cancelar');
+  });
+
+  it('[TDD-20] repetição sem resposta e trocada por um só: o envio vai em conjunto, e o banco recusa', async () => {
+    const { vm, submit } = await repeating();
+    service.saveSeries.mockRejectedValueOnce(new Error('sem resposta'));
+    await submit();
+    const { seriesId, items } = service.saveSeries.mock.calls[0][0];
+    await act(async () => vm().setRepeat(null));
+    service.saveSeries.mockRejectedValueOnce({ code: 'AG008' });
+    await submit();
+    expect(service.save).not.toHaveBeenCalled();
+    expect(service.saveSeries).toHaveBeenLastCalledWith(
+      expect.objectContaining({ seriesId, items: [{ id: items[0].id, date: '2027-01-05', updatedAt: null }] })
+    );
+    expect(toastText()).toMatch(/já tinha sido salva/);
+  });
+
+  it('[TDD-24] repetição recusada e trocada por um só vira um agendamento comum', async () => {
+    const { vm, submit } = await repeating();
+    service.saveSeries.mockRejectedValueOnce({ code: 'AG001', details: '2027-01-12' });
+    await submit();
+    await answerAlert('Entendi');
+    await act(async () => vm().setRepeat(null));
+    await submit();
+    expect(service.saveSeries).toHaveBeenCalledTimes(1);
+    expect(service.save).toHaveBeenCalledTimes(1);
   });
 });

@@ -17,16 +17,16 @@ export const scheduleBlockService = {
     return data;
   },
 
-  /** Folgas de um dia: as da empresa toda e as do profissional. */
-  async fetchBlocksOfDay(date: string, employeeId: string): Promise<ScheduleBlock[]> {
+  /** Folgas que tocam o período: as da empresa toda e as do profissional. */
+  async fetchBlocksBetween({ from, to, employeeId }: { from: string; to: string; employeeId: string }): Promise<ScheduleBlock[]> {
     const companyId = await getCompanyId();
     const { data, error } = await supabase
       .from('schedule_blocks')
       .select(COLUMNS)
       .eq('company_id', companyId)
       .or(`employee_id.is.null,employee_id.eq.${employeeId}`)
-      .lte('start_date', date)
-      .gte('end_date', date);
+      .lte('start_date', to)
+      .gte('end_date', from);
     if (error) throw error;
     return data;
   },

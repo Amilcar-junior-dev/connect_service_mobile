@@ -1,5 +1,12 @@
 import { Redirect, Stack } from 'expo-router';
+import { useReminders } from '~/hooks/useReminders';
 import { useAuthStore } from '~/store/useAuthStore';
+
+/** Só existe com a conta aberta. */
+function Reminders() {
+  useReminders();
+  return null;
+}
 
 export default function PrivateLayout() {
   const token = useAuthStore((state) => state.token);
@@ -9,5 +16,10 @@ export default function PrivateLayout() {
     return <Redirect href="/login" />;
   }
 
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <>
+      <Stack screenOptions={{ headerShown: false }} />
+      <Reminders />
+    </>
+  );
 }

@@ -477,6 +477,19 @@ describe('horário', () => {
 });
 
 describe('folgas e situação', () => {
+  it('[TDD-25] horário próprio lista quem ficou de fora', async () => {
+    const future = { ...booking, employee_id: 'e2', client_name: 'Lia', appointment_date: '2099-01-05', start_time: '12:00', end_time: '12:30' };
+    jest.mocked(appointmentService.fetchAppointments).mockResolvedValue([future, { ...future, id: 'f2', client_name: 'Rui', start_time: '15:00', end_time: '15:30' }]);
+    await setup();
+    await open('Horário');
+    await press('Definir horário próprio');
+    // O intervalo entra das 12:00 às 13:00
+    await press('Segunda-feira, adicionar intervalo');
+    await press('Salvar horário');
+    expect(await screen.findByText('Lia')).toBeTruthy();
+    expect(screen.queryByText('Rui')).toBeNull();
+  });
+
   it('[TDD-12] a folga criada aqui é só do profissional', async () => {
     blocks.createBlock.mockImplementation(async (block) => ({ id: 'b1', ...block }));
     await setup();

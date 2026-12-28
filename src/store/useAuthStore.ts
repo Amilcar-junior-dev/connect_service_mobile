@@ -11,6 +11,7 @@ import { useModalStore } from './useModalStore';
 import { useOnboardingStore } from './useOnboardingStore';
 import { useServiceStore } from './useServiceStore';
 import { toast } from './useToastStore';
+import { reminderService } from '~/services/reminderService';
 import { clearStoredSession, hasStoredSession, supabase } from '~/lib/supabase';
 
 const SIGN_OUT_LIMIT_MS = 5000;
@@ -40,6 +41,8 @@ function clearAccountData() {
   useEmployeeStore.getState().clearEmployees();
   useOnboardingStore.getState().resetOnboarding();
   useModalStore.getState().closeModal();
+  // Os avisos trazem nomes de clientes
+  reminderService.clear().catch(() => undefined);
 }
 
 export const useAuthStore = create<AuthState>()(

@@ -96,6 +96,7 @@ export function BookingScreen({ appointmentId }: { appointmentId: string }) {
                 label="Quando"
                 value={`${describeDate(appointment.appointment_date)}, ${appointment.start_time} às ${appointment.end_time}`}
               />
+              {appointment.series_id && <Field label="Repetição" value="Faz parte de uma repetição" />}
               <Field label="Profissional" value={appointment.employee_name} />
               <Field
                 label="Serviços"

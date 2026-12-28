@@ -27,6 +27,8 @@ export interface Appointment {
   original_price: number;
   payment_method: PaymentMethod | null;
   notes: string | null;
+  /** Repetição de que faz parte. */
+  series_id: string | null;
   /** Versão lida do banco: gravar por cima de outra é recusado. */
   updated_at: string;
   services: AppointmentService[];
@@ -48,4 +50,20 @@ export interface AppointmentInput {
   /** Nulo usa a soma dos serviços. */
   total: number | null;
   notes: string | null;
+}
+
+/** Um agendamento de uma gravação em conjunto. */
+export interface SeriesItem {
+  id: string;
+  date: string;
+  /** Nulo cria. */
+  updatedAt: string | null;
+}
+
+export interface SeriesInput extends Omit<AppointmentInput, 'id' | 'updatedAt' | 'date'> {
+  seriesId: string;
+  /** Agendamento aberto na tela, ao editar. */
+  mainId: string | null;
+  /** Gravados nesta ordem: ao adiar, do último para o primeiro. */
+  items: SeriesItem[];
 }

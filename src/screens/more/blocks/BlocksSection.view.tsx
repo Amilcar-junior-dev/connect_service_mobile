@@ -4,6 +4,8 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 
 import Calendar from '~/assets/svg/Calendar.svg';
 import Trash from '~/assets/svg/Trash.svg';
+import { Chip } from '~/components/chip/Chip.view';
+import { FutureAppointments } from '~/components/futureAppointments/FutureAppointments.view';
 import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
 import { TimePickerModal } from '~/components/modals/timePicker/TimePickerModal.view';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
@@ -11,7 +13,6 @@ import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
 import { SaveButton } from '~/components/saveButton/SaveButton.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 
-import { Chip } from '../Chip.view';
 import { SectionProps } from '../section.types';
 import { TimeButton } from '../TimeButton.view';
 import { describeBlock, useBlocksSectionViewModel } from './blocksSection.viewModel';
@@ -103,6 +104,12 @@ export function BlocksSection({ isOpen, onToggle, employeeId, title = 'Folgas e 
             <TextInputComponent name="reason" label="Motivo (opcional)" placeholder="Ex.: férias" maxLength={60} />
           </FormProvider>
           <SaveButton label="Adicionar folga" onPress={vm.onCreate} isSaving={vm.isBusy} disabled={!vm.canCreate} />
+          <FutureAppointments
+            list={vm.affected}
+            message="Estes agendamentos caem na folga e continuam marcados. Toque em cada um para remarcar ou cancelar:"
+            doneMessage="Nenhum agendamento cai nesta folga."
+            showEmployee={!employeeId}
+          />
         </View>
       </MoreDropdown>
 

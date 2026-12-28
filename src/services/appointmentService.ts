@@ -1,10 +1,10 @@
 import { supabase } from '~/lib/supabase';
-import { Appointment, AppointmentInput, AppointmentStatus, PaymentMethod } from '~/models/appointment.model';
+import { Appointment, AppointmentInput, AppointmentStatus, PaymentMethod, SeriesInput } from '~/models/appointment.model';
 
 import { getCompanyId } from './currentCompany';
 
 const COLUMNS =
-  'id, client_id, employee_id, appointment_date, start_time, end_time, status, total_price, original_price, payment_method, notes, updated_at, clients(name), employees(name), appointment_services(service_id, name, price, duration_minutes)';
+  'id, client_id, employee_id, appointment_date, start_time, end_time, status, total_price, original_price, payment_method, notes, series_id, updated_at, clients(name), employees(name), appointment_services(service_id, name, price, duration_minutes)';
 // O Supabase devolve no máximo 1000 linhas por vez
 const PAGE = 1000;
 const OPEN: AppointmentStatus[] = ['pending', 'confirmed'];
@@ -24,6 +24,12 @@ export const APPOINTMENT_ERROR = {
 export const hasErrorCode = (error: unknown, code: string): boolean =>
   typeof error === 'object' && error !== null && 'code' in error && error.code === code;
 
+/** Data ocupada, quando o banco recusa uma repetição. */
+export const getBusyDate = (error: unknown): string | null =>
+  typeof error === 'object' && error !== null && 'details' in error && typeof error.details === 'string'
+    ? error.details
+    : null;
+
 class AppointmentChangedError extends Error {
   code = APPOINTMENT_ERROR.changed;
 }
@@ -33,15 +39,17 @@ interface Filters {
   to?: string;
   employeeId?: string;
   clientId?: string;
+  seriesId?: string;
   onlyOpen?: boolean;
 }
 
-async function fetchPage({ from, to, employeeId, clientId, onlyOpen }: Filters, companyId: string, start: number) {
+async function fetchPage({ from, to, employeeId, clientId, seriesId, onlyOpen }: Filters, companyId: string, start: number) {
   let query = supabase.from('appointments').select(COLUMNS).eq('company_id', companyId);
   if (from) query = query.gte('appointment_date', from);
   if (to) query = query.lte('appointment_date', to);
   if (employeeId) query = query.eq('employee_id', employeeId);
   if (clientId) query = query.eq('client_id', clientId);
+  if (seriesId) query = query.eq('series_id', seriesId);
   if (onlyOpen) query = query.in('status', OPEN);
   const { data, error } = await query
     .order('appointment_date', { ascending: true })
@@ -111,6 +119,50 @@ export const appointmentService = {
     });
     if (error) throw error;
     return data;
+  },
+
+  /** Grava todas as datas ou nenhuma. */
+  async saveSeries(input: SeriesInput): Promise<void> {
+    const companyId = await getCompanyId();
+    const { error } = await supabase.rpc('save_appointment_series', {
+      p_series_id: input.seriesId,
+      p_main_id: input.mainId,
+      p_ids: input.items.map(({ id }) => id),
+      p_dates: input.items.map(({ date }) => date),
+      p_versions: input.items.map(({ updatedAt }) => updatedAt),
+      p_company_id: companyId,
+      p_client_id: input.clientId,
+      p_employee_id: input.employeeId,
+      p_start: input.startTime,
+      p_service_ids: input.serviceIds,
+      p_total: input.total,
+      p_notes: input.notes,
+      p_price: input.price,
+      p_minutes: input.minutes,
+    });
+    if (error) throw error;
+  },
+
+  /** Cancela todos ou nenhum. */
+  async cancelMany(appointments: Pick<Appointment, 'id' | 'updated_at'>[]): Promise<void> {
+    const companyId = await getCompanyId();
+    const { error } = await supabase.rpc('cancel_appointments', {
+      p_company_id: companyId,
+      p_ids: appointments.map(({ id }) => id),
+      p_versions: appointments.map(({ updated_at }) => updated_at),
+    });
+    if (error) throw error;
+  },
+
+  /** Os próximos da mesma repetição, ainda em aberto. */
+  async fetchFollowing({ id, series_id, appointment_date, start_time }: Appointment): Promise<Appointment[]> {
+    if (!series_id) return [];
+    const open = await appointmentService.fetchAppointments({ seriesId: series_id, from: appointment_date, onlyOpen: true });
+    // Um que mudou sozinho pode ter vindo parar no mesmo dia
+    return open.filter(
+      (item) =>
+        item.id !== id && (item.appointment_date > appointment_date || item.start_time >= start_time)
+    );
   },
 
   /** Só muda se o agendamento ainda for o que estava na tela. */

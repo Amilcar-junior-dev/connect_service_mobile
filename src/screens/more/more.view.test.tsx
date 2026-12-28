@@ -5,12 +5,15 @@ import * as ImagePicker from 'expo-image-picker';
 
 import { ITEM_HEIGHT } from '~/components/inputs/timeSelect/timeSelectDropdown.scheme';
 import { Company, ScheduleBlock } from '~/models/company.model';
+import { appointmentService } from '~/services/appointmentService';
 import { companyService } from '~/services/companyService';
 import { scheduleBlockService } from '~/services/scheduleBlockService';
 import { bumpAccountVersion } from '~/store/accountVersion';
 import { useAuthStore } from '~/store/useAuthStore';
 import { useCompanyStore } from '~/store/useCompanyStore';
+import { useEmployeeStore } from '~/store/useEmployeeStore';
 import { useToastStore } from '~/store/useToastStore';
+import { booking, bruno } from '~/utils/testing/appointmentFixtures';
 import { renderWithProviders } from '~/utils/testing/renderWithProviders';
 
 import { MoreScreen } from './more.view';
@@ -27,6 +30,10 @@ jest.mock('~/services/companyService', () => ({
     updateBookingRules: jest.fn(),
     uploadImage: jest.fn(),
   },
+}));
+jest.mock('~/services/appointmentService', () => ({
+  ...jest.requireActual('~/services/appointmentService'),
+  appointmentService: { fetchAppointments: jest.fn() },
 }));
 jest.mock('~/services/scheduleBlockService', () => ({
   scheduleBlockService: { fetchBlocks: jest.fn(), createBlock: jest.fn(), deleteBlock: jest.fn() },
@@ -109,6 +116,7 @@ beforeEach(() => {
   service.updateHours.mockImplementation(async (operating_hours) => ({ ...company, operating_hours }));
   service.updateBookingRules.mockImplementation(async (rules) => ({ ...company, ...rules }));
   blockService.fetchBlocks.mockResolvedValue([saved]);
+  jest.mocked(appointmentService.fetchAppointments).mockResolvedValue([]);
 });
 
 describe('carregamento', () => {
@@ -431,12 +439,6 @@ describe('horários', () => {
   });
 
   /** Gira a roda do seletor até o item da posição pedida. */
-  const scrollTo = async (visibleItem: string, index: number) => {
-    await fireEvent(screen.getByText(visibleItem), 'momentumScrollEnd', {
-      nativeEvent: { contentOffset: { y: index * ITEM_HEIGHT } },
-    });
-  };
-
   it('[TDD-37] desliga um dia, muda uma hora pelo seletor e grava', async () => {
     await openHours();
     await press('Terça-feira, aberto');
@@ -495,6 +497,64 @@ describe('horários', () => {
     service.getCompanyByOwner.mockResolvedValue({ ...company, operating_hours: null } as never);
     await openHours();
     expect(screen.getByText(/ninguém vai conseguir agendar/)).toBeTruthy();
+  });
+});
+
+const scrollTo = async (visibleItem: string, index: number) => {
+  await fireEvent(screen.getByText(visibleItem), 'momentumScrollEnd', {
+    nativeEvent: { contentOffset: { y: index * ITEM_HEIGHT } },
+  });
+};
+
+describe('agendamentos afetados', () => {
+  // 05/01/2099 é uma segunda-feira: a empresa abre das 08:00 às 17:00
+  const future = { ...booking, appointment_date: '2099-01-05', start_time: '08:00', end_time: '08:30' };
+  const rui = { ...future, id: 'a2', client_name: 'Rui', start_time: '10:00', end_time: '10:30' };
+
+  it('[TDD-25] horário reduzido lista quem ficou de fora, sem mexer neles', async () => {
+    useEmployeeStore.setState({ employees: [bruno], isFresh: true });
+    jest.mocked(appointmentService.fetchAppointments).mockResolvedValue([future, rui]);
+    await setup();
+    await open('Horários de atendimento');
+    await press('Segunda-feira, início: 08:00');
+    await scrollTo('07', 9);
+    await fireEvent.press(screen.getByText('Confirmar'));
+    await press('Salvar horários');
+    expect(await screen.findByText('Ana')).toBeTruthy();
+    expect(screen.queryByText('Rui')).toBeNull();
+    expect(screen.getByText(/continuam marcados/)).toBeTruthy();
+    // Salvar outro dia não pode tirar da lista quem continua fora
+    service.getCompanyByOwner.mockResolvedValue({
+      ...company, operating_hours: service.updateHours.mock.calls[0][0],
+    } as never);
+    await press('Terça-feira, aberto');
+    await press('Salvar horários');
+    await waitFor(() => expect(service.updateHours).toHaveBeenCalledTimes(2));
+    expect(await screen.findByText('Ana')).toBeTruthy();
+  });
+
+  it('[TDD-25] folga lista quem cai nela, e excluir a folga tira a lista', async () => {
+    jest.mocked(appointmentService.fetchAppointments).mockResolvedValue([future, { ...rui, appointment_date: '2099-01-06' }]);
+    blockService.createBlock.mockImplementation(async (block) => ({ id: 'novo', ...block }));
+    blockService.deleteBlock.mockResolvedValue(undefined);
+    await setup();
+    await open('Folgas e bloqueios');
+    await type('DD/MM/AAAA', '05/01/2099');
+    await press('Adicionar folga');
+    expect(await screen.findByText('Ana')).toBeTruthy();
+    expect(screen.queryByText('Rui')).toBeNull();
+    await press('Excluir folga de 05/01/2099, dia inteiro');
+    await act(async () => alertButton('Excluir')?.onPress?.());
+    expect(screen.queryByText('Ana')).toBeNull();
+  });
+
+  it('[TDD-25] folga sem ninguém marcado diz isso', async () => {
+    blockService.createBlock.mockImplementation(async (block) => ({ id: 'novo', ...block }));
+    await setup();
+    await open('Folgas e bloqueios');
+    await type('DD/MM/AAAA', '05/01/2099');
+    await press('Adicionar folga');
+    expect(await screen.findByText('Nenhum agendamento cai nesta folga.')).toBeTruthy();
   });
 });
 

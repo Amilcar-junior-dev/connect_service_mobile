@@ -28,7 +28,7 @@ export function FutureAppointments({ list, message, doneMessage, showEmployee, o
         <ActivityIndicator accessibilityLabel="Carregando agendamentos" color={colors.action} />
       )}
       {list.status === 'error' && (
-        <RetryMessage message="Não foi possível listar os agendamentos futuros." onRetry={list.show} />
+        <RetryMessage message="Não foi possível listar os agendamentos futuros." onRetry={() => list.show()} />
       )}
       {list.status === 'ready' && (
         <Text className={`text-ink text-sm font-robotoMedium`}>

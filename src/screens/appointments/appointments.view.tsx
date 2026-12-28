@@ -8,6 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import ArrowLeft from '~/assets/svg/ArrowLeft.svg';
 import CalendarIcon from '~/assets/svg/Calendar.svg';
 import Close from '~/assets/svg/Close.svg';
+import { Chip } from '~/components/chip/Chip.view';
 import { CustomSelectDropdownComponent } from '~/components/inputs/selectInput/CustomSelectDropdown.view';
 import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
 import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
@@ -16,8 +17,11 @@ import { useActiveTheme } from '~/hooks/colorScheme';
 import { formatMoney } from '~/utils/agenda';
 import { cn } from '~/utils/cx';
 import { toBrDate } from '~/utils/localDate';
+import { REPEAT_LABELS, RepeatEvery } from '~/utils/repeat';
 
 import { AppointmentFormOptions, useAppointmentViewModel } from './appointmentsViewModel';
+
+const REPEATS = Object.keys(REPEAT_LABELS) as RepeatEvery[];
 
 /** Ex.: "1 h 30 min" */
 const describeMinutes = (total: number): string => {
@@ -180,6 +184,37 @@ export default function ApointmentScreen(props: AppointmentFormOptions) {
                 </TouchableOpacity>
                 {timeError && <Text className={`text-xs text-danger mt-1`}>{timeError}</Text>}
               </View>
+
+              {!vm.isEditing && (
+                <View className={`mb-4`}>
+                  <Text className={`text-sm font-normal text-ink mb-2`}>Repetir</Text>
+                  <View className={`flex-row flex-wrap gap-2`}>
+                    <Chip label="Não repetir" isSelected={!vm.repeat} onPress={() => vm.setRepeat(null)} />
+                    {REPEATS.map((every) => (
+                      <Chip
+                        key={every}
+                        label={REPEAT_LABELS[every]}
+                        isSelected={vm.repeat === every}
+                        onPress={() => vm.setRepeat(every)}
+                      />
+                    ))}
+                  </View>
+                  {vm.repeat && (
+                    <View className={`mt-3`}>
+                      <TextInputComponent
+                        name="repeatUntil"
+                        label="Repetir até"
+                        accessibilityLabel="Repetir até"
+                        placeholder="DD/MM/AAAA"
+                        maskType="date"
+                        keyboardType="numeric"
+                        containerClass="mb-0"
+                      />
+                      {vm.repeatSummary && <Text className={`text-muted text-sm mt-1`}>{vm.repeatSummary}</Text>}
+                    </View>
+                  )}
+                </View>
+              )}
 
               {vm.services.length > 0 && (
                 <View className={`mb-4`}>

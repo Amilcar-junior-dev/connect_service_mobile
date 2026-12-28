@@ -26,7 +26,7 @@ const chain = (table: string): unknown =>
 
 const row = {
   id: 'a1', client_id: 'k1', employee_id: 'e1', appointment_date: '2027-01-05', start_time: '10:00:00', end_time: '10:30:00',
-  status: 'confirmed', total_price: 40, original_price: 50, payment_method: null, notes: null, updated_at: 'v1',
+  status: 'confirmed', total_price: 40, original_price: 50, payment_method: null, notes: null, series_id: null, updated_at: 'v1',
 };
 const joined = { ...row, clients: { name: 'Ana' }, employees: { name: 'Bruno' }, appointment_services: [] };
 
@@ -89,4 +89,30 @@ it('[TDD-13] só muda a situação que estava na tela', async () => {
   ]));
   results = [{ data: null, error: null }];
   await expect(appointmentService.changeStatus({ id: 'a1', updatedAt: 'v1', from: 'confirmed', to: 'canceled' })).rejects.toMatchObject({ code: 'AG004' });
+});
+
+it('[TDD-23] a repetição vai inteira em uma operação', async () => {
+  jest.mocked(supabase.rpc).mockResolvedValue({ data: null, error: null } as never);
+  await appointmentService.saveSeries({
+    seriesId: 'r1', mainId: null, clientId: 'k1', employeeId: 'e1', startTime: '10:00', serviceIds: ['s1'],
+    price: 50, minutes: 30, total: null, notes: null,
+    items: [{ id: 'a1', date: '2027-01-05', updatedAt: null }, { id: 'a2', date: '2027-01-12', updatedAt: 'v2' }],
+  });
+  expect(supabase.rpc).toHaveBeenCalledTimes(1);
+  expect(supabase.rpc).toHaveBeenCalledWith('save_appointment_series', expect.objectContaining({
+    p_series_id: 'r1', p_ids: ['a1', 'a2'], p_dates: ['2027-01-05', '2027-01-12'], p_versions: [null, 'v2'],
+  }));
+});
+
+it('[TDD-24] os próximos são os em aberto depois deste, inclusive no mesmo dia', async () => {
+  const at = (id: string, appointment_date: string, start_time: string) =>
+    ({ id, series_id: 'r1', appointment_date, start_time }) as never;
+  const fetchAll = jest.spyOn(appointmentService, 'fetchAppointments').mockResolvedValue([
+    at('a1', '2027-01-05', '10:00'), at('antes', '2027-01-05', '08:00'),
+    at('mesmo-dia', '2027-01-05', '14:00'), at('a3', '2027-01-12', '08:00'),
+  ]);
+  const following = await appointmentService.fetchFollowing(at('a1', '2027-01-05', '10:00'));
+  expect(fetchAll).toHaveBeenCalledWith({ seriesId: 'r1', from: '2027-01-05', onlyOpen: true });
+  expect(following.map(({ id }) => id)).toEqual(['mesmo-dia', 'a3']);
+  fetchAll.mockRestore();
 });

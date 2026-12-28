@@ -12,7 +12,7 @@ import { renderWithProviders } from '~/utils/testing/renderWithProviders';
 import { ModalSelectDateTime } from './ModalSelectDateTime.view';
 
 jest.mock('~/services/appointmentService', () => ({ appointmentService: { fetchAppointments: jest.fn() } }));
-jest.mock('~/services/scheduleBlockService', () => ({ scheduleBlockService: { fetchBlocksOfDay: jest.fn() } }));
+jest.mock('~/services/scheduleBlockService', () => ({ scheduleBlockService: { fetchBlocksBetween: jest.fn() } }));
 jest.mock('~/utils/localDate', () => ({ ...jest.requireActual('~/utils/localDate'), todayIso: () => '2027-01-05' }));
 
 const fetchDay = jest.mocked(appointmentService.fetchAppointments);
@@ -29,7 +29,7 @@ beforeEach(() => {
   useCompanyStore.setState({ company, isFresh: true });
   useEmployeeStore.setState({ employees: [bruno], isFresh: true });
   fetchDay.mockResolvedValue([booking]);
-  jest.mocked(scheduleBlockService.fetchBlocksOfDay).mockResolvedValue([]);
+  jest.mocked(scheduleBlockService.fetchBlocksBetween).mockResolvedValue([]);
 });
 
 it('[TDD-10] horário livre é escolhido e confirmado', async () => {
@@ -58,7 +58,7 @@ it('[TDD-10] hora que já veio escolhida e ficou ocupada não é confirmada', as
 });
 
 it('[TDD-10] folga avisa e só entra depois de confirmar', async () => {
-  jest.mocked(scheduleBlockService.fetchBlocksOfDay).mockResolvedValue([
+  jest.mocked(scheduleBlockService.fetchBlocksBetween).mockResolvedValue([
     { id: 'b1', employee_id: null, start_date: TODAY, end_date: TODAY, start_time: '14:00', end_time: '15:00', reason: null },
   ] as never);
   await open();

@@ -1,9 +1,13 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 
+import { useFutureAppointments } from '~/components/futureAppointments/useFutureAppointments';
 import { Company, WeekHours } from '~/models/company.model';
 import { companyService } from '~/services/companyService';
 import { getAccountVersion } from '~/store/accountVersion';
+import { useEmployeeStore } from '~/store/useEmployeeStore';
 import { toast } from '~/store/useToastStore';
+import { leftHours } from '~/utils/affected';
+import { getHoursOfDate } from '~/utils/availability';
 import { readWeekHours } from '~/utils/workingHours';
 
 import { useSectionSave } from '../useSectionSave';
@@ -22,6 +26,23 @@ export function useHoursSectionViewModel(company: Company) {
   const saved = useMemo(() => readWeekHours(company.operating_hours), [company.operating_hours]);
   const editor = useWeekDraft(saved);
 
+  const affected = useFutureAppointments({});
+  // Horário de antes da primeira mudança. Quem ainda está na lista não pode sumir ao salvar outro dia
+  const baseHours = useRef<unknown>(null);
+
+  /** Quem ficou fora do horário novo, contando o horário próprio de cada profissional. */
+  const showAffected = (before: unknown, after: unknown) =>
+    affected.show(async (appointments) => {
+      if (!useEmployeeStore.getState().isFresh) await useEmployeeStore.getState().fetchEmployees();
+      const { employees, isFresh } = useEmployeeStore.getState();
+      if (!isFresh) throw new Error('Equipe indisponível');
+      return appointments.filter((item) => {
+        const own = employees.find(({ id }) => id === item.employee_id)?.working_hours ?? null;
+        const hoursIn = (week: unknown) => getHoursOfDate(item.appointment_date, week, own);
+        return leftHours(item, hoursIn(before), hoursIn(after));
+      });
+    });
+
   const onSave = async () => {
     if (editor.hasErrors) {
       toast.error('Corrija os dias com erro para salvar.');
@@ -31,9 +52,13 @@ export function useHoursSectionViewModel(company: Company) {
       changes: async () => (editor.isDirty ? { operating_hours: await mergeWithSavedWeek(editor.changedDays) } : {}),
       request: ({ operating_hours }) => companyService.updateHours(operating_hours ?? editor.week),
       success: 'Horários salvos!',
-      onSaved: editor.reset,
+      onSaved: ({ operating_hours }) => {
+        editor.reset();
+        if (affected.isClear) baseHours.current = company.operating_hours;
+        showAffected(baseHours.current, operating_hours);
+      },
     });
   };
 
-  return { editor, onSave, isSaving, canSave, isDirty: editor.isDirty };
+  return { affected, editor, onSave, isSaving, canSave, isDirty: editor.isDirty };
 }

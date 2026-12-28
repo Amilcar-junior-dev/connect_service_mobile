@@ -7,13 +7,14 @@ import { router } from 'expo-router';
 import { CustomSelectOption } from '~/components/inputs/selectInput/customSelectDropdown.scheme';
 import { useAppForm } from '~/hooks/useAppForm';
 import { useUnsavedGuard } from '~/hooks/useUnsavedGuard';
-import { Appointment } from '~/models/appointment.model';
+import { Appointment, AppointmentInput } from '~/models/appointment.model';
 import { Client } from '~/models/client.model';
 import { Employee } from '~/models/employee.model';
-import { APPOINTMENT_ERROR, appointmentService, hasErrorCode } from '~/services/appointmentService';
+import { APPOINTMENT_ERROR, appointmentService, getBusyDate, hasErrorCode } from '~/services/appointmentService';
 import { getAccountVersion } from '~/store/accountVersion';
 import { loadDaySchedule } from '~/store/loadDaySchedule';
 import { loadServices } from '~/store/loadServices';
+import { askForReminders } from '~/store/syncReminders';
 import { useAgendaStore } from '~/store/useAgendaStore';
 import { useAppointmentStore } from '~/store/useAppointmentStore';
 import { useClientStore } from '~/store/useClientStore';
@@ -23,13 +24,15 @@ import { useModalStore } from '~/store/useModalStore';
 import { useServiceStore } from '~/store/useServiceStore';
 import { toast } from '~/store/useToastStore';
 import { formatMoney } from '~/utils/agenda';
-import { checkSlot, findClientOverlap, toMinutes } from '~/utils/availability';
-import { askConfirmation, showNotice } from '~/utils/confirm';
-import { todayIso } from '~/utils/localDate';
+import { checkSlot, findClientOverlap, fromMinutes, toMinutes } from '~/utils/availability';
+import { askChoice, askConfirmation, showNotice } from '~/utils/confirm';
+import { toBrDate, todayIso, toIsoDate } from '~/utils/localDate';
 import { formatCurrency, parseCurrency } from '~/utils/masks';
 import { newId } from '~/utils/newId';
+import { addDays, daysBetween, addMonths, getLastRepeatDate, getRepeatDates, RepeatEvery } from '~/utils/repeat';
 
 import { AppointmentFormValues, AppointmentSchema } from './appointmentScreen.scheme';
+import { resolveSeries, SeriesTarget } from './resolveSeries';
 
 export interface AppointmentFormOptions {
   /** Agendamento em edição. */
@@ -40,6 +43,9 @@ export interface AppointmentFormOptions {
   requestId?: string;
 }
 
+/** Fim da repetição sugerido ao escolher repetir. */
+const SUGGESTED_MONTHS = 3;
+
 const EMPTY: AppointmentFormValues = {
   client: null,
   services: [],
@@ -47,6 +53,8 @@ const EMPTY: AppointmentFormValues = {
   date: null,
   time: null,
   total: null,
+  repeat: null,
+  repeatUntil: '',
   notes: '',
 };
 
@@ -75,6 +83,7 @@ const snapshotOf = (appointment?: Appointment): CustomSelectOption[] =>
 const toForm = (appointment?: Appointment): AppointmentFormValues =>
   appointment
     ? {
+        ...EMPTY,
         client: appointment.client_id ? { id: appointment.client_id, label: appointment.client_name } : null,
         services: snapshotOf(appointment),
         employee: appointment.employee_id ? { id: appointment.employee_id, label: appointment.employee_name } : null,
@@ -95,8 +104,8 @@ const toEmployeeOption = ({ id, name, avatar_url }: Employee): CustomSelectOptio
 export function useAppointmentViewModel({ appointment, initialDate, requestId }: AppointmentFormOptions = {}) {
   const methods = useAppForm({ schema: AppointmentSchema, mode: 'onSubmit', defaultValues: toForm(appointment) });
   const { watch, setValue, getValues, reset } = methods;
-  const [client, services, employee, date, time, total] = watch([
-    'client', 'services', 'employee', 'date', 'time', 'total',
+  const [client, services, employee, date, time, total, repeat, repeatUntil] = watch([
+    'client', 'services', 'employee', 'date', 'time', 'total', 'repeat', 'repeatUntil',
   ]);
   const clients = useClientStore((state) => state.clients);
   const storeServices = useServiceStore((state) => state.services);
@@ -113,6 +122,14 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
   const accepted = useRef<string[]>([]);
   // O mesmo em novas tentativas: se só a resposta se perdeu, o banco não duplica
   const draftId = useRef(appointment?.id ?? newId());
+  // Uma repetição nova e o id de cada agendamento depois do primeiro, pelo mesmo motivo
+  const draftSeries = useRef<{ id: string; others: string[]; mayBeSaved: boolean }>({
+    id: newId(), others: [], mayBeSaved: false,
+  });
+  const renewDraft = () => {
+    draftId.current = newId();
+    draftSeries.current = { id: newId(), others: [], mayBeSaved: false };
+  };
   useUnsavedGuard(Boolean(appointment) && methods.formState.isDirty && !isDone);
 
   // O cache pode estar vazio: ele é limpo ao sair ou trocar de conta
@@ -269,9 +286,10 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
 
   const explainError = (error: unknown) => {
     if (hasErrorCode(error, APPOINTMENT_ERROR.busy)) {
+      const busyDate = getBusyDate(error);
       showNotice(
         'Horário ocupado',
-        'Já há outro agendamento neste horário. Escolha outro, ou remarque ou cancele o que está nele.'
+        `Já há outro agendamento neste horário${busyDate ? ` em ${toBrDate(busyDate)}` : ''}. Escolha outro, ou remarque ou cancele o que está nele.`
       );
     } else if (hasErrorCode(error, APPOINTMENT_ERROR.employee)) {
       toast.error('Este profissional não está mais disponível para os serviços escolhidos.');
@@ -287,7 +305,7 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
       loadServices().catch(() => undefined);
     } else if (hasErrorCode(error, APPOINTMENT_ERROR.alreadySaved)) {
       // Só a resposta da tentativa anterior se perdeu. O formulário atual é outro agendamento
-      draftId.current = newId();
+      renewDraft();
       useAppointmentStore.getState().refresh();
       toast.error('A tentativa anterior já tinha sido salva. Confira na agenda antes de salvar este.');
     } else if (hasErrorCode(error, APPOINTMENT_ERROR.changed)) {
@@ -297,36 +315,142 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
     }
   };
 
+  /** Datas de uma repetição nova. */
+  const getNewTargets = (start: string, every: RepeatEvery, until: string): SeriesTarget[] =>
+    getRepeatDates({ start, every, until }).map((day, index) => {
+      const { others } = draftSeries.current;
+      if (index > 0) others[index - 1] ??= newId();
+      const id = index === 0 ? draftId.current : others[index - 1];
+      return { id, date: day, updatedAt: null, duration, isSameSlot: false };
+    });
+
+  /** Serviços mantidos usam a duração guardada em cada agendamento, como no banco. */
+  const durationOf = (item: Appointment): number =>
+    item.id === appointment?.id
+      ? duration
+      : services.reduce((minutes, service) => {
+          const kept = item.services.find(({ service_id }) => service_id === String(service.id));
+          const current = storeServices.find(({ id }) => id === service.id);
+          if (kept) return minutes + kept.duration_minutes;
+          return minutes + (current ? current.time_hours * 60 + current.time_minuts : minutesOf([service]));
+        }, 0);
+
+  /** O agendamento em edição e os próximos, que andam os mesmos dias. */
+  const getFollowingTargets = (current: Appointment, following: Appointment[], slot: { date: string; time: string }) => {
+    const days = daysBetween(current.appointment_date, slot.date);
+    const targets = [current, ...following].map((item): SeriesTarget => ({
+      id: item.id,
+      duration: durationOf(item),
+      date: addDays(item.appointment_date, days),
+      updatedAt: item.updated_at,
+      isSameSlot:
+        days === 0 && item.employee_id === employeeId && item.start_time === slot.time &&
+        item.end_time === fromMinutes(toMinutes(slot.time) + durationOf(item)),
+    }));
+    // Ao adiar, o último sai primeiro: um pode ir para o lugar do outro
+    return days > 0 ? targets.reverse() : targets;
+  };
+
+  /** Um agendamento só, a repetição nova ou este e os próximos. Nulo quando o dono desiste. */
+  const chooseTargets = async (form: AppointmentFormValues, slot: { date: string; time: string }) => {
+    if (!appointment) {
+      const until = toIsoDate(form.repeatUntil);
+      if (form.repeat && until) return { series: getNewTargets(slot.date, form.repeat, until) };
+      // Uma repetição pode ter sido gravada sem resposta. Só o envio em conjunto percebe as datas a mais
+      const { mayBeSaved } = draftSeries.current;
+      const single = { id: draftId.current, date: slot.date, updatedAt: null, duration, isSameSlot: false };
+      return { series: mayBeSaved ? [single] : [] };
+    }
+    const following = await appointmentService.fetchFollowing(appointment);
+    if (following.length === 0) return { series: [] };
+    const days = daysBetween(appointment.appointment_date, slot.date);
+    const moved = Math.abs(days) === 1 ? '1 dia' : `${Math.abs(days)} dias`;
+    const shift = days === 0 ? '' : ` A data de cada um ${days > 0 ? 'avança' : 'volta'} ${moved}.`;
+    const scope = await askChoice({
+      title: 'Mudar só este?',
+      message: `Esta repetição tem mais ${following.length} à frente. Se mudar todos, eles ficam com o mesmo cliente, horário, profissional, serviços, valor e nota.${shift}`,
+      options: [
+        { value: 'one', label: 'Só este' },
+        { value: 'all', label: 'Este e os próximos' },
+      ],
+    });
+    if (!scope) return null;
+    return { series: scope === 'all' ? getFollowingTargets(appointment, following, slot) : [] };
+  };
+
+  /** Datas gravadas. Vazio quando o dono desiste. */
+  const saveSeries = async (
+    targets: SeriesTarget[],
+    slot: { date: string; time: string; clientId: string; clientName: string },
+    values: Omit<AppointmentInput, 'id' | 'updatedAt' | 'date'>
+  ): Promise<string[]> => {
+    const account = getAccountVersion();
+    const chosen = await resolveSeries({
+      targets,
+      mainId: appointment?.id ?? null,
+      employeeId,
+      clientId: slot.clientId,
+      clientName: slot.clientName,
+      startTime: slot.time,
+      accepted: { date: slot.date, warnings: accepted.current },
+    });
+    if (!chosen || account !== getAccountVersion()) return [];
+    try {
+      await appointmentService.saveSeries({
+        ...values,
+        seriesId: appointment?.series_id ?? draftSeries.current.id,
+        mainId: appointment?.id ?? null,
+        items: chosen.map(({ id, date: day, updatedAt }) => ({ id, date: day, updatedAt })),
+      });
+    } catch (error) {
+      // Recusa do banco garante que nada foi gravado. Sem resposta, não dá para saber
+      const isRefused = Object.values(APPOINTMENT_ERROR).some((code) => hasErrorCode(error, code));
+      if (!isRefused) draftSeries.current.mayBeSaved = true;
+      throw error;
+    }
+    return chosen.map(({ date: day }) => day).sort();
+  };
+
   const save = async (form: AppointmentFormValues): Promise<void> => {
     if (!form.date || !form.time || !form.client) return;
     const account = getAccountVersion();
     const isSameAccount = () => account === getAccountVersion();
     const slot = { date: form.date, time: form.time, clientId: idOf(form.client), clientName: form.client.label };
     const adjusted = form.total === null ? null : parseCurrency(form.total);
+    const values = {
+      clientId: slot.clientId,
+      employeeId,
+      startTime: slot.time,
+      serviceIds: form.services.map(({ id }) => String(id)),
+      price: sum,
+      minutes: duration,
+      total: adjusted === sum ? null : adjusted,
+      notes: form.notes || null,
+    };
     try {
-      const isConfirmed = await confirmSlot(slot);
-      if (!isConfirmed || !isSameAccount()) return;
-      await appointmentService.save({
-        id: draftId.current,
-        updatedAt: appointment?.updated_at ?? null,
-        clientId: slot.clientId,
-        employeeId,
-        date: slot.date,
-        startTime: slot.time,
-        serviceIds: form.services.map(({ id }) => String(id)),
-        price: sum,
-        minutes: duration,
-        total: adjusted === sum ? null : adjusted,
-        notes: form.notes || null,
-      });
+      const targets = await chooseTargets(form, slot);
+      if (!targets || !isSameAccount()) return;
+      let dates = [slot.date];
+      if (targets.series.length > 0) {
+        dates = await saveSeries(targets.series, slot, values);
+        if (dates.length === 0) return;
+      } else {
+        const isConfirmed = await confirmSlot(slot);
+        if (!isConfirmed || !isSameAccount()) return;
+        await appointmentService.save({
+          ...values, id: draftId.current, updatedAt: appointment?.updated_at ?? null, date: slot.date,
+        });
+      }
       if (!isSameAccount()) return;
-      useAgendaStore.getState().selectDate(slot.date);
+      useAgendaStore.getState().selectDate(dates[0]);
       useAppointmentStore.getState().refresh();
-      toast.success(appointment ? 'Agendamento atualizado!' : 'Agendamento salvo!');
+      askForReminders({ isManual: false });
+      const action = appointment ? 'atualizado' : 'salvo';
+      toast.success(dates.length > 1 ? `${dates.length} agendamentos ${action}s!` : `Agendamento ${action}!`);
       if (appointment) setIsDone(true);
       else {
         accepted.current = [];
-        draftId.current = newId();
+        renewDraft();
         reset(EMPTY);
         router.navigate('/(private)/(tabs)/home');
       }
@@ -359,6 +483,10 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
     });
   };
 
+  const until = toIsoDate(repeatUntil);
+  const repeatDates =
+    repeat && date && until && until <= getLastRepeatDate(date) ? getRepeatDates({ start: date, every: repeat, until }) : [];
+
   return {
     methods,
     client,
@@ -387,6 +515,17 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
     setTotal: (text: string) => setValue('total', text, { shouldDirty: true }),
     useSum: () => setValue('total', null, { shouldDirty: true }),
     openDateTime,
+    repeat,
+    repeatSummary:
+      repeatDates.length > 1
+        ? `${repeatDates.length} atendimentos, o último em ${toBrDate(repeatDates[repeatDates.length - 1])}`
+        : null,
+    setRepeat: (every: RepeatEvery | null) => {
+      setValue('repeat', every, { shouldDirty: true });
+      if (every && !getValues('repeatUntil')) {
+        setValue('repeatUntil', toBrDate(addMonths(date ?? todayIso(), SUGGESTED_MONTHS)), { shouldDirty: true });
+      }
+    },
     handleNewClient,
     openNewService: () => openModal('SERVICE'),
     hasLoadError: hasTeamError || hasCompanyError,

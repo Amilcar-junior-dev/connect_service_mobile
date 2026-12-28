@@ -16,7 +16,10 @@ import { EditBookingScreen } from './editBooking.view';
 
 jest.mock('~/services/appointmentService', () => ({
   ...jest.requireActual('~/services/appointmentService'),
-  appointmentService: { fetchAppointment: jest.fn(), fetchAppointments: jest.fn(), changeStatus: jest.fn() },
+  appointmentService: {
+    fetchAppointment: jest.fn(), fetchAppointments: jest.fn(), changeStatus: jest.fn(),
+    fetchFollowing: jest.fn(), cancelMany: jest.fn(),
+  },
 }));
 
 const service = jest.mocked(appointmentService);
@@ -157,4 +160,38 @@ it('[TDD-13] abre a edição, que recusa quem já foi concluído', async () => {
   service.fetchAppointment.mockResolvedValue({ ...booking, status: 'completed' });
   await renderWithProviders(<EditBookingScreen appointmentId="a1" />);
   expect(await screen.findByText('Este agendamento não pode mais ser editado.')).toBeTruthy();
+});
+
+describe('repetição', () => {
+  const next = { ...booking, id: 'a2', series_id: 'r1', appointment_date: '2027-01-12', updated_at: 'v2' };
+
+  it('[TDD-24] cancelar este e os próximos', async () => {
+    service.fetchFollowing.mockResolvedValue([next]);
+    service.cancelMany.mockResolvedValue(undefined);
+    await open({ series_id: 'r1' });
+    expect(screen.getByText('Faz parte de uma repetição')).toBeTruthy();
+    await press('Cancelar agendamento');
+    await answerAlert('Voltar');
+    expect(service.cancelMany).not.toHaveBeenCalled();
+    await press('Cancelar agendamento');
+    await answerAlert('Este e os próximos');
+    expect(service.cancelMany.mock.calls[0][0].map(({ id }) => id)).toEqual(['a1', 'a2']);
+    expect(toastText()).toBe('2 agendamentos cancelados!');
+  });
+
+  it('[TDD-24] cancelar só este', async () => {
+    service.fetchFollowing.mockResolvedValue([next]);
+    await open({ series_id: 'r1' });
+    await press('Cancelar agendamento');
+    await answerAlert('Só este');
+    expect(service.cancelMany.mock.calls[0][0].map(({ id }) => id)).toEqual(['a1']);
+  });
+
+  it('[TDD-24] sem conseguir ver os próximos, não cancela', async () => {
+    service.fetchFollowing.mockRejectedValue(new Error('sem rede'));
+    await open({ series_id: 'r1' });
+    await press('Cancelar agendamento');
+    expect(service.cancelMany).not.toHaveBeenCalled();
+    expect(toastText()).toMatch(/Não foi possível/);
+  });
 });
