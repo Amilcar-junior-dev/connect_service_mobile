@@ -54,10 +54,13 @@ Este catálogo documenta os componentes de interface e padrões visuais já cria
 
 ### Agendamento: `AppointmentCard` e `FutureAppointments`
 - **Caminhos:** `~/components/appointmentCard/Appointment.view` e `~/components/futureAppointments/FutureAppointments.view`
-- O card abre os detalhes ao tocar. `FutureAppointments` lista os que impedem desativar ou excluir.
+- O card abre os detalhes ao tocar. `FutureAppointments` lista os que impedem desativar ou excluir, e os afetados por folga ou horário (`show` recebe o filtro).
 
 ### Pergunta em alerta: `askConfirmation`
-- **Caminho:** `~/utils/confirm`. Devolve `true` só se a pessoa confirmar.
+- **Caminho:** `~/utils/confirm`. Devolve `true` só se a pessoa confirmar. `askChoice` oferece até duas opções além de desistir.
+
+### Opção em linha: `Chip`
+- **Caminho:** `~/components/chip/Chip.view`. Uma opção selecionável entre poucas.
 
 ### Semana com expediente e intervalo: `WeekEditor`
 - **Caminho:** `~/screens/more/hours/WeekEditor.view`, com o rascunho de `useWeekDraft`

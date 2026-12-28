@@ -9,6 +9,7 @@ Fonte: `supabase/migrations/`. Este arquivo só explica a intenção.
 - `employee_services` só aceita profissional e serviço da mesma empresa. `employees` não pode ser apagada pelo app, só desativada; o banco mantém ao menos um ativo e um único dono por empresa.
 - `set_employee_services` roda com as permissões de quem chama; visitante não a executa.
 - `appointment_services` só aceita agendamento e serviço da mesma empresa. `appointments` e `clients` não podem ser apagadas pelo app. `save_appointment` roda com as permissões de quem chama.
+- `save_appointment_series` e `cancel_appointments` também rodam com as permissões de quem chama e gravam tudo ou nada.
 - Arquivos: ver `storage_buckets.md`.
 
 ## Teste

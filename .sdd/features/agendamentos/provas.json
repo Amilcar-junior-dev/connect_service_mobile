@@ -435,6 +435,130 @@
         "verificado": "Desenvolvedor respondeu \"Tudo passou\" ao reteste: isolamento.sql executado no Supabase, recusando o segundo agendamento no horário; a disputa simultânea foi testada pela IA no Postgres local (rodar.sh)",
         "resultado": "aprovado"
       }
+    ],
+    "AC22": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/repeat.test.ts",
+        "teste": "[TDD-22] toda semana e a cada 15 dias, até a data final"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/repeat.test.ts",
+        "teste": "[TDD-22] todo mês no dia 31 usa o último dia do mês e volta ao 31"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/repeat.test.ts",
+        "teste": "[TDD-22] nunca passa de 6 meses"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-22] recusa data final inválida, sem repetição ou depois de 6 meses"
+      }
+    ],
+    "AC23": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-23] mostra a data ocupada antes de gravar, e o dono pode desistir ou pular"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/appointmentService.test.ts",
+        "teste": "[TDD-23] a repetição vai inteira em uma operação"
+      }
+    ],
+    "AC24": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-24] este e os próximos andam os mesmos dias, do último para o primeiro"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-24] mudar só este não toca nos próximos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-24] cancelar este e os próximos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-24] cancelar só este"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-24] dois da repetição no mesmo dia: um precisa ser pulado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/appointmentService.test.ts",
+        "teste": "[TDD-24] os próximos são os em aberto depois deste, inclusive no mesmo dia"
+      }
+    ],
+    "AC25": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-25] horário reduzido lista quem ficou de fora, sem mexer neles"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/more.view.test.tsx",
+        "teste": "[TDD-25] folga lista quem cai nela, e excluir a folga tira a lista"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/employee/employee.view.test.tsx",
+        "teste": "[TDD-25] horário próprio lista quem ficou de fora"
+      }
+    ],
+    "AC26": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/syncReminders.test.ts",
+        "teste": "[TDD-26] avisa 15 minutos antes, só dos próximos em aberto"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/syncReminders.test.ts",
+        "teste": "[TDD-26] refaz os avisos quando a agenda muda"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/reminders/remindersSection.view.test.tsx",
+        "teste": "[TDD-26] pode ser desligado e ligado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/hooks/useReminders.test.ts",
+        "teste": "[TDD-26] sincroniza ao abrir e quando a agenda muda"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/hooks/useReminders.test.ts",
+        "teste": "[TDD-26] tocar no aviso abre o agendamento"
+      }
+    ],
+    "UC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-23] mostra a data ocupada antes de gravar, e o dono pode desistir ou pular"
+      }
+    ],
+    "ERR-AGE-06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/reminders/remindersSection.view.test.tsx",
+        "teste": "[TDD-26] permissão negada explica e abre os ajustes"
+      }
     ]
   }
 }

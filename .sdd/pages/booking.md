@@ -13,3 +13,4 @@
 
 ## 📜 Histórico de Atualizações
 - 24/12/2026 - Criação da tela.
+- 24/12/2026 - Cancelar só este ou este e os próximos da repetição.

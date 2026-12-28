@@ -1950,10 +1950,12 @@
     },
     {
      "t": "Rodar a mudança no Supabase e testar a entrega 1",
-     "q": "Você"
+     "q": "Você",
+     "f": true
     },
     {
-     "t": "Entrega 2: repetição, afetados e aviso no celular"
+     "t": "Entrega 2: repetição, afetados e aviso no celular",
+     "f": true
     },
     {
      "t": "Rodar a mudança no Supabase e testar a entrega 2",
@@ -1971,7 +1973,12 @@
      "q": "Você"
     },
     {
-     "t": "Escrever as regras"
+     "t": "Escrever as regras",
+     "f": true
+    },
+    {
+     "t": "Aprovar as regras",
+     "q": "Você"
     },
     {
      "t": "Programar, testar e revisar"

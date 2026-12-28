@@ -23,3 +23,4 @@
 ## 📜 Histórico de Atualizações
 - **2026-12-24**: Criação da tela.
 - 24/12/2026 - Trava de agenda futura ao desativar.
+- 24/12/2026 - Lista de afetados por folga ou horário próprio.
