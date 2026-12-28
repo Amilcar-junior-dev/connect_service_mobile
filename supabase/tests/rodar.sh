@@ -21,7 +21,7 @@ select md5(string_agg(t, '' order by t)) from (
     'booking_min_notice_minutes', 'booking_window_days', 'cancel_deadline_minutes'])::text from public.companies c
   union all select to_jsonb(c)::text from public.service_categories c union all select to_jsonb(s)::text from public.services s
   union all select (to_jsonb(e) - array['is_owner', 'all_services', 'working_hours'])::text from public.employees e where to_jsonb(e)->>'is_owner' is distinct from 'true' union all select to_jsonb(k)::text from public.clients k
-  union all select (to_jsonb(a) - array['original_price', 'allow_conflict', 'payment_method'])::text from public.appointments a union all select to_jsonb(o)::text from storage.objects o) x;
+  union all select (to_jsonb(a) - array['original_price', 'allow_conflict', 'payment_method', 'series_id'])::text from public.appointments a union all select to_jsonb(o)::text from storage.objects o) x;
 Q
 }
 
@@ -32,7 +32,7 @@ echo "1. Banco novo, migrations duas vezes"; migrar postgres; migrar postgres; i
 
 echo "2. Cópia da estrutura real"; sql atual < tests/banco_atual.sql; antes=$(contar atual)
 # Só as tabelas novas, com as regras de acesso antigas nas demais
-copiar atual antigo; sql antigo < migrations/20261223100000_configuracoes_empresa.sql; sql antigo < migrations/20261224100000_equipe.sql; sql antigo < migrations/20261225100000_agendamentos.sql; sql antigo < migrations/20261226100000_sem_encaixe.sql
+copiar atual antigo; sql antigo < migrations/20261223100000_configuracoes_empresa.sql; sql antigo < migrations/20261224100000_equipe.sql; sql antigo < migrations/20261225100000_agendamentos.sql; sql antigo < migrations/20261226100000_sem_encaixe.sql; sql antigo < migrations/20261227100000_repeticao.sql
 if saida=$(sql antigo < tests/isolamento.sql 2>&1); then echo "ERRO: o teste não percebeu as regras antigas"; exit 1; fi
 echo "$saida" | grep -q FALHOU || { echo "ERRO: falhou por outro motivo"; echo "$saida"; exit 1; }
 echo "Antes: $(echo "$saida" | grep -m1 FALHOU)"
@@ -145,6 +145,9 @@ FALHOU: serviço em agendamento de B|create policy q on public.appointment_servi
 FALHOU: visitante lê public.appointment_services|create policy q on public.appointment_services for select to anon using (true); grant select on public.appointment_services to anon;
 FALHOU: excluir agendamento|grant delete on public.appointments to authenticated;
 FALHOU: excluir cliente|grant delete on public.clients to authenticated;
+FALHOU: cancelar com versão antiga|do $q$ begin execute replace(pg_get_functiondef('public.cancel_appointments(uuid,uuid[],timestamptz[])'::regprocedure), 'and a.updated_at = seen.version', ''); end $q$;
+FALHOU: reenvio com menos datas|do $q$ begin execute replace(pg_get_functiondef('public.save_appointment_series(uuid,uuid,uuid[],date[],timestamptz[],uuid,uuid,uuid,time,uuid[],numeric,text,numeric,integer)'::regprocedure), 'p_main_id is null and exists', 'false and exists'); end $q$;
+FALHOU: repetição com data ocupada|do $q$ begin execute replace(pg_get_functiondef('public.save_appointment_series(uuid,uuid,uuid[],date[],timestamptz[],uuid,uuid,uuid,time,uuid[],numeric,text,numeric,integer)'::regprocedure), 'raise exception ''O horário está ocupado'' using errcode = ''AG001'', detail = p_dates[i]::text', 'continue'); end $q$;
 FALHOU: desativar o único profissional|drop trigger employees_keep_one_active on public.employees;
 Q
 echo "TUDO CERTO: $n quebras acusadas"

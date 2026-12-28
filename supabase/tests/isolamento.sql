@@ -49,7 +49,7 @@ end $$;
 
 -- Cada conta cria os próprios dados, como o app faz
 do $$
-declare c text; dono text; empresa text; bruno text; ana text; corte text; marcar text; versao text; extra uuid; marcado uuid;
+declare c text; dono text; empresa text; bruno text; ana text; corte text; marcar text; versao text; extra uuid; repetir text; mudar text; marcado uuid;
 begin
   execute 'set local role authenticated';
   foreach c in array array['a', 'b'] loop
@@ -120,6 +120,23 @@ begin
     execute format('update public.services set price = 89.90 where id = %L', corte);
     execute format('insert into public.employee_services (company_id, employee_id, service_id) values (%L, %L, %L)', empresa, bruno, extra);
     perform pg_temp.aceita('soma com centavos', format('select public.save_appointment(null, %L, %L, %L, current_date + 34, ''09:00'', array[%L, %L]::uuid[], null, null, false, null, 109.80000000000001, 40)', empresa, ana, bruno, corte, extra));
+    -- Repetição: grava tudo ou nada, muda e cancela em conjunto
+    repetir := format('select public.save_appointment_series(%L, null, array[%L, %L]::uuid[], array[current_date + 41, current_date + 48], array[null, null]::timestamptz[], %L, %L, %L, %%L, array[%L]::uuid[], null, null, 89.90, 30)', c || '0000000-0000-4000-8000-000000000020', c || '0000000-0000-4000-8000-000000000021', c || '0000000-0000-4000-8000-000000000022', empresa, ana, bruno, corte);
+    perform pg_temp.aceita('ocupar a segunda data', format('select public.save_appointment(null, %L, %L, %L, current_date + 48, ''09:00'', array[%L]::uuid[], null, null, false)', empresa, ana, bruno, corte));
+    perform pg_temp.recusa_regra('repetição com data ocupada', 'AG001', format(repetir, '09:00'));
+    perform pg_temp.recusa('repetição pela metade', format('select 1 from public.appointments where company_id = %L and appointment_date = current_date + 41', empresa));
+    perform pg_temp.aceita('repetição gravada', format(repetir, '10:00'));
+    perform pg_temp.aceita('repetir o envio da repetição', format(repetir, '10:00'));
+    perform pg_temp.recusa_regra('reenvio com menos datas', 'AG008', format('select public.save_appointment_series(%L, null, array[%L]::uuid[], array[current_date + 41], array[null]::timestamptz[], %L, %L, %L, ''10:00'', array[%L]::uuid[], null, null, 89.90, 30)', c || '0000000-0000-4000-8000-000000000020', c || '0000000-0000-4000-8000-000000000021', empresa, ana, bruno, corte));
+    perform pg_temp.aceita('repetição ligada pela série', format('select 1 from public.appointments where company_id = %L and series_id = %L having count(*) = 2', empresa, c || '0000000-0000-4000-8000-000000000020'));
+    versao := format('(select array_agg(updated_at order by appointment_date desc) from public.appointments where series_id = %L)', c || '0000000-0000-4000-8000-000000000020');
+    mudar := format('select public.save_appointment_series(%L, %L, array[%L, %L]::uuid[], array[current_date + 55, current_date + 48], %%s, %L, %L, %L, ''10:00'', array[%L]::uuid[], null, ''x'', 89.90, 30)', c || '0000000-0000-4000-8000-000000000020', c || '0000000-0000-4000-8000-000000000021', c || '0000000-0000-4000-8000-000000000022', c || '0000000-0000-4000-8000-000000000021', empresa, ana, bruno, corte);
+    perform pg_temp.recusa_regra('mudar repetição com versão antiga', 'AG004', format(mudar, 'array[now(), ''2020-01-01'']::timestamptz[]'));
+    perform pg_temp.aceita('adiar um para o lugar do outro', format(mudar, versao));
+    perform pg_temp.recusa_regra('cancelar com versão antiga', 'AG004', format('select public.cancel_appointments(%L, array[%L, %L]::uuid[], array[now(), ''2020-01-01'']::timestamptz[])', empresa, c || '0000000-0000-4000-8000-000000000022', c || '0000000-0000-4000-8000-000000000021'));
+    perform pg_temp.aceita('nenhum cancelado pela metade', format('select 1 from public.appointments where series_id = %L and status = ''confirmed'' having count(*) = 2', c || '0000000-0000-4000-8000-000000000020'));
+    perform pg_temp.aceita('cancelar este e os próximos', format('select public.cancel_appointments(%L, array[%L, %L]::uuid[], %s)', empresa, c || '0000000-0000-4000-8000-000000000022', c || '0000000-0000-4000-8000-000000000021', versao));
+    perform pg_temp.aceita('repetição cancelada', format('select 1 from public.appointments where series_id = %L and status = ''canceled'' having count(*) = 2', c || '0000000-0000-4000-8000-000000000020'));
     perform pg_temp.recusa_regra('situação inventada', '23514', format('update public.appointments set status = ''x'' where id = %L', marcado));
     perform pg_temp.recusa_regra('pagamento inventado', '23514', format('update public.appointments set payment_method = ''x'' where id = %L', marcado));
     perform pg_temp.recusa('excluir agendamento', 'delete from public.appointments');
@@ -171,6 +188,8 @@ begin
   perform pg_temp.recusa_regra('marcar com profissional de B', 'AG002', format('select public.save_appointment(null, %L, ''a0000000-0000-4000-8000-000000000006'', ''b0000000-0000-4000-8000-000000000005'', current_date + 40, ''09:00'', array[''a0000000-0000-4000-8000-000000000004'']::uuid[], null, null, false)', de_a));
   perform pg_temp.recusa('marcar para cliente de B', format('select public.save_appointment(null, %L, ''b0000000-0000-4000-8000-000000000006'', ''a0000000-0000-4000-8000-000000000005'', current_date + 40, ''09:00'', array[''a0000000-0000-4000-8000-000000000004'']::uuid[], null, null, false)', de_a));
   perform pg_temp.recusa_regra('editar agendamento de B', 'AG004', format('select public.save_appointment(''b0000000-0000-4000-8000-000000000007'', %L, ''a0000000-0000-4000-8000-000000000006'', ''a0000000-0000-4000-8000-000000000005'', current_date + 40, ''09:00'', array[''a0000000-0000-4000-8000-000000000004'']::uuid[], null, null, false, now())', de_a));
+  perform pg_temp.recusa_regra('cancelar agendamento de B', 'AG004', format('select public.cancel_appointments(%L, array[''b0000000-0000-4000-8000-000000000007'']::uuid[], array[now()])', de_b));
+  perform pg_temp.recusa_regra('mudar repetição de B', 'AG004', format('select public.save_appointment_series(gen_random_uuid(), null, array[''b0000000-0000-4000-8000-000000000007'']::uuid[], array[current_date + 60], array[now()], %L, ''a0000000-0000-4000-8000-000000000006'', ''a0000000-0000-4000-8000-000000000005'', ''09:00'', array[''a0000000-0000-4000-8000-000000000004'']::uuid[], null, null, 1, 1)', de_a));
   perform pg_temp.recusa('serviço em agendamento de B', format('insert into public.appointment_services (appointment_id, company_id, name, price, duration_minutes) values (''b0000000-0000-4000-8000-000000000007'', %L, ''x'', 1, 1)', de_a));
   perform pg_temp.recusa('ler empresa', format('select 1 from public.companies where id = %L', de_b));
   perform pg_temp.recusa('alterar empresa', format('update public.companies set company_name = ''x'' where id = %L', de_b));
@@ -216,6 +235,8 @@ begin
   perform pg_temp.recusa('visitante cria folga', format('insert into public.schedule_blocks (company_id, start_date, end_date) values (%L, ''2027-01-01'', ''2027-01-01'')', de_b));
   perform pg_temp.recusa('visitante vincula serviço', format('insert into public.employee_services (employee_id, service_id, company_id) values (''b0000000-0000-4000-8000-000000000005'', ''b0000000-0000-4000-8000-000000000004'', %L) on conflict do nothing', de_b));
   perform pg_temp.recusa('visitante escolhe serviços', 'select public.set_employee_services(''b0000000-0000-4000-8000-000000000005'', true, null)');
+  perform pg_temp.recusa('visitante cancela', format('select public.cancel_appointments(%L, array[gen_random_uuid()], array[now()])', de_b));
+  perform pg_temp.recusa('visitante repete', format('select public.save_appointment_series(gen_random_uuid(), null, array[gen_random_uuid()], array[current_date], array[null]::timestamptz[], %L, null, null, ''09:00'', array[]::uuid[], null, null, 1, 1)', de_b));
   perform pg_temp.recusa('visitante marca', format('select public.save_appointment(null, %L, null, null, current_date, ''09:00'', array[]::uuid[], null, null, false)', de_b));
   perform pg_temp.recusa('visitante envia imagem', format('insert into storage.objects (bucket_id, name) values (''company-assets'', %L)', de_b || '/x.jpg'));
 end $$;
