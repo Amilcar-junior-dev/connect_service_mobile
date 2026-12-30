@@ -1,6 +1,6 @@
 ---
 trigger:
-  path_match: "src/**/*"
+  path_match: "{src,web/src}/**/*"
 ---
 
 # Diretrizes de Arquitetura MVVM e Componentização (connect_service_mobile)
@@ -10,6 +10,11 @@ O projeto `connect_service_mobile` segue rigorosamente a arquitetura modular no 
 - **View (`*.view.tsx` ou `index.tsx` da feature):** Cuida **apenas** da renderização e estrutura visual com NativeWind/Tailwind. Não deve conter lógica de negócio, chamadas diretas de API/Supabase ou gerenciamento de estado complexo. Ela consome propriedades e callbacks do ViewModel.
 - **ViewModel (`use*ViewModel.ts`):** Custom hooks que gerenciam os estados, validação de formulários (react-hook-form + zod/yup), chamadas de serviços e lógica de negócio específica daquela tela/modal.
 - **Model (Services, Schemas e Types):** Estruturas de dados, contratos em `.scheme.ts`, cliente Supabase (`~/lib/supabase`), stores Zustand (`~/store/`) e TurboModules Nativos (`~/specs/`).
+
+**Vale para todo front-end do projeto**, não só para o app: o site em `web/` e qualquer outro que vier. Mudam as ferramentas (no site, React, CSS e Vitest no lugar de React Native, NativeWind e Jest), não a separação:
+- a View não chama service, não acessa armazenamento nem endereço do navegador e não decide regra;
+- toda tela com estado ou regra tem o seu ViewModel, testado sem renderizar a View;
+- só `src/services/` do projeto fala com o Supabase, e quem chama o service é o ViewModel.
 
 ## 2. Estrutura de Diretórios de Features
 ```

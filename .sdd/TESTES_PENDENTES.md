@@ -1,21 +1,52 @@
 # Testes pendentes do desenvolvedor
 
 > Fila única do que falta testar, na ordem. Cada módulo novo entra no fim. Depois do ok, a prova vai para `provas.json` e o item sai daqui.
+> Só marcar com a confirmação do desenvolvedor, item por item. Os números são os do roteiro enviado a ele em 29/12/2026.
 
-## 1. Agendamentos, entrega 2 (repetição, afetados e aviso no celular)
-Programada e revisada em 24/12/2026. Fecha AC23 a AC26, UC07 e ERR-AGE-06.
+## 1. Preparar
+- [x] 1 a 3. Migrations `20261227100000_repeticao.sql` e `20261228100000_pagina_agendamento.sql` aplicadas; `isolamento.sql` mostrou `ISOLAMENTO OK` em 29/12/2026
+- [ ] 4. No `.env`, `EXPO_PUBLIC_BOOKING_URL=http://localhost:5180`
+- [ ] 5 e 6. `yarn --cwd web install` e `yarn --cwd web dev`, com o terminal aberto
+- [ ] 7. Recompilar com `yarn ios`
 
-**Banco, nesta ordem, no SQL Editor:**
-- [ ] `supabase/migrations/20261227100000_repeticao.sql`, duas vezes. Antes disso, a agenda não atualiza no app novo.
-- [ ] `supabase/tests/isolamento.sql`, uma vez: precisa mostrar `ISOLAMENTO OK`. Se houver migration mais nova nesta fila, aplicar todas antes deste passo.
+Não rodar `supabase/tests/pagina.sql` no Supabase: ele troca o relógio do banco e só serve no teste local.
 
-**App:** o simulador iPhone 14 Pro recebeu a versão nova em 24/12/2026; nos outros aparelhos, recompilar com `yarn ios` ou `yarn android`.
-- [ ] Marcar toda semana, por um mês, e conferir na agenda
-- [ ] Repetir em horário ocupado em uma das datas: o app mostra a data e oferece pular ou trocar o horário
-- [ ] Remarcar com "Só este" e com "Este e os próximos"
-- [ ] Cancelar com "Este e os próximos"
-- [ ] Criar folga em dia com atendimento e ver a lista de afetados; repetir reduzindo o horário de um dia
-- [ ] Permitir os avisos, marcar para daqui a 20 minutos: o aviso chega 15 minutos antes, e tocar nele abre o agendamento
-- [ ] Desligar e ligar os avisos em "Mais"
-- [ ] Ver a repetição e os avisos nos temas claro e escuro
-- [ ] Android, se houver aparelho: conferir o ícone do aviso
+## 2. Agendamentos, entrega 2 (AC23 a AC26, UC07 e ERR-AGE-06)
+- [ ] 8. Marcar, editar e cancelar um atendimento comum
+- [ ] 9. Marcar toda semana, por um mês, e conferir na agenda
+- [x] 10a. Horário ocupado na primeira data: o app explica e pede para remarcar ou cancelar antes. Confirmado pelo desenvolvedor em 29/12/2026
+- [ ] 10b. Primeira data livre e uma das seguintes ocupada: ao salvar, o app mostra a data e oferece pular ou trocar o horário. Falta ele dizer se viu este caso e se concorda
+- [ ] 11. Remarcar com "Só este" e com "Este e os próximos"
+- [ ] 12. Cancelar com "Este e os próximos"
+- [ ] 13. Criar folga em dia com atendimento e ver os afetados; repetir reduzindo o horário de um dia
+- [ ] 14. Permitir os avisos e marcar para daqui a 20 minutos: o aviso chega 15 minutos antes, e tocar nele abre o agendamento
+- [ ] 15. Desligar e ligar os avisos em "Mais"
+
+## 3. Página: ligar e configurar
+- [ ] 16. "Mais" → Agendamento pelo link: começa desligada; conferir "Antes de divulgar" e os atalhos
+- [ ] 17. Ligar; compartilhar, copiar e abrir o link
+- [ ] 18. Mudar preços, campos, pergunta e formas de pagamento, salvar e conferir na página
+- [ ] 19. Em Serviços, copiar o link de um serviço e abrir: ele já vem marcado
+- [ ] 20. Desligar e recarregar: a página sai do ar. Ligar de novo
+
+## 4. Página: cliente e dono
+- [ ] 21. Reteste, com o app parado na Home. Marcar pela página: em até 1 minuto, sem tocar em nada, o sino mostra 1, e o atendimento aparece com "Pelo link"
+- [ ] 22. Abrir o aviso e os detalhes: observação, resposta e pagamento previsto; o número some
+- [ ] 23. Concluir: a forma prevista já vem marcada
+- [ ] 24. Marcar outro, copiar o link dele e cancelar em outra aba: "Cancelado pelo cliente"
+- [ ] 25. Desfazer esse cancelamento no app pede confirmação
+- [ ] 26. Marcar no app: o horário some da página para aquele profissional
+- [ ] 27. Ocupar pelo app o horário escolhido na página antes de confirmar: aparece "acabou de ser ocupado"
+- [ ] 28. Sair e entrar: os avisos continuam vistos
+
+## 5. Aparência
+- [ ] 29. Repetição, avisos, detalhes e seção do link nos temas claro e escuro
+- [ ] Seção do link com os dois blocos separados (ajuste pedido em 29/12/2026)
+- [ ] 30. Reteste: a rodinha não fica mais presa ao voltar para os avisos e para a Home; só aparece ao puxar (corrigido em 29/12/2026)
+- [ ] Novo Agendamento: data sem hora aparece em cinza, como os outros campos vazios (ajuste de 29/12/2026)
+
+## 6. Depois
+- [ ] Depois do passo 21, no Supabase: conferir se a conexão do visitante é informada (limite de pedidos) e medir a velocidade dos horários, com a consulta preparada pela IA
+- [ ] Com a página publicada, no iPhone (Safari): repetir o passo 27 e percorrer com leitor de tela (AC13)
+- [ ] VoiceOver no sino e na seção "Agendamento pelo link"
+- [ ] Android, se houver aparelho: ícone do aviso

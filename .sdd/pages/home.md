@@ -34,10 +34,18 @@
    - "Para concluir" lista atendimentos que terminaram e seguem em aberto.
    - O filtro por profissional aparece com mais de um ativo e vale também para o resumo.
    - `AgendaSummary`, no topo, mostra quantidade e valor previsto de dia, semana ou mês, e pode esconder valores.
-   - Atualiza ao voltar para o app, ao puxar a lista e depois de cada gravação. Sem internet, mostra a última agenda salva.
+   - Atualiza ao voltar para o app ou para a Home, a cada 1 minuto com ela aberta, ao puxar a lista e depois de cada gravação. A rodinha só aparece ao puxar. Sem internet, mostra a última agenda salva.
+
+---
+
+4. **Sino (28/12/2026):**
+   - Mostra quantos avisos da página ainda não foram vistos ("9+" acima de 9) e abre `booking-inbox`.
+   - Busca junto com a agenda.
 
 ---
 
 ## 📜 Histórico de Atualizações
+- 29/12/2026 - Busca a cada 1 minuto; rodinha só ao puxar.
+- 28/12/2026 - Sino dos avisos da página; o topo ganhou ViewModel próprio.
 - 24/12/2026 - Agenda do dia, resumo, filtro e atalho de agendamento.
 - **2026-08-23**: Mapeamento inicial da tela principal privada (Home/Dashboard).
