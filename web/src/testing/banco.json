@@ -1,0 +1,676 @@
+{
+    "book": {
+        "ok": true,
+        "already": false,
+        "booking": {
+            "end": "10:30",
+            "date": "2030-01-08",
+            "start": "10:00",
+            "total": 48.00,
+            "status": "active",
+            "company": {
+                "city": "São Paulo",
+                "name": "Navalha",
+                "slug": "navalha",
+                "about": "Corte e barba com hora marcada.",
+                "email": "contato@teste.local",
+                "phone": "1133334444",
+                "state": "SP",
+                "address": "Rua das Flores, 120",
+                "facebook": null,
+                "logo_url": null,
+                "zip_code": null,
+                "cover_url": null,
+                "instagram": "@navalha",
+                "primary_color": "#8f2d2a"
+            },
+            "employee": "Bruno",
+            "services": [
+                {
+                    "name": "Corte",
+                    "price": 48.00,
+                    "minutes": 30
+                }
+            ],
+            "can_cancel": true,
+            "cancel_until": "2030-01-08T08:00:00",
+            "payment_method": "pix"
+        }
+    },
+    "slots": {
+        "ok": true,
+        "days": [
+            {
+                "date": "2030-01-07",
+                "times": [
+                    "15:30",
+                    "16:00",
+                    "16:30",
+                    "17:00",
+                    "17:30"
+                ]
+            },
+            {
+                "date": "2030-01-08",
+                "times": [
+                    "09:00",
+                    "09:30",
+                    "10:00",
+                    "10:30",
+                    "11:00",
+                    "11:30",
+                    "13:00",
+                    "13:30",
+                    "14:00",
+                    "14:30",
+                    "15:00",
+                    "15:30",
+                    "16:00",
+                    "16:30",
+                    "17:00",
+                    "17:30"
+                ]
+            },
+            {
+                "date": "2030-01-09",
+                "times": [
+                    "09:00",
+                    "09:30",
+                    "10:00",
+                    "10:30",
+                    "11:00",
+                    "11:30",
+                    "13:00",
+                    "13:30",
+                    "14:00",
+                    "14:30",
+                    "15:00",
+                    "15:30",
+                    "16:00",
+                    "16:30",
+                    "17:00",
+                    "17:30"
+                ]
+            },
+            {
+                "date": "2030-01-10",
+                "times": [
+                    "09:00",
+                    "09:30",
+                    "10:00",
+                    "10:30",
+                    "11:00",
+                    "11:30",
+                    "13:00",
+                    "13:30",
+                    "14:00",
+                    "14:30",
+                    "15:00",
+                    "15:30",
+                    "16:00",
+                    "16:30",
+                    "17:00",
+                    "17:30"
+                ]
+            },
+            {
+                "date": "2030-01-11",
+                "times": [
+                    "09:00",
+                    "09:30",
+                    "10:00",
+                    "10:30",
+                    "11:00",
+                    "11:30",
+                    "13:00",
+                    "13:30",
+                    "14:00",
+                    "14:30",
+                    "15:00",
+                    "15:30",
+                    "16:00",
+                    "16:30",
+                    "17:00",
+                    "17:30"
+                ]
+            },
+            {
+                "date": "2030-01-12",
+                "times": [
+                    "09:00",
+                    "09:30",
+                    "10:00",
+                    "10:30",
+                    "11:00",
+                    "11:30",
+                    "13:00",
+                    "13:30",
+                    "14:00",
+                    "14:30",
+                    "15:00",
+                    "15:30",
+                    "16:00",
+                    "16:30",
+                    "17:00",
+                    "17:30"
+                ]
+            },
+            {
+                "date": "2030-01-14",
+                "times": [
+                    "09:00",
+                    "09:30",
+                    "10:00",
+                    "10:30",
+                    "11:00",
+                    "11:30",
+                    "13:00",
+                    "13:30",
+                    "14:00",
+                    "14:30",
+                    "15:00",
+                    "15:30",
+                    "16:00",
+                    "16:30",
+                    "17:00",
+                    "17:30"
+                ]
+            }
+        ]
+    },
+    "cancel": {
+        "ok": true,
+        "booking": {
+            "end": "10:30",
+            "date": "2030-01-08",
+            "start": "10:00",
+            "total": 48.00,
+            "status": "canceled",
+            "company": {
+                "city": "São Paulo",
+                "name": "Navalha",
+                "slug": "navalha",
+                "about": "Corte e barba com hora marcada.",
+                "email": "contato@teste.local",
+                "phone": "1133334444",
+                "state": "SP",
+                "address": "Rua das Flores, 120",
+                "facebook": null,
+                "logo_url": null,
+                "zip_code": null,
+                "cover_url": null,
+                "instagram": "@navalha",
+                "primary_color": "#8f2d2a"
+            },
+            "employee": "Bruno",
+            "services": [
+                {
+                    "name": "Corte",
+                    "price": 48.00,
+                    "minutes": 30
+                }
+            ],
+            "can_cancel": false,
+            "cancel_until": "2030-01-08T08:00:00",
+            "payment_method": "pix"
+        }
+    },
+    "booking": {
+        "ok": true,
+        "booking": {
+            "end": "10:30",
+            "date": "2030-01-08",
+            "start": "10:00",
+            "total": 48.00,
+            "status": "active",
+            "company": {
+                "city": "São Paulo",
+                "name": "Navalha",
+                "slug": "navalha",
+                "about": "Corte e barba com hora marcada.",
+                "email": "contato@teste.local",
+                "phone": "1133334444",
+                "state": "SP",
+                "address": "Rua das Flores, 120",
+                "facebook": null,
+                "logo_url": null,
+                "zip_code": null,
+                "cover_url": null,
+                "instagram": "@navalha",
+                "primary_color": "#8f2d2a"
+            },
+            "employee": "Bruno",
+            "services": [
+                {
+                    "name": "Corte",
+                    "price": 48.00,
+                    "minutes": 30
+                }
+            ],
+            "can_cancel": true,
+            "cancel_until": "2030-01-08T08:00:00",
+            "payment_method": "pix"
+        }
+    },
+    "company": {
+        "ok": true,
+        "rules": {
+            "email": "optional",
+            "notes": "optional",
+            "answer": "off",
+            "question": null,
+            "birth_date": "off",
+            "show_prices": true,
+            "window_days": 60,
+            "choose_employee": true,
+            "payment_methods": [
+                "pix",
+                "credit",
+                "cash"
+            ],
+            "min_notice_minutes": 60,
+            "cancel_deadline_minutes": 120
+        },
+        "today": "2030-01-07",
+        "company": {
+            "city": "São Paulo",
+            "name": "Navalha",
+            "slug": "navalha",
+            "about": "Corte e barba com hora marcada.",
+            "email": "contato@teste.local",
+            "phone": "1133334444",
+            "state": "SP",
+            "address": "Rua das Flores, 120",
+            "facebook": null,
+            "logo_url": null,
+            "zip_code": null,
+            "cover_url": null,
+            "instagram": "@navalha",
+            "primary_color": "#8f2d2a"
+        },
+        "services": [
+            {
+                "id": "c0000000-0000-4000-8000-000000000001",
+                "name": "Corte",
+                "price": 48.00,
+                "minutes": 30,
+                "category": "Cabelo",
+                "image_url": null,
+                "description": null
+            },
+            {
+                "id": "c0000000-0000-4000-8000-000000000002",
+                "name": "Barba",
+                "price": 38.00,
+                "minutes": 30,
+                "category": null,
+                "image_url": null,
+                "description": null
+            },
+            {
+                "id": "c0000000-0000-4000-8000-000000000003",
+                "name": "Coloração",
+                "price": 150.00,
+                "minutes": 90,
+                "category": null,
+                "image_url": null,
+                "description": null
+            }
+        ],
+        "employees": [
+            {
+                "id": "e0000000-0000-4000-8000-000000000001",
+                "name": "Bruno",
+                "services": [
+                    "c0000000-0000-4000-8000-000000000001",
+                    "c0000000-0000-4000-8000-000000000002"
+                ],
+                "image_url": null
+            },
+            {
+                "id": "e0000000-0000-4000-8000-000000000002",
+                "name": "Janaina",
+                "services": [
+                    "c0000000-0000-4000-8000-000000000001",
+                    "c0000000-0000-4000-8000-000000000003"
+                ],
+                "image_url": null
+            },
+            {
+                "id": "e0000000-0000-4000-8000-000000000003",
+                "name": "Caio",
+                "services": [
+                    "c0000000-0000-4000-8000-000000000001",
+                    "c0000000-0000-4000-8000-000000000002"
+                ],
+                "image_url": null
+            }
+        ]
+    },
+    "book_limit": {
+        "ok": false,
+        "reason": "limit"
+    },
+    "slots_none": {
+        "ok": true,
+        "days": [
+        ]
+    },
+    "book_fields": {
+        "ok": false,
+        "fields": [
+            "name",
+            "phone"
+        ],
+        "reason": "fields"
+    },
+    "book_already": {
+        "ok": true,
+        "already": true,
+        "booking": {
+            "end": "10:30",
+            "date": "2030-01-08",
+            "start": "10:00",
+            "total": 48.00,
+            "status": "active",
+            "company": {
+                "city": "São Paulo",
+                "name": "Navalha",
+                "slug": "navalha",
+                "about": "Corte e barba com hora marcada.",
+                "email": "contato@teste.local",
+                "phone": "1133334444",
+                "state": "SP",
+                "address": "Rua das Flores, 120",
+                "facebook": null,
+                "logo_url": null,
+                "zip_code": null,
+                "cover_url": null,
+                "instagram": "@navalha",
+                "primary_color": "#8f2d2a"
+            },
+            "employee": "Bruno",
+            "services": [
+                {
+                    "name": "Corte",
+                    "price": 48.00,
+                    "minutes": 30
+                }
+            ],
+            "can_cancel": true,
+            "cancel_until": "2030-01-08T08:00:00",
+            "payment_method": "pix"
+        }
+    },
+    "book_changed": {
+        "ok": false,
+        "price": 48.00,
+        "reason": "changed",
+        "minutes": 30
+    },
+    "book_invalid": {
+        "ok": false,
+        "reason": "invalid"
+    },
+    "booking_past": {
+        "ok": true,
+        "booking": {
+            "end": "10:30",
+            "date": "2030-01-08",
+            "start": "10:00",
+            "total": 48.00,
+            "status": "past",
+            "company": {
+                "city": "São Paulo",
+                "name": "Navalha",
+                "slug": "navalha",
+                "about": "Corte e barba com hora marcada.",
+                "email": "contato@teste.local",
+                "phone": "1133334444",
+                "state": "SP",
+                "address": "Rua das Flores, 120",
+                "facebook": null,
+                "logo_url": null,
+                "zip_code": null,
+                "cover_url": null,
+                "instagram": "@navalha",
+                "primary_color": "#8f2d2a"
+            },
+            "employee": "Bruno",
+            "services": [
+                {
+                    "name": "Corte",
+                    "price": 48.00,
+                    "minutes": 30
+                }
+            ],
+            "can_cancel": false,
+            "cancel_until": "2030-01-08T08:00:00",
+            "payment_method": "pix"
+        }
+    },
+    "cancel_closed": {
+        "ok": false,
+        "reason": "closed",
+        "booking": {
+            "end": "10:30",
+            "date": "2030-01-08",
+            "start": "10:00",
+            "total": 48.00,
+            "status": "past",
+            "company": {
+                "city": "São Paulo",
+                "name": "Navalha",
+                "slug": "navalha",
+                "about": "Corte e barba com hora marcada.",
+                "email": "contato@teste.local",
+                "phone": "1133334444",
+                "state": "SP",
+                "address": "Rua das Flores, 120",
+                "facebook": null,
+                "logo_url": null,
+                "zip_code": null,
+                "cover_url": null,
+                "instagram": "@navalha",
+                "primary_color": "#8f2d2a"
+            },
+            "employee": "Bruno",
+            "services": [
+                {
+                    "name": "Corte",
+                    "price": 48.00,
+                    "minutes": 30
+                }
+            ],
+            "can_cancel": false,
+            "cancel_until": "2030-01-08T08:00:00",
+            "payment_method": "pix"
+        }
+    },
+    "book_slot_taken": {
+        "ok": false,
+        "reason": "slot_taken"
+    },
+    "cancel_too_late": {
+        "ok": false,
+        "reason": "too_late",
+        "booking": {
+            "end": "10:30",
+            "date": "2030-01-08",
+            "start": "10:00",
+            "total": 48.00,
+            "status": "active",
+            "company": {
+                "city": "São Paulo",
+                "name": "Navalha",
+                "slug": "navalha",
+                "about": "Corte e barba com hora marcada.",
+                "email": "contato@teste.local",
+                "phone": "1133334444",
+                "state": "SP",
+                "address": "Rua das Flores, 120",
+                "facebook": null,
+                "logo_url": null,
+                "zip_code": null,
+                "cover_url": null,
+                "instagram": "@navalha",
+                "primary_color": "#8f2d2a"
+            },
+            "employee": "Bruno",
+            "services": [
+                {
+                    "name": "Corte",
+                    "price": 48.00,
+                    "minutes": 30
+                }
+            ],
+            "can_cancel": false,
+            "cancel_until": "2030-01-08T08:00:00",
+            "payment_method": "pix"
+        }
+    },
+    "booking_not_found": {
+        "ok": false,
+        "reason": "not_found"
+    },
+    "company_not_found": {
+        "ok": false,
+        "reason": "not_found"
+    },
+    "booking_after_deadline": {
+        "ok": true,
+        "booking": {
+            "end": "10:30",
+            "date": "2030-01-08",
+            "start": "10:00",
+            "total": 48.00,
+            "status": "active",
+            "company": {
+                "city": "São Paulo",
+                "name": "Navalha",
+                "slug": "navalha",
+                "about": "Corte e barba com hora marcada.",
+                "email": "contato@teste.local",
+                "phone": "1133334444",
+                "state": "SP",
+                "address": "Rua das Flores, 120",
+                "facebook": null,
+                "logo_url": null,
+                "zip_code": null,
+                "cover_url": null,
+                "instagram": "@navalha",
+                "primary_color": "#8f2d2a"
+            },
+            "employee": "Bruno",
+            "services": [
+                {
+                    "name": "Corte",
+                    "price": 48.00,
+                    "minutes": 30
+                }
+            ],
+            "can_cancel": false,
+            "cancel_until": "2030-01-08T08:00:00",
+            "payment_method": "pix"
+        }
+    },
+    "company_closed_options": {
+        "ok": true,
+        "rules": {
+            "email": "off",
+            "notes": "off",
+            "answer": "required",
+            "question": "Máquina ou tesoura?",
+            "birth_date": "required",
+            "show_prices": false,
+            "window_days": 60,
+            "choose_employee": false,
+            "payment_methods": [
+            ],
+            "min_notice_minutes": 60,
+            "cancel_deadline_minutes": 120
+        },
+        "today": "2030-01-07",
+        "company": {
+            "city": "São Paulo",
+            "name": "Navalha",
+            "slug": "navalha",
+            "about": "Corte e barba com hora marcada.",
+            "email": "contato@teste.local",
+            "phone": "1133334444",
+            "state": "SP",
+            "address": "Rua das Flores, 120",
+            "facebook": null,
+            "logo_url": null,
+            "zip_code": null,
+            "cover_url": null,
+            "instagram": "@navalha",
+            "primary_color": "#8f2d2a"
+        },
+        "services": [
+            {
+                "id": "c0000000-0000-4000-8000-000000000001",
+                "name": "Corte",
+                "price": null,
+                "minutes": 30,
+                "category": "Cabelo",
+                "image_url": null,
+                "description": null
+            },
+            {
+                "id": "c0000000-0000-4000-8000-000000000002",
+                "name": "Barba",
+                "price": null,
+                "minutes": 30,
+                "category": null,
+                "image_url": null,
+                "description": null
+            },
+            {
+                "id": "c0000000-0000-4000-8000-000000000003",
+                "name": "Coloração",
+                "price": null,
+                "minutes": 90,
+                "category": null,
+                "image_url": null,
+                "description": null
+            }
+        ],
+        "employees": [
+            {
+                "services": [
+                    "c0000000-0000-4000-8000-000000000001",
+                    "c0000000-0000-4000-8000-000000000002"
+                ]
+            },
+            {
+                "services": [
+                    "c0000000-0000-4000-8000-000000000001",
+                    "c0000000-0000-4000-8000-000000000003"
+                ]
+            },
+            {
+                "services": [
+                    "c0000000-0000-4000-8000-000000000001",
+                    "c0000000-0000-4000-8000-000000000002"
+                ]
+            }
+        ]
+    },
+    "book_service_unavailable": {
+        "ok": false,
+        "reason": "service_unavailable"
+    },
+    "book_employee_unavailable": {
+        "ok": false,
+        "reason": "employee_unavailable"
+    },
+    "slots_service_unavailable": {
+        "ok": false,
+        "reason": "service_unavailable"
+    },
+    "slots_employee_unavailable": {
+        "ok": false,
+        "reason": "employee_unavailable"
+    }
+}

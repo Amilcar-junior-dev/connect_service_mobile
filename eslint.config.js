@@ -31,6 +31,7 @@ module.exports = [
       'node_modules/**',
       '.expo/**',
       'dist/**',
+      'web/dist/**',
       'build/**',
       'ios/**',
       'android/**',
@@ -120,5 +121,10 @@ module.exports = [
         },
       ],
     },
+  },
+  {
+    // Site: os atalhos "~" e "@app" são outros, e o TypeScript de web/ já reprova import que não existe
+    files: ['web/**/*.{ts,tsx}'],
+    rules: { 'import/no-unresolved': 'off' },
   },
 ];

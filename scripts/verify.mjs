@@ -61,11 +61,16 @@ const count = (key, detail) => {
   found[key].details.push(detail);
 };
 
-function run(bin, params) {
+// Projetos do repositório: o app na raiz e o site em web/, cada um com as próprias dependências
+const WEB = 'web';
+const SOURCES = ['src', `${WEB}/src`];
+
+function run(bin, params, project = '.') {
   return new Promise((resolve) => {
-    const cli = path.join(ROOT, 'node_modules', bin);
+    const cwd = path.join(ROOT, project);
+    const cli = path.join(cwd, 'node_modules', bin);
     const child = spawn(process.execPath, [cli, ...params], {
-      cwd: ROOT,
+      cwd,
       env: { ...process.env, CI: '1', FORCE_COLOR: '0' },
     });
     let output = '';
@@ -82,10 +87,18 @@ async function checkTypes() {
   if (code !== 0) fail('TypeScript', tail(output));
 }
 
+// Site: os tipos e a geração final, em pasta temporária
+async function checkSite() {
+  const types = await run('typescript/bin/tsc', ['--noEmit'], WEB);
+  if (types.code !== 0) fail('Site', tail(types.output));
+  const build = await run('vite/bin/vite.js', ['build', '--outDir', path.join(tmp, 'site'), '--emptyOutDir'], WEB);
+  if (build.code !== 0) fail('Site', tail(build.output));
+}
+
 const WATCHED_WARNINGS = ['no-console', '@typescript-eslint/no-explicit-any', 'no-restricted-syntax'];
 async function checkLint() {
   const out = path.join(tmp, 'eslint.json');
-  const { output } = await run('eslint/bin/eslint.js', ['src', '--format', 'json', '--output-file', out]);
+  const { output } = await run('eslint/bin/eslint.js', [...SOURCES.filter(exists), '--format', 'json', '--output-file', out]);
   if (!fs.existsSync(out)) return fail('ESLint', `Não foi possível executar.\n${tail(output)}`);
   for (const result of JSON.parse(fs.readFileSync(out, 'utf8'))) {
     const file = path.relative(ROOT, result.filePath).split(path.sep).join('/');
@@ -98,10 +111,22 @@ async function checkLint() {
 }
 
 const passedTests = new Map(); // arquivo -> títulos que passaram
-async function checkTests() {
+async function checkAppTests() {
   const out = path.join(tmp, 'jest.json');
-  const { code, output } = await run('jest/bin/jest.js', ['--ci', '--silent', '--json', `--outputFile=${out}`]);
-  if (!fs.existsSync(out)) return fail('Testes', `Não foi possível executar.\n${tail(output)}`);
+  readTests({ name: 'app', out, ...(await run('jest/bin/jest.js', ['--ci', '--silent', '--json', `--outputFile=${out}`])) });
+}
+
+// No Vitest, teste sem verificação reprova pela opção requireAssertions
+async function checkSiteTests() {
+  const out = path.join(tmp, 'vitest.json');
+  const config = read(`${WEB}/vite.config.ts`);
+  if (!/requireAssertions:\s*true/.test(config)) fail('Testes', `${WEB}/vite.config.ts: requireAssertions precisa ficar ligado`);
+  readTests({ name: 'site', out, ...(await run('vitest/vitest.mjs', ['run', '--reporter=json', `--outputFile=${out}`], WEB)) });
+}
+
+function readTests({ name, out, code, output }) {
+  const before = failures.length;
+  if (!fs.existsSync(out)) return fail('Testes', `${name}: não foi possível executar.\n${tail(output)}`);
   const report = JSON.parse(fs.readFileSync(out, 'utf8'));
   const realRoot = fs.realpathSync(ROOT);
   for (const suite of report.testResults) {
@@ -109,7 +134,7 @@ async function checkTests() {
     passedTests.set(file, suite.assertionResults.filter((t) => t.status === 'passed').map((t) => t.title));
     for (const t of suite.assertionResults) if (t.status === 'failed') fail('Testes', `${file}: ${t.fullName}`);
     for (const t of suite.assertionResults) {
-      if (t.status === 'passed' && !t.numPassingAsserts) fail('Testes', `${file}: "${t.title}" não verifica nada`);
+      if (name === 'app' && t.status === 'passed' && !t.numPassingAsserts) fail('Testes', `${file}: "${t.title}" não verifica nada`);
     }
     // expect(true).toBe(true) conta como verificação, mas compara um valor com ele mesmo
     const source = fs.readFileSync(suite.name, 'utf8');
@@ -120,9 +145,9 @@ async function checkTests() {
       fail('Testes', `${file}: a suíte não executou`);
     }
   }
-  if (code !== 0 && !failures.some((f) => f.check === 'Testes')) fail('Testes', tail(output));
-  if (!report.numPassedTests) fail('Testes', 'Nenhum teste passou.');
-  notes.push(`${report.numPassedTests} testes passaram em ${report.numPassedTestSuites} suítes`);
+  if (code !== 0 && failures.length === before) fail('Testes', `${name}: ${tail(output)}`);
+  if (!report.numPassedTests) fail('Testes', `${name}: nenhum teste passou.`);
+  notes.push(`${name}: ${report.numPassedTests} testes passaram em ${report.testResults.length} arquivos`);
 }
 
 const DOCS = ['AGENTS.md', 'CLAUDE.md', ...walk('.agents'), ...walk('.sdd', ['.sdd/history'])].filter((f) => f.endsWith('.md'));
@@ -181,7 +206,7 @@ function checkMigrations() {
     [...sql.matchAll(/create\s+(?:table|(?:or\s+replace\s+)?view)\s+(?:if\s+not\s+exists\s+)?(?:"?public"?\.)?"?(\w+)"?/gi)].map((m) => m[1])
   );
   const used = new Map();
-  for (const file of walk('src').filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))) {
+  for (const file of SOURCES.flatMap((dir) => walk(dir)).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f))) {
     for (const m of read(file).matchAll(/(storage\s*)?\.from\(\s*['"`]([\w-]+)['"`]/g)) {
       if (!m[1] && !used.has(m[2])) used.set(m[2], file);
     }
@@ -228,14 +253,14 @@ function featureProblems(name) {
   for (const id of Object.keys(proofs)) if (!ids.includes(id)) problems.push(`${id}: prova para critério que não existe na spec`);
 
   // Relatórios só podem citar testes que existem
-  const tests = walk('src').filter((f) => /\.test\.tsx?$/.test(f));
+  const tests = SOURCES.flatMap((dir) => walk(dir)).filter((f) => /\.test\.tsx?$/.test(f));
   for (const doc of ['5.regression_audit.md', '6.walkthrough.md']) {
     if (!exists(`${dir}/${doc}`)) {
       problems.push(`${doc} não existe`);
       continue;
     }
     for (const cited of new Set(read(`${dir}/${doc}`).match(/[\w./()-]+\.test\.tsx?/g) ?? [])) {
-      const ok = cited.startsWith('src/') ? tests.includes(cited) : tests.some((t) => t.endsWith(`/${path.basename(cited)}`));
+      const ok = SOURCES.some((dir) => cited.startsWith(`${dir}/`)) ? tests.includes(cited) : tests.some((t) => t.endsWith(`/${path.basename(cited)}`));
       if (!ok) problems.push(`${doc} cita teste inexistente: ${cited}`);
     }
   }
@@ -305,6 +330,7 @@ function verifyCommit(ref) {
     console.log(`Commit ${sha.slice(0, 7)} é anterior ao verify; nada a verificar.`);
     return 0;
   }
+  const webModules = path.join('web', 'node_modules');
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'verify-commit-'));
   const dir = path.join(base, 'app');
   try {
@@ -314,10 +340,15 @@ function verifyCommit(ref) {
       return 1;
     }
     fs.symlinkSync(path.join(ROOT, 'node_modules'), path.join(dir, 'node_modules'));
+    // Commits anteriores ao site não têm a pasta web/
+    if (fs.existsSync(path.join(dir, webModules, '..')) && fs.existsSync(path.join(ROOT, webModules))) {
+      fs.symlinkSync(path.join(ROOT, webModules), path.join(dir, webModules));
+    }
     const rest = args.filter((a, i) => a !== '--commit' && args[i - 1] !== '--commit');
     return spawnSync(process.execPath, [path.join(dir, 'scripts/verify.mjs'), ...rest], { cwd: dir, stdio: 'inherit' }).status ?? 1;
   } finally {
     fs.rmSync(path.join(dir, 'node_modules'), { force: true });
+    fs.rmSync(path.join(dir, webModules), { force: true });
     git('worktree', 'remove', '--force', dir);
     fs.rmSync(base, { recursive: true, force: true });
   }
@@ -328,9 +359,13 @@ if (!exists('node_modules')) {
   console.error('Dependências não instaladas. Rode "yarn install".');
   process.exit(2);
 }
+if (!exists(`${WEB}/node_modules`)) {
+  console.error('Dependências do site não instaladas. Rode "yarn --cwd web install".');
+  process.exit(2);
+}
 const baseline = fs.existsSync(BASELINE) ? JSON.parse(fs.readFileSync(BASELINE, 'utf8')) : { featuresLegadas: [], legado: {} };
 if (!fs.existsSync(BASELINE) && !updateBaseline) fail('Legado', 'scripts/verify-baseline.json não existe');
-await Promise.all([checkTypes(), checkLint(), checkTests()]);
+await Promise.all([checkTypes(), checkLint(), checkAppTests(), checkSite(), checkSiteTests()]);
 checkLinks();
 checkSkills();
 checkRulePaths();
@@ -338,7 +373,7 @@ checkMigrations();
 checkFeatures(baseline.featuresLegadas ?? []);
 applyBaseline(baseline);
 
-const checks = ['TypeScript', 'ESLint', 'Testes', 'Documentos', 'Banco', 'Provas', 'Legado'];
+const checks = ['TypeScript', 'ESLint', 'Testes', 'Site', 'Documentos', 'Banco', 'Provas', 'Legado'];
 for (const check of checks) {
   const items = failures.filter((f) => f.check === check);
   if (check === 'Legado' && !items.length) continue;
