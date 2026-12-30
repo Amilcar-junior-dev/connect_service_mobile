@@ -1,5 +1,8 @@
-import { MoreScreen } from "~/screens/more/more.view";
+import { useLocalSearchParams } from 'expo-router';
+
+import { MoreScreen } from '~/screens/more/more.view';
 
 export default function MoreTab() {
-  return <MoreScreen />;
+  const { section, request } = useLocalSearchParams<{ section?: string; request?: string }>();
+  return <MoreScreen section={section === 'link' ? section : undefined} request={request} />;
 }

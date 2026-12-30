@@ -8,8 +8,19 @@ import { useCompanyStore } from '~/store/useCompanyStore';
 
 export type SectionKey = 'dados' | 'horarios' | 'folgas' | 'link' | 'equipe' | 'avisos' | 'sair';
 
-export function useMoreScreenViewModel() {
+export interface MoreScreenProps {
+  /** Seção pedida pelo atalho de outra tela. */
+  section?: SectionKey;
+  /** Muda a cada toque no atalho: a aba continua montada. */
+  request?: string;
+}
+
+export function useMoreScreenViewModel({ section, request }: MoreScreenProps = {}) {
   const [openSection, setOpenSection] = useState<SectionKey | null>(null);
+
+  useEffect(() => {
+    if (section) setOpenSection(section);
+  }, [section, request]);
 
   const email = useAuthStore((state) => state.user?.email);
   const company = useCompanyStore((state) => state.company);
@@ -42,6 +53,7 @@ export function useMoreScreenViewModel() {
 
   return {
     openSection,
+    showSection: setOpenSection,
     toggleSection: (key: SectionKey) => setOpenSection((current) => (current === key ? null : key)),
     company,
     hasLoadError,

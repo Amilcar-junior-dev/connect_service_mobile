@@ -54,6 +54,25 @@ export function summarize(appointments: Appointment[], { from, to }: { from: str
 export const isOverdue = ({ status, appointment_date, end_time }: Appointment, now: dayjs.Dayjs): boolean =>
   isOpenStatus(status) && `${appointment_date} ${end_time}` <= now.format(`${ISO} HH:mm`);
 
+/** Ex.: "5 de janeiro, 15:10", no horário do aparelho. */
+export const describeMoment = (moment: string): string => dayjs(moment).locale('pt-br').format('D [de] MMMM, HH:mm');
+
+/** Ex.: "Ter, 5 jan" */
+export const describeShortDate = (date: string): string => {
+  const text = dayjs(date).locale('pt-br').format('ddd, D MMM');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+};
+
+/** Ex.: "há 5 min". O relógio do aparelho pode estar atrás do banco: nunca fica negativo. */
+export function timeAgo(moment: string, now: dayjs.Dayjs): string {
+  const minutes = now.diff(moment, 'minute');
+  if (minutes < 1) return 'agora';
+  if (minutes < 60) return `há ${minutes} min`;
+  if (minutes < 24 * 60) return `há ${Math.floor(minutes / 60)} h`;
+  const days = now.startOf('day').diff(dayjs(moment).startOf('day'), 'day');
+  return days === 1 ? 'ontem' : `há ${days} dias`;
+}
+
 /** Ex.: "Terça-feira, 5 de janeiro" */
 export const describeDate = (date: string): string => {
   const text = dayjs(date).locale('pt-br').format('dddd, D [de] MMMM');

@@ -36,8 +36,11 @@ jest.mock('expo-router', () => ({
     push: jest.fn(),
     navigate: jest.fn(),
     replace: jest.fn(),
+    dismissTo: jest.fn(),
     back: jest.fn(),
   },
+  // Nos testes, a tela renderizada está sempre em foco
+  useFocusEffect: (effect) => jest.requireActual('react').useEffect(effect, [effect]),
   useNavigation: () => ({ setOptions: jest.fn(), addListener: jest.fn(() => jest.fn()), dispatch: jest.fn() }),
 }));
 
