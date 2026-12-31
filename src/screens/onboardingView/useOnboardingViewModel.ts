@@ -1,12 +1,15 @@
-import { useState, useCallback, useMemo } from 'react';
+import { useState, useCallback, useMemo, useRef } from 'react';
 import { Alert } from 'react-native';
 import { router } from 'expo-router';
 import type { WeekHours } from '~/models/company.model';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { companyService, SlugUnavailableError } from '~/services/companyService';
+import { checkAccount, openAccount } from '~/store/accountEntry';
 import { getAccountVersion } from '~/store/accountVersion';
+import { useAuthStore } from '~/store/useAuthStore';
 import { useCompanyStore } from '~/store/useCompanyStore';
 import { toast } from '~/store/useToastStore';
+import { askChoice } from '~/utils/confirm';
 import { copyToOtherDays, setTime, validateWeek } from '~/utils/workingHours';
 
 export const PRESET_SPECIALIZATIONS = [
@@ -25,6 +28,8 @@ export const PRESET_SPECIALIZATIONS = [
 export function useOnboardingViewModel() {
   const store = useOnboardingStore();
   const [isLoading, setIsLoading] = useState(false);
+  /** Houve um envio sem resposta: se a empresa aparecer pronta, ainda pode faltar a foto. */
+  const wasSent = useRef(false);
   const [isFetchingCep, setIsFetchingCep] = useState(false);
   const [isFinishedSuccess, setIsFinishedSuccess] = useState(false);
 
@@ -187,10 +192,21 @@ export function useOnboardingViewModel() {
     };
 
     try {
-      const company = await companyService.createCompany(payload);
+      // Outro aparelho pode ter concluído: gravar de novo desfaria o que já foi configurado
+      const status = await checkAccount();
+      if (!status) return;
+      const isReady = status.destination === 'home';
+      if (status.destination === 'deletion' || (isReady && !wasSent.current)) {
+        openAccount(status);
+        return;
+      }
+
+      wasSent.current = true;
+      // Empresa pronta nunca é regravada, nem quando a repetição é deste aparelho
+      const company = isReady ? status.company : await companyService.createCompany(payload);
       useCompanyStore.getState().setCompany(company);
 
-      if (avatarBase64) {
+      if (avatarBase64 && !(isReady && company.avatar_url)) {
         try {
           const url = await companyService.uploadProfilePhoto({ companyId: company.id, base64: avatarBase64 });
           useCompanyStore.getState().setCompany({ ...company, avatar_url: url });
@@ -207,12 +223,14 @@ export function useOnboardingViewModel() {
       // Atualiza o progresso para 100% apenas após o sucesso!
       setIsFinishedSuccess(true);
 
-      Alert.alert('Sucesso!', 'Seu perfil e horário de atendimento foram salvos!');
+      if (isReady) Alert.alert('Conta já concluída', 'Vale o que já estava salvo. Confira nome, endereço e horários em "Mais".');
+      else Alert.alert('Sucesso!', 'Seu perfil e horário de atendimento foram salvos!');
       router.replace('/(private)/(tabs)/home');
     } catch (error) {
       if (account !== getAccountVersion()) return;
       store.setStep4Data({ operatingHours });
       if (error instanceof SlugUnavailableError) {
+        wasSent.current = false;
         Alert.alert('Nome já usado', 'Volte e mude o nome do espaço: já existem outros com esse nome.');
         return;
       }
@@ -238,6 +256,20 @@ export function useOnboardingViewModel() {
     hoursErrors,
     store,
   ]);
+
+  const handleLeave = useCallback(async () => {
+    const choice = await askChoice({
+      title: 'Sair da configuração?',
+      message: 'Você pode entrar de novo e terminar depois.',
+      options: [
+        { value: 'leave', label: 'Sair' },
+        { value: 'delete', label: 'Excluir minha conta', isDestructive: true },
+      ],
+    });
+    // Sem sessão, a entrada leva ao login
+    if (choice === 'leave') useAuthStore.getState().logout();
+    if (choice === 'delete') router.push('/delete-account');
+  }, []);
 
   return {
     currentStep: store.currentStep,
@@ -280,5 +312,6 @@ export function useOnboardingViewModel() {
     handleStep3Next,
     handlePrevStep,
     handleFinishOnboarding,
+    handleLeave,
   };
 }

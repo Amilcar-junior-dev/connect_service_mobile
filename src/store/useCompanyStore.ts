@@ -46,7 +46,10 @@ export const useCompanyStore = create<CompanyState>()(
         revision += 1;
         set({ company, isFresh: true, isLoading: false, hasLoadError: false });
       },
-      clearCompany: () => set({ company: null, isFresh: false, isLoading: false, hasLoadError: false }),
+      clearCompany: () => {
+        revision += 1;
+        set({ company: null, isFresh: false, isLoading: false, hasLoadError: false });
+      },
     }),
     {
       name: 'company-storage',

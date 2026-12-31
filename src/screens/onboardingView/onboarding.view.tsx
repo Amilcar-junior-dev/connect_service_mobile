@@ -76,12 +76,15 @@ export function OnboardingView() {
               <View className="w-6" />
             )}
 
-            {/* Botão Ajuda (Oculto na UI conforme solicitação) */}
-            {false && (
-              <TouchableOpacity activeOpacity={0.7}>
-                <Text className="text-sm font-robotoMedium text-action">Ajuda</Text>
-              </TouchableOpacity>
-            )}
+            <TouchableOpacity
+              onPress={vm.handleLeave}
+              disabled={vm.isLoading}
+              accessibilityRole="button"
+              activeOpacity={0.7}
+              className={`p-2 -mr-2`}
+            >
+              <Text className={`text-sm font-robotoMedium text-action`}>Sair</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Barra de Progresso Fina */}

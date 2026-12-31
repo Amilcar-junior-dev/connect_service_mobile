@@ -1,9 +1,11 @@
 import { Redirect, Stack } from 'expo-router';
+import { useAccountCheck } from '~/hooks/useAccountCheck';
 import { useReminders } from '~/hooks/useReminders';
 import { useAuthStore } from '~/store/useAuthStore';
 
 /** Só existe com a conta aberta. */
-function Reminders() {
+function AccountTasks() {
+  useAccountCheck();
   useReminders();
   return null;
 }
@@ -19,7 +21,7 @@ export default function PrivateLayout() {
   return (
     <>
       <Stack screenOptions={{ headerShown: false }} />
-      <Reminders />
+      <AccountTasks />
     </>
   );
 }

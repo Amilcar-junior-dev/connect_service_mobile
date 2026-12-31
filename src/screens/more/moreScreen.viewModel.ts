@@ -59,5 +59,6 @@ export function useMoreScreenViewModel({ section, request }: MoreScreenProps = {
     hasLoadError,
     fetchCompany,
     handleLogout,
+    openDeleteAccount: () => router.push('/delete-account'),
   };
 }

@@ -1,12 +1,5 @@
-import { Redirect } from 'expo-router';
-import { useAuthStore } from '~/store/useAuthStore';
+import { AccountEntryScreen } from '~/screens/accountEntry/accountEntry.view';
 
-export default function RootLayout() {
-  const token = useAuthStore((state) => state.token);
-
-  if (token) {
-    return <Redirect href="/(private)/(tabs)/home" />;
-  }
-
-  return <Redirect href="/login" />;
+export default function EntryRoute() {
+  return <AccountEntryScreen />;
 }

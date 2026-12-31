@@ -124,6 +124,17 @@ describe('useAuthStore', () => {
       expect(useAuthStore.getState().isSigningOut).toBe(false);
     });
 
+    it('[TDD-08] saída de todos os aparelhos espera mais, para não derrubar quem entrar depois', async () => {
+      revoke.mockReturnValue(new Promise(() => {}));
+      const leaving = useAuthStore.getState().logout({ everywhere: true });
+      expect(revoke).toHaveBeenCalledWith('token-a', 'global');
+      await jest.advanceTimersByTimeAsync(19900);
+      expect(useAuthStore.getState().isSigningOut).toBe(true);
+      await jest.advanceTimersByTimeAsync(200);
+      await leaving;
+      expect(useAuthStore.getState().isSigningOut).toBe(false);
+    });
+
     it('[TDD-08] conclui a saída sem internet', async () => {
       revoke.mockRejectedValue(new Error('sem rede'));
       await useAuthStore.getState().logout();
@@ -213,8 +224,10 @@ describe('useAuthStore', () => {
     });
 
     it('[TDD-25] apaga os dados da conta anterior quando outra conta entra', () => {
+      useAuthStore.setState({ purgeAt: '2027-01-30T12:00:00Z' });
       __triggerAuthStateChange('SIGNED_IN', sessionOf('b@example.com'));
       expect(stored()).toEqual([0, 0]);
+      expect(useAuthStore.getState().purgeAt).toBeNull();
     });
 
     it('[TDD-25] mantém os dados quando a mesma conta renova a sessão', () => {

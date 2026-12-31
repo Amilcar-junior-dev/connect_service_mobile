@@ -9,7 +9,7 @@ import useLoginViewModel from './useLoginViewModel';
 import { Logo } from '~/components/logo/Logo.view';
 import Eye from '~/assets/svg/Eye.svg';
 import CloseEye from '~/assets/svg/CloseEye.svg';
-import GoogleLogo from '~/assets/svg/GoogleLogo.svg';
+// import GoogleLogo from '~/assets/svg/GoogleLogo.svg';
 import { FormScrollContainer } from '~/components/formScroll/FormScrollContainer';
 import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
 
@@ -102,6 +102,7 @@ export const LoginView: React.FC<ReturnType<typeof useLoginViewModel>> = ({
                 <Text className={`text-base font-robotoBold text-action font-bold`}>Criar conta</Text>
               </TouchableOpacity>
 
+              {/* Em espera: entrar com Google e Apple fica para depois (P05, 31/12/2026)
               <View className={`flex-row items-center my-6`}>
                 <View className={`flex-1 h-[1px] bg-stone/20`}></View>
                 <Text className={`mx-4 text-xs font-robotoMedium text-muted`}>OU</Text>
@@ -110,7 +111,7 @@ export const LoginView: React.FC<ReturnType<typeof useLoginViewModel>> = ({
 
               <TouchableOpacity
                 onPress={() => {
-                  console.log('Google Auth pressed');
+                  // Abrir a entrada com Google
                 }}
                 className={`w-full bg-accent h-12 rounded-xl flex-row items-center justify-center gap-x-2`}
                 disabled={isLoading}
@@ -119,6 +120,7 @@ export const LoginView: React.FC<ReturnType<typeof useLoginViewModel>> = ({
                 <GoogleLogo width={18} height={18} />
                 <Text className={`text-base font-robotoBold text-onAccent font-bold`}>Entrar com o Google</Text>
               </TouchableOpacity>
+              */}
 
             </View>
           </FormProvider>
