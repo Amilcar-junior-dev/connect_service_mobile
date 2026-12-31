@@ -23,6 +23,7 @@
 - [x] Fase 1: base comum (`AGENTS.md`, regras unificadas, versionamento)
 - [x] Fase 2: `verify` e pre-push funcionando localmente; GitHub Actions criado, ainda não executado no GitHub
 - [x] Fase 3: skills em `.agents/skills/` (com links em `.claude/skills/`), três trilhas e `yarn review:pack`; reconhecidas pelo Claude; falta testar no Codex
+- [x] Skill `publicar`: PR, `verify` do GitHub e merge feitos pela IA, com uma ordem para a `Developer` e outra para a `main` (31/12/2026)
 - [ ] Fase 4: prova real com Clientes, em Claude e Codex
 
 ## Módulos
