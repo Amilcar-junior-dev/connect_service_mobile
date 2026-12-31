@@ -14,7 +14,7 @@ App de gestão para barbearias, salões e autônomos: Expo 54, React Native 0.81
 - Responda sempre em português do Brasil.
 - Com a flag `-NM` no pedido, apenas explique. Não modifique nada.
 - Antes de uma mudança complexa, apresente o plano e espere a aprovação do desenvolvedor.
-- Não faça commit, push nem merge sem pedido do desenvolvedor. O commit aciona um hook local que envia dados ao Notion e ao Gemini.
+- Não faça commit, push nem merge sem pedido do desenvolvedor. "Pode publicar" autoriza até o merge na `Developer`; a `main` exige outra ordem (skill `publicar`). O commit aciona um hook local que envia dados ao Notion e ao Gemini.
 - Nunca exponha chaves ou o conteúdo do `.env`.
 - Preserve mudanças pendentes que não são da sua tarefa.
 
@@ -71,6 +71,7 @@ yarn verify --feature <nome>   # ao concluir uma feature: exige prova de todos o
 | Iniciar uma tarefa | `.agents/skills/kickoff/SKILL.md` |
 | Construir uma feature | `.agents/skills/build-feature/SKILL.md` |
 | Revisar código | `.agents/skills/review-code/SKILL.md` |
+| Publicar na `Developer` e na `main` | `.agents/skills/publicar/SKILL.md` |
 | Encerrar uma sessão | `.agents/skills/handoff/SKILL.md` |
 | Registrar uma decisão | `.agents/skills/create-adr/SKILL.md` |
 | Papéis dos agentes | `.agents/subagents/` |
@@ -78,6 +79,6 @@ yarn verify --feature <nome>   # ao concluir uma feature: exige prova de todos o
 | Banco e regras de acesso | `.sdd/database/` |
 | Decisões técnicas | `.sdd/decisions/` |
 
-Quando o desenvolvedor escrever `/build-feature`, `/review-code`, `/handoff` ou `/create-adr`, siga a skill correspondente em `.agents/skills/`, mesmo que sua ferramenta não a carregue sozinha.
+Quando o desenvolvedor escrever `/build-feature`, `/review-code`, `/handoff`, `/publicar` ou `/create-adr`, siga a skill correspondente em `.agents/skills/`, mesmo que sua ferramenta não a carregue sozinha.
 
 `.sdd/history/` é só consulta: não siga regras de lá. Se duas regras se contradisserem, vale este arquivo; avise o desenvolvedor.

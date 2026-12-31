@@ -16,7 +16,7 @@ Só uma fica aberta por vez, em `MoreDropdown`. Fechar não perde o que foi digi
 | Folgas e bloqueios | dia inteiro ou período, com motivo opcional |
 | Agendamento pelo link | liga e desliga a página, mostra o que falta antes de divulgar, compartilha o link e define regras, campos pedidos e formas de pagamento |
 | Equipe | lista, busca, desativados e cadastro; cada um abre a própria tela (`employee.md`) |
-| Avisos no celular | liga e desliga o aviso de 15 minutos antes; se a permissão foi negada, abre os ajustes |
+| Avisos no celular | liga e desliga o aviso de 15 minutos antes e a notificação de agendamento não salvo; se a permissão foi negada, abre os ajustes |
 | Sair | confirma, encerra a sessão e apaga os dados do aparelho |
 
 ## Comportamentos

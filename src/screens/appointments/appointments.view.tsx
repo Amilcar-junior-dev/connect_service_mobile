@@ -41,7 +41,7 @@ export default function ApointmentScreen(props: AppointmentFormOptions) {
       <View style={[vars]} className={`flex-1 bg-surface pl-4 pr-4`}>
         <SafeAreaView className={`flex-1`} edges={['top']}>
           <View className={`w-full flex-row items-center py-2`}>
-            <View className={`w-8`}>
+            <View className={`w-16`}>
               {vm.isEditing && (
                 <TouchableOpacity
                   onPress={vm.goBack}
@@ -56,7 +56,20 @@ export default function ApointmentScreen(props: AppointmentFormOptions) {
             <Text className={`flex-1 text-center text-lg font-semibold text-ink`}>
               {vm.isEditing ? 'Editar Agendamento' : 'Novo Agendamento'}
             </Text>
-            <View className={`w-8`} />
+            <View className={`w-16 items-end`}>
+              {vm.hasDraft && (
+                <TouchableOpacity
+                  onPress={() => {
+                    vm.askToClear();
+                  }}
+                  disabled={vm.isSaving}
+                  accessibilityRole="button"
+                  hitSlop={12}
+                >
+                  <Text className={`text-action text-sm font-robotoBold`}>Limpar</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
 
           <ScrollView

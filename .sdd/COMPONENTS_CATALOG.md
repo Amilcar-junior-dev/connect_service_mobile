@@ -59,6 +59,13 @@ Este catálogo documenta os componentes de interface e padrões visuais já cria
 ### Pergunta em alerta: `askConfirmation`
 - **Caminho:** `~/utils/confirm`. Devolve `true` só se a pessoa confirmar. `askChoice` oferece até duas opções além de desistir.
 
+### Agenda da Home: `DayAgenda`, `AgendaFilterBar` e `ModalAgendaFilter`
+- **Caminhos:** `~/components/dayAgenda/DayAgenda.view`, `~/components/agendaFilter/AgendaFilterBar.view` e `~/components/modals/modalAgendaFilter/ModalAgendaFilter.view`
+- Um dia que abre com seus agendamentos; o botão de filtro com as etiquetas ativas; a janela de filtros, aberta com `openModal('FILTER')`. Os três leem `useAgendaList`.
+
+### Conteúdo que abre animado: `Collapse`
+- **Caminho:** `~/components/collapse/Collapse.view`. Recebe `isOpen` e anima a altura. Sem título próprio, diferente do `MoreDropdown`.
+
 ### Opção em linha: `Chip`
 - **Caminho:** `~/components/chip/Chip.view`. Uma opção selecionável entre poucas.
 

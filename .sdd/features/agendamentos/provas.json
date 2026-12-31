@@ -215,7 +215,7 @@
       {
         "tipo": "teste",
         "arquivo": "src/components/calendar/agenda.view.test.tsx",
-        "teste": "[TDD-14] mostra só o dia tocado e marca os dias com atendimento"
+        "teste": "[TDD-14] mostra os agendamentos do dia tocado e marca os dias com atendimento"
       },
       {
         "tipo": "manual",

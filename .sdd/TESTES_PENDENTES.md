@@ -45,7 +45,20 @@ Não rodar `supabase/tests/pagina.sql` no Supabase: ele troca o relógio do banc
 - [ ] 30. Reteste: a rodinha não fica mais presa ao voltar para os avisos e para a Home; só aparece ao puxar (corrigido em 29/12/2026)
 - [ ] Novo Agendamento: data sem hora aparece em cinza, como os outros campos vazios (ajuste de 29/12/2026)
 
-## 6. Depois
+## 6. Melhorias da agenda (`melhorias-agenda`)
+Não há migration. Basta abrir o app na branch `feat/melhorias-agenda`. **Tudo passou em 31/12/2026.**
+- [x] 31. Home: tocar em um dia com atendimentos. Ele aparece aberto; os seguintes, até domingo, fechados. Abrir outro dia não fecha o primeiro
+- [x] 32. "Ver próxima semana" acrescenta dias, e o "+" de um deles abre o formulário com aquela data
+- [x] 33. Olho ao lado do sino: esconde os valores do resumo, dos dias, dos cards e de "Para concluir". Fechar e abrir o app: continua escondido
+- [x] 34. Filtro: escolher um profissional, uma situação e "Pelo link"; tirar um pela etiqueta; limpar. Com 6 ou mais profissionais, a busca aparece
+- [x] 35. Novo agendamento: escolher cliente e serviço, fechar o app por completo e reabrir. Tudo continua preenchido
+- [x] 36. "Limpar": cancelar mantém; confirmar esvazia
+- [x] 37. Com algo preenchido, tocar no "+" de um dia: testar Continuar e Começar outro
+- [x] 38. Preencher, ir para Clientes e esperar 10 minutos com o app aberto: aparece o alerta do app, uma vez, e tocar abre o formulário
+- [x] 39. Preencher, bloquear o celular e esperar 10 minutos: aparece a notificação, sem nome de cliente. Ao voltar ao app, o alerta não se repete
+- [x] 40. Home, janela de filtros e alerta nos temas claro e escuro
+
+## 7. Depois
 - [ ] Depois do passo 21, no Supabase: conferir se a conexão do visitante é informada (limite de pedidos) e medir a velocidade dos horários, com a consulta preparada pela IA
 - [ ] Com a página publicada, no iPhone (Safari): repetir o passo 27 e percorrer com leitor de tela (AC13)
 - [ ] VoiceOver no sino e na seção "Agendamento pelo link"

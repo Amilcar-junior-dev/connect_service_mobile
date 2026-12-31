@@ -9,8 +9,9 @@ import Animated, {
   withTiming 
 } from 'react-native-reanimated';
 
-import Plus from '~/assets/svg/Plus.svg';
+import { AgendaFilterBar } from '~/components/agendaFilter/AgendaFilterBar.view';
 import { AppointmentCard } from '~/components/appointmentCard/Appointment.view';
+import { DayAgenda } from '~/components/dayAgenda/DayAgenda.view';
 import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
 import { useTabBar } from '~/contexts/TabBarContext';
 import { useActiveTheme } from '~/hooks/colorScheme';
@@ -90,30 +91,6 @@ export function ExpandableCalendarScreen() {
                       onRetry={vm.load}
                     />
                   )}
-                  {vm.employees.length > 0 && (
-                    <ScrollView horizontal showsHorizontalScrollIndicator={false} className={`mt-3`}>
-                      {[{ id: null, name: 'Todos' }, ...vm.employees].map(({ id, name }) => {
-                        const isSelected = vm.employeeId === id;
-                        return (
-                          <TouchableOpacity
-                            key={id ?? 'todos'}
-                            onPress={() => vm.selectEmployee(id)}
-                            accessibilityRole="button"
-                            accessibilityLabel={`Filtrar: ${name}`}
-                            accessibilityState={{ selected: isSelected }}
-                            className={cn(
-                              `px-3 py-2 mr-2 rounded-full border`,
-                              isSelected ? `bg-action border-action` : `bg-surface border-stone`
-                            )}
-                          >
-                            <Text className={cn(`text-sm font-robotoMedium`, isSelected ? `text-onAction` : `text-ink`)}>
-                              {name}
-                            </Text>
-                          </TouchableOpacity>
-                        );
-                      })}
-                    </ScrollView>
-                  )}
                   {vm.overdue.length > 0 && (
                     <View className={`mt-3 p-3 rounded-xl border border-warning bg-surface`}>
                       <TouchableOpacity
@@ -143,37 +120,39 @@ export function ExpandableCalendarScreen() {
                       )}
                     </View>
                   )}
-                  <View className={`flex-row items-center mt-4`}>
-                    <View className={`flex-1`}>
-                      <Text className={`text-ink text-base font-robotoBold`}>{vm.title}</Text>
-                      {vm.hasData && <Text className={`text-ink text-sm font-robotoRegular`}>{vm.dayTotal}</Text>}
+                  <AgendaFilterBar />
+                  {vm.hasData && vm.hasNoMatch && (
+                    <View className={`items-center mt-6`}>
+                      <Text className={`text-ink text-sm font-robotoRegular`}>{vm.emptyMessage}</Text>
+                      <TouchableOpacity onPress={vm.clearFilters} accessibilityRole="button" className={`p-3`}>
+                        <Text className={`text-action text-sm font-robotoBold`}>Limpar filtros</Text>
+                      </TouchableOpacity>
                     </View>
-                    <TouchableOpacity
-                      onPress={vm.addAppointment}
-                      accessibilityRole="button"
-                      accessibilityLabel="Novo agendamento neste dia"
-                      hitSlop={8}
-                      className={`w-9 h-9 rounded-full bg-action items-center justify-center`}
-                    >
-                      <Plus height={14} width={14} color={colors.onAction} />
-                    </TouchableOpacity>
-                  </View>
-                  {!vm.hasData && vm.isLoading && !vm.hasLoadError && (
+                  )}
+                  {vm.hasData &&
+                    !vm.hasNoMatch &&
+                    vm.days.map(({ date, title, summary, isOpen, appointments, toggle, add }) => (
+                      <DayAgenda
+                        key={date}
+                        title={title}
+                        summary={summary}
+                        isOpen={isOpen}
+                        appointments={appointments}
+                        emptyMessage={vm.emptyMessage}
+                        showEmployee={vm.showEmployee}
+                        isValueHidden={vm.isValueHidden}
+                        onToggle={toggle}
+                        onAdd={add}
+                      />
+                    ))}
+                  {vm.isLoadingMore && !vm.hasLoadError && (
                     <ActivityIndicator accessibilityLabel="Carregando agenda" color={colors.ink} className={`mt-6`} />
                   )}
-                  {vm.hasData && vm.dayAppointments.length === 0 && (
-                    <Text className={`text-ink text-sm font-robotoRegular text-center mt-6`}>
-                      Nenhum agendamento neste dia.
-                    </Text>
+                  {vm.hasData && vm.canShowMore && (
+                    <TouchableOpacity onPress={vm.showNextWeek} accessibilityRole="button" className={`self-center p-4`}>
+                      <Text className={`text-action text-sm font-robotoBold`}>Ver próxima semana</Text>
+                    </TouchableOpacity>
                   )}
-                  {vm.dayAppointments.map((item) => (
-                    <AppointmentCard
-                      key={item.id}
-                      appointment={item}
-                      showEmployee={vm.showEmployee}
-                      isValueHidden={vm.isValueHidden}
-                    />
-                  ))}
                 </AnimatedGHScrollView>
               </View> 
           </CalendarProvider>
