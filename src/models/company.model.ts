@@ -65,6 +65,9 @@ export interface CompanyProfile {
 export interface Company extends CompanyProfile, BookingRules, Partial<PageSettings & PageStatus> {
   id: string;
   operating_hours: unknown;
+  first_name?: string | null;
+  last_name?: string | null;
+  onboarding_completed?: boolean | null;
 }
 
 export interface ScheduleBlock {

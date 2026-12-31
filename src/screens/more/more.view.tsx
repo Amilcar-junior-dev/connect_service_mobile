@@ -4,6 +4,7 @@ import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import Exit from '~/assets/svg/Exit.svg';
+import Trash from '~/assets/svg/Trash.svg';
 import { FormScrollContainer } from '~/components/formScroll/FormScrollContainer';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
 import { RetryMessage } from '~/components/retryMessage/RetryMessage.view';
@@ -78,6 +79,18 @@ export function MoreScreen(props: MoreScreenProps) {
                 </TouchableOpacity>
               </View>
             </MoreDropdown>
+
+            <TouchableOpacity
+              onPress={vm.openDeleteAccount}
+              accessibilityRole="button"
+              activeOpacity={0.7}
+              className={`w-full flex-row items-center py-2 px-3`}
+            >
+              <View className={`mr-3 w-6 items-center justify-center`}>
+                <Trash color={colors.danger} width={22} height={22} />
+              </View>
+              <Text className={`text-danger text-base font-robotoRegular flex-1`}>Excluir conta</Text>
+            </TouchableOpacity>
           </View>
 
           {/* Espaço para a barra de abas */}

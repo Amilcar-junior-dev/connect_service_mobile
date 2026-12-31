@@ -43,6 +43,23 @@ describe('cores', () => {
     expect(users).toEqual(['tabBar.view.tsx']);
   });
 
+  it('[TDD-01] nenhuma tela usa classe de cor que não existe', () => {
+    // O NativeWind ignora em silêncio a classe desconhecida, e o texto fica preto
+    const notColors = /^(xs|sm|base|lg|xl|left|center|right|t|b|l|r|x|y|solid|dashed|dotted|transparent|white|black)$/;
+    const old = ['Button.tsx: primaryBlue', 'CardService.view.tsx: bold', 'ModalNewService.view.tsx: md'];
+    const unknown = files(path.join(__dirname, '..'))
+      .filter((file) => file.endsWith('.tsx') && !file.includes('.test.'))
+      .flatMap((file) => {
+        const source = fs.readFileSync(file, 'utf8');
+        const names = source.matchAll(/(?<=[\s`'":])(?:text|bg|border)-([a-zA-Z]+(?:-[a-zA-Z]+)*)(?=[\s`'"/])/g);
+        return [...names]
+          .map(([, name]) => name.replace(/^[tblrxy]-/, ''))
+          .filter((name) => !notColors.test(name) && !(name in Theme.light.colors))
+          .map((name) => `${path.basename(file)}: ${name}`);
+      });
+    expect(unknown.filter((item) => !old.includes(item))).toEqual([]);
+  });
+
   it('[TDD-25] nenhuma tela fixa fundo branco', () => {
     const fixed = files(path.join(__dirname, '..'))
       .filter((file) => file.endsWith('.view.tsx'))

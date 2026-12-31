@@ -5,18 +5,18 @@
 
 ## Agora
 
-- **Trabalho atual:** Conta, branch `feat/conta` (criada e vazia); falta escrever os artefatos.
-- **Melhorias da agenda:** programadas, aprovadas pelos revisores e testadas pelo desenvolvedor em 31/12/2026, na branch `feat/melhorias-agenda`; falta o PR para `Developer`.
+- **Trabalho atual:** Conta, entrega 1 (entrada certa e exclusão com 30 dias), branch `feat/conta`: programada em 31/12/2026, na branch. Migration aplicada e app testado pelo desenvolvedor em 31/12/2026. Falta publicar a função `limpar-contas` (AC16). Passo a passo em `.sdd/features/conta/publicar-limpeza.md`.
+- **Melhorias da agenda:** programadas, aprovadas pelos revisores e testadas pelo desenvolvedor em 31/12/2026, na `Developer` e na `main`.
 - **Página de agendamento:** banco, site e app programados, revisados e na `main`; migrations aplicadas em 29/12/2026. Em teste pelo desenvolvedor; site não publicado.
 - **Agendamentos, entrega 2:** na `main`, com migration aplicada em 29/12/2026; em teste pelo desenvolvedor.
-- **Git:** tudo até a página de agendamento está na `Developer` e na `main`.
+- **Git:** tudo até as melhorias da agenda está na `Developer` e na `main`.
 - **Base da V1:** concluída, revisada e testada pelo desenvolvedor.
 - **Configurações e horários:** concluído; migration aplicada e app testado pelo desenvolvedor em 24/12/2026.
 - **Equipe:** migration aplicada e app testado pelo desenvolvedor em 24/12/2026.
 - **Testes do desenvolvedor:** em andamento, na ordem de `.sdd/TESTES_PENDENTES.md`. Só o banco (passos 1 a 3) está confirmado.
 - **Etapa 2 (site):** aprovada e programada em `web/` em 28/12/2026, sem publicação. Conferida no navegador com Postgres local e aprovada pelos revisores técnico (2ª rodada) e de QA (3ª rodada). Na hospedagem: reprovar a geração do site sem o endereço do banco.
 - **Etapa 3 (app):** programada em 28/12/2026, aprovada pelos revisores técnico e de QA na 2ª rodada. Conferida no simulador com servidor falso, nunca com o banco real. Observação da QA: a Home mostra o indicador de atualização a cada volta; ver no aparelho se incomoda.
-- **Próximo passo:** PR das melhorias da agenda; depois, artefatos de Conta. Em paralelo, o desenvolvedor informa, da página de agendamento e da entrega 2, o que passou e o que falhou; corrigir as falhas e só então registrar as provas. Commit e push só com pedido dele. Para publicar a página, falta o domínio. Critérios só de banco seguem sem prova em `provas.json`, porque o `verify` não aceita teste de banco.
+- **Próximo passo:** o desenvolvedor publica a função `limpar-contas`; depois, o módulo Planos. Google e Apple em espera por decisão do desenvolvedor em 31/12/2026, com o botão fora da tela; o código por e-mail espera domínio e serviço de e-mail. Em paralelo, o desenvolvedor informa, da página de agendamento e da entrega 2, o que passou e o que falhou; corrigir as falhas e só então registrar as provas. Commit e push só com pedido dele. Para publicar a página, falta o domínio. Critérios só de banco seguem sem prova em `provas.json`, porque o `verify` não aceita teste de banco.
 
 ## Harness
 
@@ -52,13 +52,12 @@ Reprovado em 22/12/2026 por dois revisores independentes, com 16 bloqueantes; o 
 ## Pendências gerais
 
 - [ ] Expediente com hora fora de faixa (ex.: 99) já gravado no banco é aceito pelo app e pela página; corrigir os dois juntos (`readWeekHours` e `page_range`)
-- [ ] Exclusão de conta (`conta-v1`) precisa apagar a pasta de imagens da empresa; senão outra conta pode assumi-la
 - [ ] Fotos de clientes abrem para quem tiver o endereço exato; avaliar bucket privado antes do lançamento
 - [x] Serviços: gravação entre contas corrigida e aprovada na revisão (AC15 de `services-crud`)
 - [ ] Serviços: dá para fechar a janela durante o salvamento, e mudanças feitas nesse intervalo são ignoradas (mesmos casos de V01 e W01 em Clientes)
 - [ ] Serviços: criar `provas.json`; a feature ainda é tolerada como legado
-- [ ] Quem tem a conta criada, mas não concluiu a configuração inicial, reabre o app direto na Home (`src/app/index.tsx`); tratar na spec de Conta
-- [ ] Biometria consta como pronta em `SYSTEM_OVERVIEW.md`, `COMPONENTS_CATALOG.md` e `business-rules/auth.md`, mas o código não está no projeto; restou só a permissão no Android
+- [ ] Classes de estilo que não existem em `Button.tsx`, `CardService.view.tsx` e `ModalNewService.view.tsx` (toleradas em `colors.test.ts`)
+- [ ] Conferir no painel do Supabase se a confirmação de e-mail está desligada: ligada, cadastrar um e-mail existente não mostra "já cadastrado"
 - [ ] Legado tolerado pelo `verify` em `scripts/verify-baseline.json`: 132 problemas (só pode diminuir)
 - [ ] `package-lock.json` está quebrado (`npm ci` falha) e sobra ao lado do `yarn.lock`; o CI usa Yarn. Avaliar remover
 - [ ] `.env` está versionado; avaliar retirar do Git

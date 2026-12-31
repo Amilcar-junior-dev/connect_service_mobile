@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useAppForm } from '~/hooks/useAppForm';
 import { RegisterFormData, registerScheme } from './register.scheme';
 import { supabase } from '~/lib/supabase';
+import { closeStackedScreens } from '~/store/accountEntry';
 import { useAuthStore } from '~/store/useAuthStore';
 import { toast } from '~/store/useToastStore';
 import { mapSupabaseAuthError } from '~/utils/errorMapper';
@@ -48,7 +49,8 @@ export default function useRegisterViewModel() {
 
       if (data.session) {
         toast.success('Cadastro realizado com sucesso!', { title: 'Boas-vindas!' });
-        router.push('/onboarding');
+        closeStackedScreens();
+        router.replace('/onboarding');
       } else {
         toast.info(
           'Cadastro realizado! Por favor, confirme seu e-mail pelo link enviado para sua caixa de entrada.',

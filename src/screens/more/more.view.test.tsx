@@ -2,6 +2,7 @@ import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Alert, AlertButton } from 'react-native';
 
 import * as ImagePicker from 'expo-image-picker';
+import { router } from 'expo-router';
 
 import { ITEM_HEIGHT } from '~/components/inputs/timeSelect/timeSelectDropdown.scheme';
 import { Company, ScheduleBlock } from '~/models/company.model';
@@ -717,4 +718,11 @@ it('[TDD-31] sair explica o que fica e o que se perde', async () => {
   expect(message).toContain('Agendamentos, equipe, serviços e clientes continuam salvos');
   // Nada mais se perde ao sair
   expect(message).not.toMatch(/apagad/);
+});
+
+it('[TDD-06] "Excluir conta" abre a tela de exclusão mesmo sem a empresa carregada', async () => {
+  service.getCompanyByOwner.mockRejectedValue(new Error('sem rede'));
+  await renderWithProviders(<MoreScreen />);
+  await fireEvent.press(screen.getByText('Excluir conta'));
+  expect(router.push).toHaveBeenCalledWith('/delete-account');
 });
