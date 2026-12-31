@@ -12,7 +12,7 @@ const PERIODS: { key: AgendaPeriod; label: string }[] = [
 
 /** Quantidade e valor previsto do período do dia tocado, com o mesmo filtro da agenda. */
 export function useAgendaSummaryViewModel() {
-  const { selectedDate, employeeId, period, isValueHidden, setPeriod, toggleValue } = useAgendaStore();
+  const { selectedDate, employeeId, period, isValueHidden, setPeriod } = useAgendaStore();
   const appointments = useAppointmentStore((state) => state.months[selectedDate.slice(0, 7)]);
   const hasLoadError = useAppointmentStore((state) => state.hasLoadError);
   const active = useEmployeeStore((state) => state.employees).filter((employee) => employee.active);
@@ -31,7 +31,5 @@ export function useAgendaSummaryViewModel() {
     count: summary ? String(summary.count) : null,
     value: summary ? (isValueHidden ? '•••••' : formatMoney(summary.total)) : null,
     emptyMessage: hasLoadError ? 'Não foi possível carregar o resumo.' : 'Carregando o resumo...',
-    isValueHidden,
-    toggleValue,
   };
 }

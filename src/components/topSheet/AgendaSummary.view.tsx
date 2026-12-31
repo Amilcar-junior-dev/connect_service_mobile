@@ -2,15 +2,11 @@ import React from 'react';
 
 import { Text, TouchableOpacity, View } from 'react-native';
 
-import CloseEye from '~/assets/svg/CloseEye.svg';
-import Eye from '~/assets/svg/Eye.svg';
-import { useActiveTheme } from '~/hooks/colorScheme';
 import { cn } from '~/utils/cx';
 
 import { useAgendaSummaryViewModel } from './agendaSummary.viewModel';
 
 export function AgendaSummary() {
-  const { colors } = useActiveTheme();
   const vm = useAgendaSummaryViewModel();
 
   return (
@@ -47,18 +43,6 @@ export function AgendaSummary() {
             <Text className={`text-xs text-muted font-robotoRegular`}>Valor previsto</Text>
             <Text className={`text-lg text-ink font-robotoBold`}>{vm.value}</Text>
           </View>
-          <TouchableOpacity
-            onPress={vm.toggleValue}
-            accessibilityRole="button"
-            accessibilityLabel={vm.isValueHidden ? 'Mostrar valores' : 'Esconder valores'}
-            hitSlop={12}
-          >
-            {vm.isValueHidden ? (
-              <CloseEye color={colors.ink} width={22} height={22} />
-            ) : (
-              <Eye color={colors.ink} width={22} height={22} />
-            )}
-          </TouchableOpacity>
         </View>
       )}
     </View>

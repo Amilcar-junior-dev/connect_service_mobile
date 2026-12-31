@@ -17,6 +17,7 @@ jest.mock('~/services/appointmentService', () => ({ appointmentService: { fetchA
 const fetchAll = jest.mocked(appointmentService.fetchAppointments);
 const schedule = jest.mocked(Notifications.scheduleNotificationAsync);
 const cancelAll = jest.mocked(Notifications.cancelAllScheduledNotificationsAsync);
+const cancelOne = jest.mocked(Notifications.cancelScheduledNotificationAsync);
 const allow = (granted: boolean, canAskAgain = true) =>
   jest.mocked(Notifications.getPermissionsAsync).mockResolvedValue({ granted, canAskAgain } as never);
 
@@ -55,9 +56,14 @@ it('[TDD-26] refaz os avisos quando a agenda muda', async () => {
   fetchAll.mockResolvedValueOnce([inMinutes(120)]);
   await syncReminders();
   fetchAll.mockResolvedValueOnce([inMinutes(180, { id: 'a2' })]);
+  jest.mocked(Notifications.getAllScheduledNotificationsAsync).mockResolvedValueOnce(
+    [{ identifier: 'appointment-a1' }, { identifier: 'draft' }] as never
+  );
   await syncReminders();
-  // Apaga os antigos antes de criar os novos
-  expect(cancelAll.mock.invocationCallOrder[1]).toBeLessThan(schedule.mock.invocationCallOrder[1]);
+  // Apaga os antigos antes de criar os novos, sem tocar no aviso do rascunho
+  expect(cancelOne.mock.calls).toEqual([['appointment-a1']]);
+  expect(cancelAll).not.toHaveBeenCalled();
+  expect(cancelOne.mock.invocationCallOrder[0]).toBeLessThan(schedule.mock.invocationCallOrder[1]);
   expect(scheduledIds()).toEqual(['appointment-a1', 'appointment-a2']);
 });
 
@@ -85,6 +91,7 @@ it('[TDD-26] sem internet, os avisos que já existem continuam', async () => {
   fetchAll.mockRejectedValue(new Error('sem rede'));
   await syncReminders();
   expect(cancelAll).not.toHaveBeenCalled();
+  expect(cancelOne).not.toHaveBeenCalled();
 });
 
 it('[TDD-26] conta trocada durante a busca não deixa avisos da anterior', async () => {

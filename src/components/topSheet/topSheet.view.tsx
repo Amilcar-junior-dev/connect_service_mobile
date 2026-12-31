@@ -18,6 +18,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import CloseEye from '~/assets/svg/CloseEye.svg';
+import Eye from '~/assets/svg/Eye.svg';
 import Notification from '~/assets/svg/Notification.svg';
 import { useActiveTheme } from "~/hooks/colorScheme";
 
@@ -140,12 +142,25 @@ export function TopSheet({ translateY }: TopSheetProps) {
                 )}
               </View>
             </View>
-            <View className="w-[60%] h-full justify-center">
+            <View className={`flex-1 h-full justify-center`}>
               <Text className="text-xl font-robotoBold text-ink" numberOfLines={1}>
                 {vm.displayName}
               </Text>
             </View>
-            <View className="w-[20%] h-full items-end justify-center">
+            <View className={`h-full flex-row items-center`}>
+              <TouchableOpacity
+                onPress={vm.toggleValue}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={vm.isValueHidden ? 'Mostrar valores' : 'Esconder valores'}
+                className={`p-3`}
+              >
+                {vm.isValueHidden ? (
+                  <CloseEye color={colors.ink} width={22} height={22} />
+                ) : (
+                  <Eye color={colors.ink} width={22} height={22} />
+                )}
+              </TouchableOpacity>
               <TouchableOpacity
                 onPress={vm.openInbox}
                 hitSlop={8}

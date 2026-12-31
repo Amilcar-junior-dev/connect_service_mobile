@@ -5,32 +5,33 @@ import { AppState } from 'react-native';
 import dayjs from 'dayjs';
 import { useFocusEffect } from 'expo-router';
 
+import { useAgendaList } from '~/components/agendaFilter/useAgendaList';
 import { usePullToRefresh } from '~/hooks/usePullToRefresh';
 import { useAgendaStore } from '~/store/useAgendaStore';
 import { useAppointmentStore } from '~/store/useAppointmentStore';
 import { useBookingInboxStore } from '~/store/useBookingInboxStore';
 import { useEmployeeStore } from '~/store/useEmployeeStore';
 import { describeDate, formatMoney, isOverdue, summarize } from '~/utils/agenda';
+import { getListDays, MAX_EXTRA_WEEKS } from '~/utils/agendaDays';
 import { todayIso } from '~/utils/localDate';
 import { openNewAppointment } from '~/utils/openNewAppointment';
 
 const MAX_OVERDUE = 20;
 const REFRESH_MS = 60_000;
 
-/** Agenda da Home: dia tocado, dias marcados, atendimentos para concluir e filtro por profissional. */
+/** Agenda da Home: o dia tocado e os próximos, dias marcados e atendimentos para concluir. */
 export function useCalendarViewModel() {
-  const selectedDate = useAgendaStore((state) => state.selectedDate);
-  const employeeId = useAgendaStore((state) => state.employeeId);
+  const { selectedDate, months, employees, filterId, hasListFilter, loaded, ofTeam, shown } = useAgendaList();
+  const openDays = useAgendaStore((state) => state.openDays);
+  const extraWeeks = useAgendaStore((state) => state.extraWeeks);
   const isValueHidden = useAgendaStore((state) => state.isValueHidden);
   const selectDate = useAgendaStore((state) => state.selectDate);
-  const selectEmployee = useAgendaStore((state) => state.selectEmployee);
-  const month = selectedDate.slice(0, 7);
-  const monthAppointments = useAppointmentStore((state) => state.months[month]);
+  const { toggleDay, showNextWeek, clearFilters } = useAgendaStore.getState();
+  const savedMonths = useAppointmentStore((state) => state.months);
   const openUntilToday = useAppointmentStore((state) => state.openUntilToday);
   const isLoading = useAppointmentStore((state) => state.isLoading);
   const hasLoadError = useAppointmentStore((state) => state.hasLoadError);
-  const fetchMonth = useAppointmentStore((state) => state.fetchMonth);
-  const allEmployees = useEmployeeStore((state) => state.employees);
+  const fetchMonths = useAppointmentStore((state) => state.fetchMonths);
   const fetchEmployees = useEmployeeStore((state) => state.fetchEmployees);
   const fetchInbox = useBookingInboxStore((state) => state.fetchInbox);
   const [isOverdueOpen, setIsOverdueOpen] = useState(false);
@@ -39,8 +40,8 @@ export function useCalendarViewModel() {
   const load = useCallback(() => {
     setNow(dayjs());
     // O que chegou pela página muda a agenda e o número no sino
-    return Promise.all([fetchInbox(), fetchMonth(month)]);
-  }, [fetchInbox, fetchMonth, month]);
+    return Promise.all([fetchInbox(), fetchMonths(months)]);
+  }, [fetchInbox, fetchMonths, months]);
   const { isRefreshing, onRefresh } = usePullToRefresh(load);
 
   // Também ao voltar para a Home: um aviso aberto pode ser de um agendamento que a agenda ainda não tem
@@ -51,10 +52,10 @@ export function useCalendarViewModel() {
       const timer = setInterval(() => {
         if (AppState.currentState !== 'active' || useAppointmentStore.getState().isLoading) return;
         fetchInbox();
-        fetchMonth(month, { isAutomatic: true });
+        fetchMonths(months, { isAutomatic: true });
       }, REFRESH_MS);
       return () => clearInterval(timer);
-    }, [load, fetchInbox, fetchMonth, month])
+    }, [load, fetchInbox, fetchMonths, months])
   );
 
   useEffect(() => {
@@ -80,57 +81,69 @@ export function useCalendarViewModel() {
     return () => clearInterval(timer);
   }, []);
 
-  const employees = useMemo(() => allEmployees.filter(({ active }) => active), [allEmployees]);
-  const hasFilter = employees.length > 1;
-  // Quem foi desativado sai do filtro
-  const filterId = hasFilter && employees.some(({ id }) => id === employeeId) ? employeeId : null;
-
-  const shown = useMemo(
-    () => (monthAppointments ?? []).filter((item) => !filterId || item.employee_id === filterId),
-    [monthAppointments, filterId]
-  );
-  const dayAppointments = useMemo(
-    () => shown.filter(({ appointment_date }) => appointment_date === selectedDate),
-    [shown, selectedDate]
-  );
   const overdue = useMemo(
     () => openUntilToday.filter((item) => (!filterId || item.employee_id === filterId) && isOverdue(item, now)),
     [openUntilToday, filterId, now]
   );
   // Em texto: uma busca sem mudança nos dias mantém a referência, e o calendário não é redesenhado
-  const busyDays = shown
-    .filter(({ status }) => status !== 'canceled' && status !== 'no_show')
+  const busyDays = loaded
+    .filter(
+      ({ status, employee_id }) =>
+        status !== 'canceled' && status !== 'no_show' && (!filterId || employee_id === filterId)
+    )
     .map(({ appointment_date }) => appointment_date);
   const markedDays = [...new Set(busyDays)].sort().join();
   const markedDates = useMemo(
     () => Object.fromEntries(markedDays.split(',').filter(Boolean).map((day) => [day, { marked: true }])),
     [markedDays]
   );
-  const { count, total } = summarize(dayAppointments, { from: selectedDate, to: selectedDate });
+  const describeDay = (date: string, found: number): string => {
+    const all = ofTeam.filter(({ appointment_date }) => appointment_date === date);
+    if (hasListFilter) return `Mostrando ${found} de ${all.length} ${all.length === 1 ? 'agendamento' : 'agendamentos'}`;
+    const { count, total } = summarize(all, { from: date, to: date });
+    return `${count} ${count === 1 ? 'atendimento' : 'atendimentos'}${isValueHidden ? '' : ` · ${formatMoney(total)}`}`;
+  };
+  const days = getListDays(selectedDate, shown).map((date) => {
+    const appointments = shown.filter(({ appointment_date }) => appointment_date === date);
+    return {
+      date,
+      title: describeDate(date),
+      summary: describeDay(date, appointments.length),
+      isOpen: openDays.includes(date),
+      appointments,
+      toggle: () => toggleDay(date),
+      add: () => {
+        openNewAppointment(date);
+      },
+    };
+  });
 
   return {
     selectedDate,
-    handleDayPress: selectDate,
-    title: describeDate(selectedDate),
-    dayTotal: `${count} ${count === 1 ? 'atendimento' : 'atendimentos'}${isValueHidden ? '' : ` · ${formatMoney(total)}`}`,
-    hasData: monthAppointments !== undefined,
+    // O calendário também avisa quando a data muda pelo app: repetir fecharia os dias abertos
+    handleDayPress: (date: string) => {
+      if (date !== useAgendaStore.getState().selectedDate) selectDate(date);
+    },
+    days,
+    hasNoMatch: hasListFilter && shown.length === 0,
+    emptyMessage: hasListFilter ? 'Nenhum atendimento com estes filtros.' : 'Nenhum agendamento neste dia.',
+    clearFilters,
+    canShowMore: extraWeeks < MAX_EXTRA_WEEKS,
+    showNextWeek,
+    hasData: savedMonths[months[0]] !== undefined,
+    isLoadingMore: isLoading && months.some((month) => savedMonths[month] === undefined),
     isLoading,
     isRefreshing,
     onRefresh,
     hasLoadError,
     load,
-    dayAppointments,
     overdueCount: overdue.length,
     // Quem nunca conclui acumula centenas: mostra os mais antigos, e os outros aparecem conforme são resolvidos
     overdue: overdue.slice(0, MAX_OVERDUE),
     isOverdueOpen,
     toggleOverdue: () => setIsOverdueOpen((current) => !current),
     markedDates,
-    employees: hasFilter ? employees : [],
-    employeeId: filterId,
-    selectEmployee,
-    showEmployee: hasFilter && !filterId,
+    showEmployee: employees.length > 0 && !filterId,
     isValueHidden,
-    addAppointment: () => openNewAppointment(selectedDate),
   };
 }
