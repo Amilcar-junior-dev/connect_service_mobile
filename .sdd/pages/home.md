@@ -29,11 +29,13 @@
 
 ---
 
-3. **Agenda do dia (24/12/2026, regras em `.sdd/features/agendamentos/`):**
-   - Mostra só o dia tocado e marca os dias com atendimento. O "+" do dia abre um agendamento novo nessa data.
+3. **Agenda (24/12/2026, regras em `.sdd/features/agendamentos/`; vários dias, filtro e olho em 31/12/2026, regras em `.sdd/features/melhorias-agenda/`):**
+   - Cada dia é um dropdown (`DayAgenda`). O tocado vem primeiro e aberto; abaixo, fechados, os seguintes com agendamento até domingo. "Ver próxima semana" soma 7 dias, até 8 semanas a mais. O "+" de cada dia abre um agendamento novo nessa data.
+   - O calendário marca os dias com atendimento.
    - "Para concluir" lista atendimentos que terminaram e seguem em aberto.
-   - O filtro por profissional aparece com mais de um ativo e vale também para o resumo.
-   - `AgendaSummary`, no topo, mostra quantidade e valor previsto de dia, semana ou mês, e pode esconder valores.
+   - Um botão na linha "Agenda" abre a janela de filtros (`ModalAgendaFilter`): profissional, situação e origem. Os ativos viram etiquetas com X. Profissional vale também para resumo, pendências e dias marcados; situação e origem, só para a lista. Os filtros não são gravados.
+   - `AgendaSummary`, no topo, mostra quantidade e valor previsto de dia, semana ou mês.
+   - O olho fica ao lado do sino e esconde todos os valores da Home. A escolha é gravada no aparelho.
    - Atualiza ao voltar para o app ou para a Home, a cada 1 minuto com ela aberta, ao puxar a lista e depois de cada gravação. A rodinha só aparece ao puxar. Sem internet, mostra a última agenda salva.
 
 ---
@@ -45,6 +47,7 @@
 ---
 
 ## 📜 Histórico de Atualizações
+- 31/12/2026 - Vários dias, janela de filtros e olho no cabeçalho.
 - 29/12/2026 - Busca a cada 1 minuto; rodinha só ao puxar.
 - 28/12/2026 - Sino dos avisos da página; o topo ganhou ViewModel próprio.
 - 24/12/2026 - Agenda do dia, resumo, filtro e atalho de agendamento.

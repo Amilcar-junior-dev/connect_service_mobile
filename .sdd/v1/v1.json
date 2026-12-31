@@ -1992,6 +1992,35 @@
    ]
   },
   {
+   "n": "Melhorias da agenda",
+   "m": "home",
+   "s": "feito",
+   "i": [
+    {
+     "t": "Regras do filtro e do rascunho com lembrete",
+     "f": true
+    },
+    {
+     "t": "Aprovar as regras",
+     "q": "Você",
+     "f": true
+    },
+    {
+     "t": "Código e testes",
+     "f": true
+    },
+    {
+     "t": "Revisão independente",
+     "f": true
+    },
+    {
+     "t": "Testar no celular",
+     "q": "Você",
+     "f": true
+    }
+   ]
+  },
+  {
    "n": "Conta: Google, Apple, senha e exclusão",
    "m": "conta",
    "s": "depois",
