@@ -224,6 +224,11 @@
         "ambiente": "app, conta do desenvolvedor",
         "verificado": "Desenvolvedor respondeu \"O resto dos testes passaram\" ao roteiro: só a agenda do dia tocado, com ponto nos dias com atendimento",
         "resultado": "aprovado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-21] só puxar a agenda mostra a rodinha; busca automática não, porque ficaria presa no iPhone"
       }
     ],
     "AC15": [

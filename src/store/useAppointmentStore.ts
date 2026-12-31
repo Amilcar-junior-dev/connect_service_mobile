@@ -20,7 +20,8 @@ interface AppointmentState {
   hasLoadError: boolean;
   /** Aumenta a cada gravação: telas abertas buscam de novo. */
   changes: number;
-  fetchMonth: (month: string) => Promise<void>;
+  /** Busca automática mantém a mensagem de erro até dar certo, para ela não piscar. */
+  fetchMonth: (month: string, options?: { isAutomatic?: boolean }) => Promise<void>;
   /** Avisa que algo foi gravado e busca o mês em exibição de novo. */
   refresh: () => Promise<void>;
   clearAppointments: () => void;
@@ -37,11 +38,11 @@ export const useAppointmentStore = create<AppointmentState>()(
     (set, get) => ({
       ...EMPTY,
       changes: 0,
-      fetchMonth: async (month) => {
+      fetchMonth: async (month, { isAutomatic = false } = {}) => {
         const account = getAccountVersion();
         const startedAt = ++revision;
         shownMonth = month;
-        set({ isLoading: true, hasLoadError: false });
+        set({ isLoading: true, ...(!isAutomatic && { hasLoadError: false }) });
         const isCurrent = () => account === getAccountVersion() && startedAt === revision;
         try {
           const [appointments, openUntilToday] = await Promise.all([
@@ -54,6 +55,7 @@ export const useAppointmentStore = create<AppointmentState>()(
             months: Object.fromEntries([...others.slice(1 - MONTHS_KEPT), [month, appointments]]),
             openUntilToday,
             isLoading: false,
+            hasLoadError: false,
           });
         } catch {
           if (isCurrent()) set({ isLoading: false, hasLoadError: true });

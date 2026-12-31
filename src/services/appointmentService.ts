@@ -3,8 +3,8 @@ import { Appointment, AppointmentInput, AppointmentStatus, PaymentMethod, Series
 
 import { getCompanyId } from './currentCompany';
 
-const COLUMNS =
-  'id, client_id, employee_id, appointment_date, start_time, end_time, status, total_price, original_price, payment_method, notes, series_id, updated_at, clients(name), employees(name), appointment_services(service_id, name, price, duration_minutes)';
+export const APPOINTMENT_COLUMNS =
+  'id, client_id, employee_id, appointment_date, start_time, end_time, status, total_price, original_price, payment_method, notes, series_id, updated_at, source, created_at, expected_payment_method, client_name_given, client_notes, client_question, client_answer, link_canceled_at, clients(name), employees(name), appointment_services(service_id, name, price, duration_minutes)';
 // O Supabase devolve no máximo 1000 linhas por vez
 const PAGE = 1000;
 const OPEN: AppointmentStatus[] = ['pending', 'confirmed'];
@@ -44,7 +44,7 @@ interface Filters {
 }
 
 async function fetchPage({ from, to, employeeId, clientId, seriesId, onlyOpen }: Filters, companyId: string, start: number) {
-  let query = supabase.from('appointments').select(COLUMNS).eq('company_id', companyId);
+  let query = supabase.from('appointments').select(APPOINTMENT_COLUMNS).eq('company_id', companyId);
   if (from) query = query.gte('appointment_date', from);
   if (to) query = query.lte('appointment_date', to);
   if (employeeId) query = query.eq('employee_id', employeeId);
@@ -62,7 +62,7 @@ async function fetchPage({ from, to, employeeId, clientId, seriesId, onlyOpen }:
 
 type Row = Awaited<ReturnType<typeof fetchPage>>[number];
 
-const toAppointment = ({ clients, employees, appointment_services, ...row }: Row): Appointment => ({
+export const toAppointment = ({ clients, employees, appointment_services, ...row }: Row): Appointment => ({
   ...row,
   status: row.status as AppointmentStatus,
   payment_method: row.payment_method as PaymentMethod | null,
@@ -90,7 +90,7 @@ export const appointmentService = {
     const companyId = await getCompanyId();
     const { data, error } = await supabase
       .from('appointments')
-      .select(COLUMNS)
+      .select(APPOINTMENT_COLUMNS)
       .eq('company_id', companyId)
       .eq('id', id)
       .maybeSingle();

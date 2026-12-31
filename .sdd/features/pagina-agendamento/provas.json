@@ -1,0 +1,630 @@
+{
+  "status": "em-andamento",
+  "provas": {
+    "AC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-01: endereço errado ou página desligada mostra só a mensagem"
+      }
+    ],
+    "AC09": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/manage/manage.test.tsx",
+        "teste": "TDD-32: link errado ou incompleto tem mensagem única"
+      }
+    ],
+    "AC10": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/manage/manage.test.tsx",
+        "teste": "TDD-06: dentro do prazo cancela depois de confirmar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/manage/manage.test.tsx",
+        "teste": "TDD-06: fora do prazo não há botão de cancelar, e aparece o contato"
+      }
+    ],
+    "AC12": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-05: dois toques geram um envio, e tentar de novo usa o mesmo código"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-24: recarregar depois de um envio sem resposta encontra o agendamento gravado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/bookingFlow.viewModel.test.ts",
+        "teste": "envio anterior que gravou e foi cancelado não vira confirmação, e o próximo usa código novo"
+      }
+    ],
+    "AC18": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-26: abre no primeiro dia livre, com os horários divididos por período"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-12: pede só os campos que o dono escolheu, sem preços e sem nomes"
+      }
+    ],
+    "AC19": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "campo vazio não é enviado: mostra os erros e leva o foco ao primeiro"
+      }
+    ],
+    "AC23": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-15: três etapas na ordem, e voltar mantém o que foi digitado"
+      }
+    ],
+    "AC24": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-16: profissional que não faz algum serviço não é opção, e a página diz o motivo"
+      }
+    ],
+    "AC25": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-16: serviço que ninguém faz junto fica desativado, com o motivo"
+      }
+    ],
+    "AC26": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-17: uma categoria aberta por vez, com a contagem visível mesmo fechada"
+      }
+    ],
+    "AC27": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-18: só as formas aceitas; sem nenhuma, a pergunta não aparece"
+      }
+    ],
+    "AC29": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-20: a pergunta \"Com quem?\" só aparece com a opção ligada e mais de um profissional"
+      }
+    ],
+    "AC32": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-21: link de serviço já vem marcado, com a categoria aberta"
+      }
+    ],
+    "UC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-02: envia o esperado e confirma, com o link no endereço do navegador"
+      }
+    ],
+    "UC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-03: horário tomado volta aos horários atualizados, com os dados preenchidos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/bookingFlow.viewModel.test.ts",
+        "teste": "nunca troca o profissional sem avisar quando o preço ou os campos também mudaram"
+      }
+    ],
+    "UC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/manage/manage.test.tsx",
+        "teste": "TDD-06: dentro do prazo cancela depois de confirmar"
+      }
+    ],
+    "UC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/manage/manage.test.tsx",
+        "teste": "TDD-06: fora do prazo não há botão de cancelar, e aparece o contato"
+      }
+    ],
+    "UC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-16: profissional que não faz algum serviço não é opção, e a página diz o motivo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-16: serviço que ninguém faz junto fica desativado, com o motivo"
+      }
+    ],
+    "ERR-PAG-01": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "sem internet oferece tentar novamente e depois abre"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-05: dois toques geram um envio, e tentar de novo usa o mesmo código"
+      }
+    ],
+    "ERR-PAG-02": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-04: preço mudou, mostra o novo e pede nova confirmação"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/bookingFlow.viewModel.test.ts",
+        "teste": "mudança de duração com o preço escondido não cita valor"
+      }
+    ],
+    "ERR-PAG-03": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-23: limite mostra o contato, sem dizer o motivo"
+      }
+    ],
+    "ERR-PAG-04": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/manage/manage.test.tsx",
+        "teste": "TDD-32: link errado ou incompleto tem mensagem única"
+      }
+    ],
+    "AC13": [
+      {
+        "tipo": "teste",
+        "arquivo": "web/src/screens/booking/booking.test.tsx",
+        "teste": "TDD-07: ao mudar de etapa o foco vai para o título, e o fluxo funciona só com teclado"
+      }
+    ],
+    "AC14": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] liga na hora, e a tela só muda depois da resposta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] desligar só depois de confirmar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] confirmar depois de trocar de conta não desliga"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] mudança não salva bloqueia ligar, até salvar ou desfazer"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] mudança não salva não impede desligar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] sem os dados atuais, não liga nem desliga"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] falha ao ligar mostra o erro e continua desligada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] dois toques em desligar abrem uma pergunta só"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] a tela diz o que vale na hora e o que precisa salvar"
+      }
+    ],
+    "AC15": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/hooks/useBookingLink.test.ts",
+        "teste": "[TDD-09] copia, compartilha e abre o link"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/hooks/useBookingLink.test.ts",
+        "teste": "[TDD-09] com a página desligada, avisa e não copia, compartilha nem abre"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/hooks/useBookingLink.test.ts",
+        "teste": "[TDD-09] falha do celular ao compartilhar ou abrir aparece"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/bookingLink.test.ts",
+        "teste": "[TDD-09] monta o link da página e o de um serviço"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-09] compartilha o endereço salvo, e não o que está sendo digitado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-09] copia e abre pela seção"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-09] sem site publicado, explica no lugar do link"
+      }
+    ],
+    "AC16": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-10] mostra novos e cancelados com a situação atual, e abre os detalhes"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-10] sem avisos e com a página ligada, oferece compartilhar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-10] sem avisos e com a página desligada, leva até a seção"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-10] primeira falha não diz que não há avisos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-10] sem saber se a página está ligada, não oferece nada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-10] com a lista no limite, avisa que há mais na agenda"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-10] conta só o que chegou depois do último visto"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-10] falha mantém os últimos avisos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-10] sair da conta apaga os avisos, e a resposta atrasada é ignorada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-10] só vale a resposta da busca mais recente"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-10] busca os últimos 30 dias"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-10] os avisos ficam no aparelho para a próxima abertura sem internet"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/bookingInboxService.test.ts",
+        "teste": "[TDD-10] junta novos e cancelados, um aviso por agendamento, do mais novo para o mais antigo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/bookingInboxService.test.ts",
+        "teste": "[TDD-10] mostra até 50 avisos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-10] busca os avisos da página ao abrir a Home, ao voltar para o app e ao puxar a lista"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-10] voltar para a Home busca de novo a agenda e os avisos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-10] \"Tentar novamente\" também confere se a página está ligada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-10] voltar para a tela busca sem a rodinha de puxar, que ficaria presa no iPhone"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-10] mostra o que chegou pela página, sem redesenhar o calendário à toa"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-10] não busca com o app em segundo plano nem com outra busca em andamento"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agenda.view.test.tsx",
+        "teste": "[TDD-10] para ao sair da Home"
+      }
+    ],
+    "AC17": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-11] a etiqueta só aparece no que veio do link"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-11] agendamento feito no app não mostra nada do link"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/appointmentCard/appointmentCard.view.test.tsx",
+        "teste": "[TDD-11] mostra \"Pelo link\" ao lado da situação, só no que veio do link"
+      }
+    ],
+    "AC21": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-13] grava só o que mudou"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-13] pergunta ligada sem texto não salva; com texto, vai junto"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-13] durante a gravação, o texto não pode ser editado e se perder"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-13] mudar só o texto também manda os dois; desligar guarda o texto"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-13] formas de pagamento: marca, desmarca e avisa quando não sobra nenhuma"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-13] marcar e desmarcar a mesma forma não conta como mudança"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-13] escolher o profissional só aparece com mais de um ativo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-36] empresa salva por uma versão anterior mostra os padrões do banco"
+      }
+    ],
+    "AC22": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-14] mostra nome informado, observação e resposta, separados da nota do dono"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-14] pergunta sem resposta não aparece"
+      }
+    ],
+    "AC28": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-19] sem internet mostra o último salvo, sem deixar alterar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-19] sem internet e sem nada salvo oferece tentar de novo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-19] a forma prevista já vem marcada e é gravada ao concluir"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-19] desmarcar vale mesmo se a tela recarregar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-19] trocar a forma vale"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-19] fora do atendimento em aberto, a forma prevista não aparece"
+      }
+    ],
+    "AC33": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-22] nada falta: a lista não aparece"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-22] serviço sem duração conta como nenhum, e o atalho abre Serviços"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-22] sem conseguir buscar os serviços, não diz que faltam"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-22] \"Já conferi\" vale até a quantidade de ativos mudar, e some ao sair da conta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-22] o lembrete abre a Equipe, e \"Já conferi\" fica guardado no aparelho"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-22] dono desativado não recebe o lembrete dele, e um só ativo não recebe nenhum"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-22] a seção abre pelo atalho de outra tela, e de novo no segundo toque"
+      }
+    ],
+    "AC34": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] mudança não salva bloqueia ligar, até salvar ou desfazer"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-08] mudança não salva não impede desligar"
+      }
+    ],
+    "AC35": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/utils/bookingLink.test.ts",
+        "teste": "[TDD-09] explica quando a página está desligada, sem endereço ou sem empresa"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/more/bookingRules/bookingRulesSection.view.test.tsx",
+        "teste": "[TDD-09] sem site publicado, explica no lugar do link"
+      }
+    ],
+    "AC36": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-34] marca até o mais novo mostrado, e o destaque continua com a tela aberta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-34] sem internet, mostra os últimos e não marca"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-34] não marca antes de a busca desta abertura terminar"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-34] visto em outro celular não fica destacado aqui"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/bookingInbox/bookingInbox.view.test.tsx",
+        "teste": "[TDD-34] aviso que chega com outra tela por cima só é marcado quando o dono volta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-34] marca até o mais novo mostrado, uma vez só"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-34] se marcar falhar, o número continua e tenta de novo depois"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-34] busca que começou antes de marcar não traz o número de volta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useBookingInboxStore.test.ts",
+        "teste": "[TDD-34] marca feita na conta anterior não vale na nova"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/bookingInboxService.test.ts",
+        "teste": "[TDD-34] marca como visto sem nunca voltar no tempo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/services/bookingInboxService.test.ts",
+        "teste": "[TDD-34] não marca na empresa de outra conta"
+      }
+    ],
+    "AC37": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-35] desfazer o cancelamento do cliente pede confirmação"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/booking/booking.view.test.tsx",
+        "teste": "[TDD-35] cancelado pelo dono volta sem perguntar"
+      }
+    ]
+  }
+}

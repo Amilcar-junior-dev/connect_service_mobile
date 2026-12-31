@@ -76,7 +76,7 @@ export function ExpandableCalendarScreen() {
                   className={`flex-1`} 
                   contentContainerStyle={{paddingBottom:200}} 
                   showsVerticalScrollIndicator={false}
-                  refreshControl={<RefreshControl refreshing={vm.hasData && vm.isLoading} onRefresh={vm.load} />}
+                  refreshControl={<RefreshControl refreshing={vm.isRefreshing} onRefresh={vm.onRefresh} />}
                   onScroll={scrollHandler}
                   scrollEventThrottle={16}
                 >
@@ -158,7 +158,7 @@ export function ExpandableCalendarScreen() {
                       <Plus height={14} width={14} color={colors.onAction} />
                     </TouchableOpacity>
                   </View>
-                  {!vm.hasData && vm.isLoading && (
+                  {!vm.hasData && vm.isLoading && !vm.hasLoadError && (
                     <ActivityIndicator accessibilityLabel="Carregando agenda" color={colors.ink} className={`mt-6`} />
                   )}
                   {vm.hasData && vm.dayAppointments.length === 0 && (

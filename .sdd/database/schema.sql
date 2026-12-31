@@ -6,4 +6,6 @@
 -- Equipe (dono como profissional, serviços e horário de cada um) está em 20261224100000_equipe.sql,
 -- aplicada em 24/12/2026 (confirmação do desenvolvedor).
 -- Agendamentos (appointment_services, pagamento e save_appointment) está em
--- 20261225100000_agendamentos.sql, ainda não aplicada no Supabase.
+-- 20261225100000_agendamentos.sql, aplicada em 24/12/2026 (confirmação do desenvolvedor).
+-- Repetição (20261227100000_repeticao.sql) e página de agendamento (20261228100000_pagina_agendamento.sql)
+-- ainda não foram aplicadas no Supabase.

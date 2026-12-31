@@ -14,25 +14,35 @@ sql() { docker exec -i "$nome" psql -h 127.0.0.1 -U postgres -d "$1" -v ON_ERROR
 migrar() { for f in migrations/*.sql; do { echo "set client_min_messages = warning;"; cat "$f"; } | sql "$1" || { echo "ERRO em $f"; exit 1; }; done; }
 
 isolar() { saida=$(sql "$1" < tests/isolamento.sql 2>&1) && [ "$saida" = "ISOLAMENTO OK" ] || { echo "$saida"; exit 1; }; echo "$saida"; }
+pagina() { saida=$(docker exec -i "$nome" psql -h 127.0.0.1 -U postgres -d "$1" -v ON_ERROR_STOP=1 -v casos="$(cat tests/horarios.json)" -qAt < tests/pagina.sql 2>&1) && [ "$saida" = "PAGINA OK" ] || { echo "$saida"; return 1; }; }
 copiar() { docker exec "$nome" createdb -h 127.0.0.1 -U postgres -T "$1" "$2"; }
 contar() { sql "$1" <<'Q'
 select md5(string_agg(t, '' order by t)) from (
   select u::text t from public.users u union all select (to_jsonb(c) - array['about', 'contact_email', 'contact_phone', 'instagram', 'facebook', 'logo_url', 'cover_url', 'primary_color',
-    'booking_min_notice_minutes', 'booking_window_days', 'cancel_deadline_minutes'])::text from public.companies c
+    'booking_min_notice_minutes', 'booking_window_days', 'cancel_deadline_minutes', 'booking_page_enabled', 'booking_show_prices', 'booking_choose_employee',
+    'booking_email_field', 'booking_birth_field', 'booking_notes_field', 'booking_question_field', 'booking_question', 'booking_payment_methods', 'booking_seen_at'])::text from public.companies c
   union all select to_jsonb(c)::text from public.service_categories c union all select to_jsonb(s)::text from public.services s
   union all select (to_jsonb(e) - array['is_owner', 'all_services', 'working_hours'])::text from public.employees e where to_jsonb(e)->>'is_owner' is distinct from 'true' union all select to_jsonb(k)::text from public.clients k
-  union all select (to_jsonb(a) - array['original_price', 'allow_conflict', 'payment_method', 'series_id'])::text from public.appointments a union all select to_jsonb(o)::text from storage.objects o) x;
+  union all select (to_jsonb(a) - array['original_price', 'allow_conflict', 'payment_method', 'series_id', 'source', 'manage_hash',
+    'expected_payment_method', 'client_name_given', 'client_notes', 'client_question', 'client_answer', 'link_canceled_at'])::text from public.appointments a union all select to_jsonb(o)::text from storage.objects o) x;
 Q
 }
 
 sql postgres < tests/supabase_simulado.sql
 copiar postgres atual
 
-echo "1. Banco novo, migrations duas vezes"; migrar postgres; migrar postgres; isolar postgres
+echo "1. Banco novo, migrations duas vezes"; migrar postgres; migrar postgres; isolar postgres; pagina postgres; echo "PAGINA OK"
+
+echo "   Respostas usadas nos testes do site"
+respostas=../web/src/testing/banco.json; novas=$(mktemp)
+{ sed '/^savepoint pronto/q' tests/pagina.sql; cat tests/respostas.sql; } | docker exec -i "$nome" psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -v casos='{}' -qAt > "$novas"
+if [ "${GRAVAR:-}" = 1 ]; then cp "$novas" "$respostas"; echo "   gravadas em web/src/testing/banco.json"; fi
+diff "$respostas" "$novas" || { rm "$novas"; echo "ERRO: a resposta do banco mudou. Se foi de propósito, rode com GRAVAR=1 e confira os testes do site"; exit 1; }
+rm "$novas"
 
 echo "2. Cópia da estrutura real"; sql atual < tests/banco_atual.sql; antes=$(contar atual)
 # Só as tabelas novas, com as regras de acesso antigas nas demais
-copiar atual antigo; sql antigo < migrations/20261223100000_configuracoes_empresa.sql; sql antigo < migrations/20261224100000_equipe.sql; sql antigo < migrations/20261225100000_agendamentos.sql; sql antigo < migrations/20261226100000_sem_encaixe.sql; sql antigo < migrations/20261227100000_repeticao.sql
+copiar atual antigo; sql antigo < migrations/20261223100000_configuracoes_empresa.sql; sql antigo < migrations/20261224100000_equipe.sql; sql antigo < migrations/20261225100000_agendamentos.sql; sql antigo < migrations/20261226100000_sem_encaixe.sql; sql antigo < migrations/20261227100000_repeticao.sql; sql antigo < migrations/20261228100000_pagina_agendamento.sql
 if saida=$(sql antigo < tests/isolamento.sql 2>&1); then echo "ERRO: o teste não percebeu as regras antigas"; exit 1; fi
 echo "$saida" | grep -q FALHOU || { echo "ERRO: falhou por outro motivo"; echo "$saida"; exit 1; }
 echo "Antes: $(echo "$saida" | grep -m1 FALHOU)"
@@ -150,4 +160,98 @@ FALHOU: reenvio com menos datas|do $q$ begin execute replace(pg_get_functiondef(
 FALHOU: repetição com data ocupada|do $q$ begin execute replace(pg_get_functiondef('public.save_appointment_series(uuid,uuid,uuid[],date[],timestamptz[],uuid,uuid,uuid,time,uuid[],numeric,text,numeric,integer)'::regprocedure), 'raise exception ''O horário está ocupado'' using errcode = ''AG001'', detail = p_dates[i]::text', 'continue'); end $q$;
 FALHOU: desativar o único profissional|drop trigger employees_keep_one_active on public.employees;
 Q
-echo "TUDO CERTO: $n quebras acusadas"
+echo "4. Página: duas conexões ao mesmo tempo"
+copiar postgres web; sql web <<'Q'
+insert into auth.users (id, email) values ('e0000000-0000-4000-8000-000000000001', 'web@teste.local');
+insert into public.companies (id, owner_id, company_name, slug, segment, team_size, service_type, booking_page_enabled, operating_hours)
+  select 'e0000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000001', 'Web', 'web', 'x', 'solo', 'fixed', true,
+    jsonb_object_agg(d, '{"active":true,"startHours":9,"startMinutes":0,"endHours":18,"endMinutes":0}'::jsonb)
+  from unnest(array['segunda', 'terca', 'quarta', 'quinta', 'sexta', 'sabado', 'domingo']) d;
+insert into public.services (id, company_id, name, price) values ('e0000000-0000-4000-8000-000000000004', 'e0000000-0000-4000-8000-000000000002', 's', 10);
+insert into public.employees (id, company_id, name) values ('e0000000-0000-4000-8000-000000000005', 'e0000000-0000-4000-8000-000000000002', 'Outro');
+insert into public.clients (id, company_id, name, phone) values ('e0000000-0000-4000-8000-000000000006', 'e0000000-0000-4000-8000-000000000002', 'k', '11999999999');
+Q
+outro="'e0000000-0000-4000-8000-000000000005'"
+# código, telefone, profissional
+web() { echo "select public.page_book('web', rpad('$1', 43, 'x'), array['e0000000-0000-4000-8000-000000000004']::uuid[], $3, current_date + 5, '10:00', 'Ana', '$2', null, null, null, null, 'pix', 10, 30)"; }
+app="select public.save_appointment(null, 'e0000000-0000-4000-8000-000000000002', 'e0000000-0000-4000-8000-000000000006', $outro, current_date + 5, '10:00', array['e0000000-0000-4000-8000-000000000004']::uuid[], null, null, false)"
+# banco, primeiro comando (segura 1 s), segundo comando: mostra a resposta do segundo
+disputa() {
+  copiar web "$1"; echo "begin; $2; select pg_sleep(1.5); commit;" | sql "$1" >/dev/null & um=$!
+  sleep 0.7; echo "$3" | sql "$1" 2>&1 || true; wait "$um"
+}
+quantos() { echo "select count(*) || '/' || count(distinct employee_id) from public.appointments where status <> 'canceled'" | sql "$1"; }
+exige() { echo "$2" | grep -q "$3" && [ "$(quantos "$1")" = "$4" ] || { echo "ERRO: $1: $2 ($(quantos "$1"))"; exit 1; }; echo "   $5"; }
+exige w1 "$(disputa w1 "$(web a 11988880001 "$outro")" "$(web b 11988880002 "$outro")")" slot_taken 1/1 "mesmo horário e profissional: um grava"
+exige w2 "$(disputa w2 "$(web a 11988880001 null)" "$(web b 11988880002 null)")" '"ok": true' 2/2 "sem preferência: um para cada profissional"
+exige w3 "$(disputa w3 "$app" "$(web b 11988880002 "$outro")")" slot_taken 1/1 "app primeiro: página recusa"
+exige w4 "$(disputa w4 "$(web a 11988880001 "$outro")" "$app")" "horário está ocupado" 1/1 "página primeiro: app recusa"
+exige w5 "$(disputa w5 "$(web a 11988880001 "$outro")" "$(web a 11988880001 "$outro")")" '"already": true' 1/1 "dois toques: um agendamento"
+exige w6 "$(disputa w6 "$app" "$(web b 11988880002 null)")" '"ok": true' 2/2 "app ocupa um: página usa o outro"
+[ "$(echo "select count(*) from public.clients where phone = '11988880002'" | sql w3)" = 0 ] || { echo "ERRO: w3: cliente ficou sem agendamento"; exit 1; }
+echo "   recusa na hora de gravar: cliente novo é desfeito"
+desligar="update public.employees set active = false where id = $outro"
+exige w8 "$(disputa w8 "$desligar" "$(web b 11988880002 "$outro")")" employee_unavailable 0/0 "profissional desativado no instante: recusa"
+exige w9 "$(disputa w9 "update public.clients set active = false where phone = '11999999999'" "$(web b 11999999999 "$outro")")" '"retry"' 0/0 "cliente excluído no instante: tentar de novo"
+# A página já segurou a empresa quando o dono desativa o profissional: um espera o outro, sem travar os dois
+temp=$(mktemp); copiar web w10; { echo "begin; insert into public.booking_attempts (company_id, ip_hash) values ('e0000000-0000-4000-8000-000000000002', 'x'); select pg_sleep(1.5);"; echo "$(web b 11988880002 "$outro"); commit;"; } | sql w10 >"$temp" 2>&1 & um=$!
+sleep 0.7; echo "$desligar" | sql w10 >/dev/null || { echo "ERRO: w10: app recebeu erro ao desativar"; exit 1; }; wait "$um"
+exige w10 "$(cat "$temp"; rm "$temp")" employee_unavailable 0/0 "desativar durante uma marcação: ninguém trava"
+web a 11988880001 "$outro" | sql web >/dev/null
+exige w7 "$(disputa w7 "select public.page_cancel(rpad('a', 43, 'x'))" "select public.cancel_appointments(company_id, array[id], array[updated_at]) from public.appointments")" "agendamento mudou" 0/0 "cliente cancela com o app aberto: app recarrega"
+
+echo "5. Página: regras quebradas de propósito"
+p=0
+# trecho do erro esperado | função | texto original | texto quebrado
+while IFS='|' read -r motivo funcao de para; do
+  [ -n "$funcao" ] || continue
+  p=$((p + 1)); copiar postgres "p$p"
+  { echo "do \$q\$ declare d text; begin select pg_get_functiondef(oid) into d from pg_proc where proname = '$funcao';"
+    echo "if position(\$t\$$de\$t\$ in d) = 0 then raise exception 'trecho não existe'; end if; execute replace(d, \$t\$$de\$t\$, \$t\$$para\$t\$); end \$q\$;"; } | sql "p$p"
+  if saida=$(pagina "p$p"); then echo "ERRO, não acusou: $motivo"; exit 1; fi
+  echo "$saida" | grep -qF "FALHOU: $motivo" || { echo "ERRO, acusou por outro motivo: $motivo"; echo "$saida"; exit 1; }
+  echo "  $motivo"
+done <<'Q'
+horários iguais aos do app: D|page_day_hours|v_break[1] <= v_start|false
+horários iguais aos do app: A|page_free_starts|, 'completed')|)
+horários iguais aos do app: E|page_free_starts|p_date between b.start_date and b.end_date|false
+oferece de 30 em 30|page_free_starts|% 30 = 0|% 15 = 0
+antecedência hoje|page_free_starts|>= v_earliest|is not null
+depois da agenda aberta|page_free_starts|not between 0 and v_company.booking_window_days|< 0
+página abre|page_company|lower(btrim(p_slug))|p_slug
+página sem dados privados|page_company|'image_url', e.avatar_url|'image_url', e.phone
+preço escondido não sai|page_company|case when v_company.booking_show_prices then v.price end|v.price
+nomes escondidos não saem|page_company|case when v_company.booking_choose_employee|case when true
+página desligada|page_book|v_company.booking_page_enabled is not true|false
+serviços visíveis|page_company|s.duration_minutes > 0|true
+reenvio devolve o original|page_book|if v_saved.id is not null then|if v_saved.id is not null and v_company.booking_page_enabled then
+código de outra empresa|page_book|v_saved.company_id <> v_company.id|false
+horário fora da grade|page_book|and exists (select 1 from public.page_free_starts|or exists (select 1 from public.page_free_starts
+confirmação sem dados pessoais|page_describe|'name', i.name, 'minutes'|'name', (select k.name from public.clients k where k.id = a.client_id), 'minutes'
+usa o cadastro e só completa|page_book|email = coalesce(nullif(btrim(email), ''), v_email)|email = email
+não troca e-mail|page_book|email = coalesce(nullif(btrim(email), ''), v_email)|email = coalesce(v_email, email)
+preço trocado|page_book|round(p_price, 2) is distinct from v_price|false
+serviços visíveis|page_able_employees|e.all_services or not exists|true or not exists
+escolha desligada|page_book|and v_company.booking_choose_employee)|)
+campos com problema|page_book|<> all(v_company.booking_payment_methods)|= ''
+cliente fixo marca pela página|page_book|and a.source = 'link' and a.status|and a.status
+quarto pelo telefone|page_book|>= 3|>= 4
+cliente ocupado responde igual|page_book|or exists (select 1 from public.appointments a|or false and exists (select 1 from public.appointments a
+telefone não revela a agenda|page_book|'reason', 'slot_taken'); end if;|'reason', case when exists (select 1 from public.appointments a join public.clients k on k.id = a.client_id where k.phone = v_phone and a.appointment_date = p_date and a.start_time = p_start) then 'limit' else 'slot_taken' end); end if;
+não troca nascimento|page_book|birth_date = coalesce(nullif(btrim(birth_date), ''), v_birth)|birth_date = coalesce(v_birth, birth_date)
+passados não contam|page_book|and a.appointment_date + a.start_time > public.page_now()|
+serviço repetido conta|page_slots|array_agg(distinct s)|array_agg(s)
+serviço repetido marca|page_book|array_agg(distinct s)|array_agg(s)
+reenvio vale com o limite por empresa|page_book|if v_saved.id is not null then|if v_saved.id is not null and (select count(*) from public.appointments where source = 'link') < 60 then
+limite da empresa termina|page_book|and source = 'link' and created_at > now() - interval '1 hour'|and source = 'link'
+x-forwarded-for inventado|page_ip_hash|->> 'cf-connecting-ip'|->> case when current_setting('request.headers', true) like '%x-forw%' then 'x-forwarded-for' else 'cf-connecting-ip' end
+IPv6 conta|page_ip_hash|family(v_ip) = 6|false
+falta não cancela|page_describe|a.status in ('pending', 'confirmed') and x.starts_at > public.page_now() then 'active'|a.status in ('pending', 'confirmed', 'no_show') and x.starts_at > public.page_now() then 'active'
+limite por conexão|page_book|>= 20|>= 30
+limite por empresa|page_book|>= 60|>= 90
+menos atendimentos, todos livres|page_book|), e.created_at, e.id)|) desc, e.created_at, e.id)
+fora do prazo|page_describe|and public.page_now() <= x.cancel_until|
+cancela no limite|page_describe|public.page_now() <= x.cancel_until|public.page_now() < x.cancel_until
+desfazer limpa|clear_link_cancellation|new.link_canceled_at := null;|
+Q
+echo "TUDO CERTO: $((n + p)) quebras acusadas"

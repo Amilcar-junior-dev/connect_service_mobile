@@ -1,5 +1,5 @@
 import { supabase } from '~/lib/supabase';
-import type { BookingRules, Company, CompanyProfile, WeekHours } from '~/models/company.model';
+import type { BookingRules, Company, CompanyProfile, PageSettings, PageStatus, WeekHours } from '~/models/company.model';
 import { getAccountVersion } from '~/store/accountVersion';
 import { decodeBase64ToArrayBuffer } from '~/utils/base64';
 import { slugCandidates } from '~/utils/slug';
@@ -36,7 +36,7 @@ const assertSameAccount = (account: number): void => {
 };
 
 /** Grava só as colunas recebidas e devolve a empresa atualizada. */
-async function updateCompany(changes: Partial<CompanyProfile & BookingRules> & { operating_hours?: WeekHours }): Promise<Company> {
+async function updateCompany(changes: Partial<CompanyProfile & BookingRules & PageSettings & PageStatus> & { operating_hours?: WeekHours }): Promise<Company> {
   const id = await getCompanyId();
   const { data, error } = await supabase.from('companies').update(changes).eq('id', id).select().maybeSingle();
   if (error) throw error;
@@ -49,7 +49,7 @@ export const companyService = {
 
   updateHours: (hours: WeekHours): Promise<Company> => updateCompany({ operating_hours: hours }),
 
-  updateBookingRules: (rules: Partial<BookingRules>): Promise<Company> => updateCompany(rules),
+  updateBookingRules: (rules: Partial<BookingRules & PageSettings & PageStatus>): Promise<Company> => updateCompany(rules),
 
   /** Envia uma imagem da empresa ou da equipe e devolve a URL pública. Não grava em nenhuma tabela. */
   async uploadImage({ kind, base64 }: { kind: ImageKind; base64: string }): Promise<string> {

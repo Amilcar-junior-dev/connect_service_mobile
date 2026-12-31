@@ -48,6 +48,9 @@ it('[TDD-08] lista só da empresa da conta, no período, com nomes e hora curta'
     ['appointments.lte', 'appointment_date', '2027-01-31'],
     ['appointments.in', 'status', ['pending', 'confirmed']],
   ]));
+  // O código do link do cliente não sai do banco
+  expect(JSON.stringify(calls)).not.toContain('manage_hash');
+  expect(JSON.stringify(calls)).toContain('link_canceled_at');
 });
 
 it('[TDD-08] busca além das 1000 linhas que o Supabase devolve por vez', async () => {

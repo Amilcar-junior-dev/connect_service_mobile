@@ -1,6 +1,6 @@
 import { useState, useMemo, useCallback, useEffect } from 'react';
-import { Clipboard } from 'react-native';
 
+import { useBookingLink } from '~/hooks/useBookingLink';
 import { serviceCatalogService } from '~/services/serviceCatalogService';
 import { useCompanyStore } from '~/store/useCompanyStore';
 import { getAccountVersion } from '~/store/accountVersion';
@@ -29,8 +29,7 @@ export function useServiceScreenViewModel() {
   const [customFiltered, setCustomFiltered] = useState<ServiceItem[] | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  // O endereço pode mudar em "Mais" com esta tela aberta
-  const companySlug = useCompanyStore((state) => state.company?.slug);
+  const { copy: copyLink } = useBookingLink();
   const fetchCompany = useCompanyStore((state) => state.fetchCompany);
 
   const loadServices = useCallback(async (isRefresh = false) => {
@@ -97,20 +96,6 @@ export function useServiceScreenViewModel() {
     setCustomFiltered(filtered);
   }, []);
 
-  const handleShareCompanyLink = useCallback(() => {
-    const slug = companySlug || 'agendamento';
-    const link = `https://connectservice.com.br/${slug}`;
-    Clipboard.setString(link);
-    toast.success('Link da página de agendamento copiado! (Disponível em breve)');
-  }, [companySlug]);
-
-  const handleShareServiceLink = useCallback((serviceId: string) => {
-    const slug = companySlug || 'agendamento';
-    const link = `https://connectservice.com.br/${slug}?service=${serviceId}`;
-    Clipboard.setString(link);
-    toast.success('Link do serviço copiado! (Disponível em breve)');
-  }, [companySlug]);
-
   const handleRenameCategory = useCallback(async (categoryId: string, newName: string) => {
     const account = getAccountVersion();
     try {
@@ -148,8 +133,8 @@ export function useServiceScreenViewModel() {
     isLoading,
     isRefreshing,
     loadServices,
-    handleShareCompanyLink,
-    handleShareServiceLink,
+    handleShareCompanyLink: () => copyLink(),
+    handleShareServiceLink: (serviceId: string) => copyLink(serviceId),
     handleRenameCategory,
     handleDeleteCategory,
   };

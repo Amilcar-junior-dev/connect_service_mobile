@@ -176,7 +176,7 @@ export default function ApointmentScreen(props: AppointmentFormOptions) {
                   <View className={`mr-3`}>
                     <CalendarIcon color={colors.ink} width={20} height={20} />
                   </View>
-                  <Text className={cn(`text-base`, vm.date ? `text-ink font-semibold` : `text-muted`)}>
+                  <Text className={cn(`text-base`, vm.date && vm.time ? `text-ink font-semibold` : `text-muted`)}>
                     {vm.date
                       ? `${toBrDate(vm.date)}${vm.time ? ` às ${vm.time}` : ', escolha a hora'}`
                       : 'Selecionar data e hora'}

@@ -36,8 +36,10 @@
 
 3. **Compartilhamento de Link de Agendamento:**
    - Ao clicar no botão de link (`PageAgendLink`), o aplicativo copia a URL da página pública do estabelecimento para a área de transferência com feedback visual.
+   - O link vem de `useBookingLink`. Com a página desligada, sem endereço ou sem site publicado, o app explica e não copia.
 
 ---
 
 ## 📜 Histórico de Atualizações
+- 28/12/2026 - Os links seguem a situação da página; saiu "Disponível em breve".
 - **2026-08-23**: Mapeamento inicial da página de serviços.

@@ -7,7 +7,7 @@ import { APPOINTMENT_ERROR, appointmentService, hasErrorCode } from '~/services/
 import { getAccountVersion } from '~/store/accountVersion';
 import { useAppointmentStore } from '~/store/useAppointmentStore';
 import { toast } from '~/store/useToastStore';
-import { isOpenStatus } from '~/utils/agenda';
+import { describeMoment, isOpenStatus } from '~/utils/agenda';
 import { askChoice, askConfirmation, showNotice } from '~/utils/confirm';
 import { formatCurrency, parseCurrency } from '~/utils/masks';
 
@@ -23,12 +23,19 @@ const DONE_MESSAGES: Record<AppointmentStatus, string> = {
 
 const CANCEL_MESSAGE = 'O horário fica livre, e o registro continua no histórico.';
 
+const UNDO_CLIENT_CANCEL =
+  'Foi o cliente que cancelou. Combine com ele antes. O link dele volta a mostrar o agendamento como confirmado.';
+
 export function useBookingViewModel(id: string) {
   const { appointment, status, load } = useBooking(id);
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod | null>(null);
+  // Indefinido enquanto o dono não mexe: vale a forma que o cliente previu. Nulo é desmarcada de propósito
+  const [chosenPayment, setChosenPayment] = useState<PaymentMethod | null>();
   const [total, setTotal] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const isBusy = useRef(false);
+  const paymentMethod = chosenPayment === undefined ? (appointment?.expected_payment_method ?? null) : chosenPayment;
+  const isOpen = Boolean(appointment && isOpenStatus(appointment.status));
+  const clientCanceledAt = appointment?.status === 'canceled' ? appointment.link_canceled_at : null;
 
   const explainError = (error: unknown) => {
     if (hasErrorCode(error, APPOINTMENT_ERROR.busy)) {
@@ -60,7 +67,7 @@ export function useBookingViewModel(id: string) {
       if (!success) return;
       if (!isSameAccount()) return;
       setTotal(null);
-      setPaymentMethod(null);
+      setChosenPayment(undefined);
       useAppointmentStore.getState().refresh();
       toast.success(success);
     } catch (error) {
@@ -88,9 +95,9 @@ export function useBookingViewModel(id: string) {
       return DONE_MESSAGES[to];
     });
 
-  const askAndChange = async (to: AppointmentStatus, title: string, message: string) => {
+  const askAndChange = async ({ to, title, message }: { to: AppointmentStatus; title: string; message: string }) => {
     const account = getAccountVersion();
-    const isAccepted = await askConfirmation({ title, message, confirm: 'Confirmar', cancel: 'Voltar', isDestructive: true });
+    const isAccepted = await askConfirmation({ title, message, confirm: 'Confirmar', cancel: 'Voltar', isDestructive: to !== 'confirmed' });
     if (isAccepted && account === getAccountVersion()) await changeStatus(to);
   };
 
@@ -120,24 +127,35 @@ export function useBookingViewModel(id: string) {
     });
 
   const cancel = () =>
-    appointment?.series_id ? cancelSeries() : askAndChange('canceled', 'Cancelar agendamento?', CANCEL_MESSAGE);
+    appointment?.series_id ? cancelSeries() : askAndChange({ to: 'canceled', title: 'Cancelar agendamento?', message: CANCEL_MESSAGE });
 
   return {
     appointment,
     status,
     load,
-    isOpen: Boolean(appointment && isOpenStatus(appointment.status)),
+    isOpen,
+    isFromLink: appointment?.source === 'link',
+    clientCanceledAt: clientCanceledAt ? describeMoment(clientCanceledAt) : null,
+    expectedPayment: isOpen ? appointment?.expected_payment_method : null,
     canChange: status === 'ready' && !isSaving,
     isSaving,
     paymentMethod,
     // Tocar de novo desmarca: a forma de pagamento é opcional
-    togglePayment: (method: PaymentMethod) => setPaymentMethod((current) => (current === method ? null : method)),
+    togglePayment: (method: PaymentMethod) => setChosenPayment(paymentMethod === method ? null : method),
     totalText: total ?? formatCurrency(appointment?.total_price),
     setTotal,
     complete: () => changeStatus('completed'),
-    undo: () => changeStatus('confirmed'),
+    undo: () =>
+      clientCanceledAt
+        ? askAndChange({ to: 'confirmed', title: 'Voltar para confirmado?', message: UNDO_CLIENT_CANCEL })
+        : changeStatus('confirmed'),
     cancel,
-    markNoShow: () => askAndChange('no_show', 'Cliente não compareceu?', 'O valor sai do previsto, e o registro continua no histórico.'),
+    markNoShow: () =>
+      askAndChange({
+        to: 'no_show',
+        title: 'Cliente não compareceu?',
+        message: 'O valor sai do previsto, e o registro continua no histórico.',
+      }),
     edit: () => router.navigate({ pathname: '/booking/edit/[id]', params: { id } }),
     goBack: () => router.back(),
   };

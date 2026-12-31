@@ -13,5 +13,6 @@
     "**/*.tsx",
     "nativewind-env.d.ts",
     "declarations.d.ts"
-  ]
+  ],
+  "exclude": ["node_modules", "babel.config.js", "metro.config.js", "jest.config.js", "android", "ios", "web"]
 }
