@@ -8,6 +8,8 @@ import { cn } from '~/utils/cx';
 export interface CardUserProps {
   name: string;
   imageUrl?: string | null;
+  /** Aviso curto à direita do nome. */
+  badge?: string;
   onPress?: () => void;
   containerClass?: string;
 }
@@ -15,6 +17,7 @@ export interface CardUserProps {
 const CardUserComponent = ({ 
   name, 
   imageUrl, 
+  badge,
   onPress, 
   containerClass 
 }: CardUserProps) => {
@@ -25,6 +28,7 @@ const CardUserComponent = ({
     <TouchableOpacity
       activeOpacity={onPress ? 0.7 : 1}
       onPress={onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
       className={cn(
         `flex-row items-center h-14 p-2 bg-surface rounded-xl border border-divider shadow-sm mt-2`,
         containerClass || ``
@@ -50,6 +54,7 @@ const CardUserComponent = ({
           {vm.name}
         </Text>
       </View>
+      {badge && <Text className={`text-xs text-ink font-robotoMedium ml-2`}>{badge}</Text>}
     </TouchableOpacity>
   );
 };

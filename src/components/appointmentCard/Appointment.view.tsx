@@ -1,66 +1,53 @@
-import { View, Text, TouchableOpacity } from 'react-native';
-import { useActiveTheme } from '~/hooks/colorScheme';
-import { Appointment } from '~/models/appointment.model';
-import { useAppointmentCardViewModel } from '~/components/appointmentCard/appointmentCard.viewModel';
+import React from 'react';
 
-import EditIcon from '~/assets/svg/Edit.svg';
-import TrashIcon from '~/assets/svg/Trash.svg';
+import { Text, TouchableOpacity, View } from 'react-native';
+
+import { Appointment } from '~/models/appointment.model';
+import { cn } from '~/utils/cx';
+
+import { useAppointmentCardViewModel } from './appointmentCard.viewModel';
 
 interface AppointmentCardProps {
   appointment: Appointment;
+  showDate?: boolean;
+  showEmployee?: boolean;
+  isValueHidden?: boolean;
+  /** Chamado antes de abrir os detalhes, para fechar uma janela por cima. */
+  onOpen?: () => void;
 }
 
-export function AppointmentCard({ appointment }: AppointmentCardProps) {
-  const { colors } = useActiveTheme();
-  const vm = useAppointmentCardViewModel(appointment);
+export function AppointmentCard({ appointment, showDate, showEmployee, isValueHidden, onOpen }: AppointmentCardProps) {
+  const vm = useAppointmentCardViewModel(appointment, onOpen);
+  const details = [vm.serviceNames, showEmployee && appointment.employee_name].filter(Boolean).join(' · ');
 
   return (
-    <View className={`w-full flex-row items-center bg-surface rounded-lg p-3 mt-2`}>
-      
-      <View 
-        className={`w-1.5 h-full rounded-full mr-3`} 
-        style={{ backgroundColor: vm.statusColor }} 
-      />
-
-      <View className={`flex-[2] justify-center`}>
-        <Text 
-          className={`text-base font-robotoBold text-ink ${vm.isCanceled ? 'line-through opacity-50' : ''}`}
+    <TouchableOpacity
+      onPress={vm.open}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={vm.label}
+      className={`w-full flex-row bg-surface rounded-lg p-3 mt-2 border border-divider`}
+    >
+      <View className={cn(`w-1.5 rounded-full mr-3`, vm.statusClass)} />
+      <View className={`flex-1 mr-2`}>
+        <Text
+          className={cn(`text-base font-robotoBold text-ink`, vm.isReleased && `line-through opacity-60`)}
           numberOfLines={1}
         >
-          {appointment.clientName}
+          {appointment.client_name}
         </Text>
-        <Text 
-          className={`text-sm font-robotoRegular text-ink opacity-70 mt-0.5`}
-          numberOfLines={1}
-        >
-          {appointment.serviceName}
+        <Text className={`text-sm font-robotoRegular text-muted mt-0.5`} numberOfLines={1}>
+          {details}
         </Text>
+        <Text className={`text-xs font-robotoRegular text-muted mt-0.5`}>{vm.statusLabel}</Text>
       </View>
-
-      <View className={`flex-[2] items-center justify-center`}>
-        <Text className={`text-base font-robotoMedium text-ink ${vm.isCanceled ? 'opacity-50' : ''}`}>
-          {appointment.startTime} às {appointment.endTime}
-        </Text>
-      </View>
-
-      <View 
-          className={`p-1`}
-      >
-        <Text className={`text-base font-robotoMedium text-ink ${vm.isCanceled ? 'opacity-50' : ''}`}>
-          {vm.formattedAppoitmentValue}
+      <View className={`items-end`}>
+        {showDate && <Text className={`text-xs font-robotoRegular text-muted`}>{vm.dateLabel}</Text>}
+        <Text className={`text-sm font-robotoMedium text-ink`}>{vm.time}</Text>
+        <Text className={cn(`text-sm font-robotoMedium text-ink mt-0.5`, vm.isReleased && `line-through opacity-60`)}>
+          {isValueHidden ? '•••' : vm.price}
         </Text>
       </View>
-      <View className={`flex-[1] flex-row items-center justify-end gap-3`}>
-
-        <TouchableOpacity 
-            onPress={vm.handleDelete}
-            activeOpacity={0.7}
-            className={`p-1`}
-        >
-          <TrashIcon height={20} width={20} color={colors.ink} />
-        </TouchableOpacity>
-      </View>
-
-    </View>
+    </TouchableOpacity>
   );
 }

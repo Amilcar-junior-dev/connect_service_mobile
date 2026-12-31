@@ -3,4 +3,7 @@
 --   * índices extras idx_companies_owner, idx_companies_slug e idx_clients_phone, sem efeito nas regras.
 -- companies ainda não tem updated_at. Colunas de Configurações e a tabela schedule_blocks estão em
 -- 20261223100000_configuracoes_empresa.sql, aplicada em 24/12/2026 (confirmação do desenvolvedor).
--- appointments ainda não guarda os serviços escolhidos; a tabela entra com a spec de Agendamentos.
+-- Equipe (dono como profissional, serviços e horário de cada um) está em 20261224100000_equipe.sql,
+-- aplicada em 24/12/2026 (confirmação do desenvolvedor).
+-- Agendamentos (appointment_services, pagamento e save_appointment) está em
+-- 20261225100000_agendamentos.sql, ainda não aplicada no Supabase.

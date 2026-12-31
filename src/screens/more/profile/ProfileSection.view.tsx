@@ -9,9 +9,9 @@ import { CoverImageInput } from '~/components/inputs/coverImageInput/CoverImageI
 import { TextInputComponent } from '~/components/inputs/textInput/CustomTextInput.view';
 import { Logo } from '~/components/logo/Logo.view';
 import { MoreDropdown } from '~/components/moreDropdown/MoreDropdown.view';
+import { SaveButton } from '~/components/saveButton/SaveButton.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 
-import { SaveButton } from '../SaveButton.view';
 import { SectionProps } from '../section.types';
 import { useProfileSectionViewModel } from './profileSection.viewModel';
 

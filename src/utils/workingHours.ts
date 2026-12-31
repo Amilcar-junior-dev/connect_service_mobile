@@ -22,8 +22,9 @@ const DEFAULT_BREAK: TimeRange = { startHours: 12, startMinutes: 0, endHours: 13
 export const formatTime = (hours: number, minutes: number): string =>
   `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}`;
 
-const startOf = (range: TimeRange): number => range.startHours * 60 + range.startMinutes;
-const endOf = (range: TimeRange): number => range.endHours * 60 + range.endMinutes;
+/** Minutos desde a meia-noite. */
+export const startOf = (range: TimeRange): number => range.startHours * 60 + range.startMinutes;
+export const endOf = (range: TimeRange): number => range.endHours * 60 + range.endMinutes;
 
 /** Mensagem do problema do dia, ou null. Dia fechado não é verificado. */
 export function validateDay(day: DayHours): string | null {

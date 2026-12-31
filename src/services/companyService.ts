@@ -18,6 +18,14 @@ export interface CreateCompanyPayload {
   operatingHours?: WeekHours;
 }
 
+export type ImageKind = 'logo' | 'cover' | 'avatar' | 'employee';
+const IMAGE_FOLDERS: Record<ImageKind, string> = {
+  logo: 'branding',
+  cover: 'branding',
+  avatar: 'profile',
+  employee: 'employees',
+};
+
 /** Nenhum endereço de página livre para o nome escolhido. */
 export class SlugUnavailableError extends Error {}
 
@@ -43,12 +51,11 @@ export const companyService = {
 
   updateBookingRules: (rules: Partial<BookingRules>): Promise<Company> => updateCompany(rules),
 
-  /** Envia logo, capa ou foto do dono e devolve a URL pública. Não grava na empresa. */
-  async uploadImage({ kind, base64 }: { kind: 'logo' | 'cover' | 'avatar'; base64: string }): Promise<string> {
+  /** Envia uma imagem da empresa ou da equipe e devolve a URL pública. Não grava em nenhuma tabela. */
+  async uploadImage({ kind, base64 }: { kind: ImageKind; base64: string }): Promise<string> {
     const id = await getCompanyId();
-    const folder = kind === 'avatar' ? 'profile' : 'branding';
     const bucket = supabase.storage.from('company-assets');
-    const { data, error } = await bucket.upload(`${id}/${folder}/${kind}-${Date.now()}.jpg`, decodeBase64ToArrayBuffer(base64), {
+    const { data, error } = await bucket.upload(`${id}/${IMAGE_FOLDERS[kind]}/${kind}-${Date.now()}.jpg`, decodeBase64ToArrayBuffer(base64), {
       contentType: 'image/jpeg',
       upsert: false,
     });
