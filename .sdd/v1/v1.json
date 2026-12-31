@@ -184,26 +184,26 @@
        "t": "Quem ainda não configurou a empresa vai para a configuração inicial."
       },
       {
-       "s": "ok",
-       "t": "Login com Google entra na V1.",
-       "o": "O botão existe, mas ainda não faz nada.",
+       "s": "fora",
+       "t": "Login com Google, em espera.",
+       "o": "Decisão de 31/12/2026: dá trabalho demais agora. O botão saiu da tela.",
        "p": "P05"
       },
       {
-       "s": "ok",
+       "s": "fora",
        "t": "No iPhone, oferecer também o login da Apple.",
        "o": "A Apple costuma exigir uma opção equivalente quando há login de terceiros. Confirmar a regra vigente antes de publicar.",
        "p": "P05",
        "ap": "2026-12-22"
       },
       {
-       "s": "ok",
+       "s": "fora",
        "t": "Quem entrar com Google usando um e-mail já cadastrado cai na mesma conta.",
        "p": "P05",
        "ap": "2026-12-22"
       },
       {
-       "s": "ok",
+       "s": "fora",
        "t": "Quem entrar com Google pela primeira vez vai para a configuração inicial.",
        "p": "P05",
        "ap": "2026-12-22"
@@ -1769,8 +1769,8 @@
   },
   {
    "p": "P05",
-   "r": "Sim, manter o login com Google, porque facilita a entrada.",
-   "d": "2026-12-22"
+   "r": "Em espera. Em 22/12 a resposta era manter; em 31/12/2026 ficou para depois, e o botão saiu da tela.",
+   "d": "2026-12-31"
   },
   {
    "p": "P06",
@@ -2021,15 +2021,33 @@
    ]
   },
   {
-   "n": "Conta: Google, Apple, senha e exclusão",
+   "n": "Conta: entrada, exclusão e senha",
    "m": "conta",
-   "s": "depois",
+   "s": "agora",
    "i": [
     {
-     "t": "Escrever as regras"
+     "t": "Escrever as regras",
+     "f": true
     },
     {
-     "t": "Programar, testar e revisar"
+     "t": "Entrada certa e exclusão: programar, testar e revisar",
+     "f": true
+    },
+    {
+     "t": "Aplicar a migration e testar a exclusão",
+     "q": "Você",
+     "f": true
+    },
+    {
+     "t": "Publicar a função de limpeza",
+     "q": "Você"
+    },
+    {
+     "t": "Preparar domínio e serviço de e-mail",
+     "q": "Você"
+    },
+    {
+     "t": "Senha por código no e-mail: programar, testar e revisar"
     },
     {
      "t": "Testar no app",

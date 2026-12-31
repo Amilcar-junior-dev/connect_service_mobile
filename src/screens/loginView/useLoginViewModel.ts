@@ -1,14 +1,10 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
-import { router } from 'expo-router';
 import { useAppForm } from '~/hooks/useAppForm';
 import { loginScheme } from './login.scheme';
 import { useModalStore } from '~/store/useModalStore';
 import { supabase } from '~/lib/supabase';
-import { companyService } from '~/services/companyService';
+import { AccountStatus, checkAccount, closeStackedScreens, openAccount } from '~/store/accountEntry';
 import { useAuthStore } from '~/store/useAuthStore';
-import { useCompanyStore } from '~/store/useCompanyStore';
-import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { toast } from '~/store/useToastStore';
 import { mapSupabaseAuthError } from '~/utils/errorMapper';
 
@@ -44,9 +40,9 @@ export default function useLoginViewModel() {
         return;
       }
 
-      let company;
+      let status: AccountStatus | null;
       try {
-        company = await companyService.getCompanyByOwner();
+        status = await checkAccount();
       } catch {
         // Sem essa resposta, abrir a configuração inicial poderia regravar uma empresa já pronta.
         // A saída evita que o app reabra direto na Home, sem os dados da empresa.
@@ -55,19 +51,9 @@ export default function useLoginViewModel() {
         return;
       }
 
-      if (!company?.onboarding_completed) {
-        router.push('/onboarding');
-        return;
-      }
-
-      useCompanyStore.getState().setCompany(company);
-      useOnboardingStore.getState().setCompanyProfile({
-        firstName: company.first_name,
-        lastName: company.last_name,
-        workplaceName: company.company_name,
-        avatarUrl: company.avatar_url,
-      });
-      router.push('/(private)/(tabs)/home');
+      if (!status) return;
+      closeStackedScreens();
+      openAccount(status);
     } catch (error) {
       console.error('Error logging in:', error);
       const mapped = mapSupabaseAuthError(error);

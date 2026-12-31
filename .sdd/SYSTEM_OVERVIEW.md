@@ -13,7 +13,6 @@ O `connect_service_mobile` é um aplicativo móvel completo para gestão de agen
 - **Gerenciamento de Estado:** Zustand v5 + MMKV Storage (`react-native-mmkv`) para persistência de alta performance.
 - **Formulários & Validação:** `react-hook-form` + `zod` / `yup`.
 - **Módulos Nativos / TurboModules:**
-  - `NativeBiometrics`: TurboModule In-App escrito em **Kotlin (Android)** e **Swift (iOS)** com comunicação via **JSI (JavaScript Interface)**.
 
 ---
 
@@ -36,7 +35,7 @@ src/screens/<featureView>/
 1. **Autenticação & Segurança (`Auth`)**:
    - Login por E-mail/Senha com Supabase.
    - Recuperação de senha via DeepLink (`connectservice://reset-password`).
-   - Autenticação Biométrica Nativa (Face ID / Impressão Digital) via TurboModule com Auto-Disparo.
+   - Exclusão da conta pelo app, com 30 dias para desistir. A biometria não existe no código e fica para depois da V1.
 2. **Agendamentos (`Appointments`)**:
    - Calendário interativo (`react-native-calendars`), seleção de data/hora, serviços e colaboradores.
 3. **Serviços (`Services`)**:

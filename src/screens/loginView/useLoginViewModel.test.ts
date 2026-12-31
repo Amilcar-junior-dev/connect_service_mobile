@@ -3,6 +3,7 @@ import useLoginViewModel from './useLoginViewModel';
 import { supabase } from '~/lib/supabase';
 import { router } from 'expo-router';
 import { Alert } from 'react-native';
+import { accountDeletionService } from '~/services/accountDeletionService';
 import { companyService } from '~/services/companyService';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useAuthStore } from '~/store/useAuthStore';
@@ -12,6 +13,10 @@ jest.mock('~/services/companyService', () => ({
   companyService: {
     getCompanyByOwner: jest.fn(),
   },
+}));
+
+jest.mock('~/services/accountDeletionService', () => ({
+  accountDeletionService: { getPurgeDate: jest.fn(async () => null) },
 }));
 
 describe('useLoginViewModel', () => {
@@ -55,7 +60,7 @@ describe('useLoginViewModel', () => {
       email: 'teste@example.com',
       password: 'senha123',
     });
-    expect(router.push).toHaveBeenCalledWith('/(private)/(tabs)/home');
+    expect(router.replace).toHaveBeenCalledWith('/(private)/(tabs)/home');
   });
 
   it('deve navegar para /onboarding quando a empresa ainda não concluiu o onboarding', async () => {
@@ -74,7 +79,7 @@ describe('useLoginViewModel', () => {
       await result.current.onSubmit();
     });
 
-    expect(router.push).toHaveBeenCalledWith('/onboarding');
+    expect(router.replace).toHaveBeenCalledWith('/onboarding');
   });
 
   const signIn = async () => {
@@ -95,7 +100,7 @@ describe('useLoginViewModel', () => {
     useAuthStore.setState({ token: 'token-a' });
     await signIn();
     expect(useAuthStore.getState().token).toBeNull();
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
     expect(useToastStore.getState()).toMatchObject({ visible: true, type: 'error' });
   });
 
@@ -116,6 +121,19 @@ describe('useLoginViewModel', () => {
       avatarUrl: expected,
       isOnboardingCompleted: true,
     });
+  });
+
+  it('[TDD-01] com a exclusão pedida, entra só na tela de exclusão', async () => {
+    (companyService.getCompanyByOwner as jest.Mock).mockResolvedValueOnce({ onboarding_completed: true });
+    jest.mocked(accountDeletionService.getPurgeDate).mockResolvedValueOnce('2027-01-30T12:00:00Z');
+    jest.mocked(router.canDismiss).mockReturnValueOnce(true);
+    await signIn();
+    expect(jest.mocked(router.replace).mock.calls).toEqual([
+      ['/account-deletion'],
+    ]);
+    expect(router.dismissAll).toHaveBeenCalledTimes(1);
+    expect(useAuthStore.getState().purgeAt).toBe('2027-01-30T12:00:00Z');
+    useAuthStore.setState({ purgeAt: null });
   });
 
   it('[TDD-06] não entra enquanto a saída anterior não termina', async () => {
@@ -151,6 +169,6 @@ describe('useLoginViewModel', () => {
     expect(toastState.type).toBe('error');
     expect(toastState.title).toBe('Credenciais Inválidas');
     expect(toastState.description).toContain('E-mail ou senha incorretos');
-    expect(router.push).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
   });
 });

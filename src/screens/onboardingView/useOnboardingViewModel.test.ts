@@ -12,8 +12,13 @@ jest.mock('~/services/companyService', () => ({
   companyService: {
     createCompany: jest.fn(),
     uploadProfilePhoto: jest.fn(),
+    getCompanyByOwner: jest.fn(async () => null),
   },
   SlugUnavailableError: class SlugUnavailableError extends Error {},
+}));
+
+jest.mock('~/services/accountDeletionService', () => ({
+  accountDeletionService: { getPurgeDate: jest.fn(async () => null) },
 }));
 
 jest.mock('expo-router', () => ({
@@ -258,5 +263,58 @@ describe('useOnboardingViewModel (Benchmark Redesign 4-Steps Test Suite)', () =>
       await invertMonday(true);
       expect(companyService.createCompany).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it('[TDD-05] com a empresa já pronta em outro aparelho, abre a Home sem gravar nada', async () => {
+    jest.mocked(companyService.getCompanyByOwner).mockResolvedValueOnce({
+      id: 'company-1',
+      company_name: 'Studio Ana',
+      onboarding_completed: true,
+    } as Awaited<ReturnType<typeof companyService.getCompanyByOwner>>);
+    const { result } = await renderHook(() => useOnboardingViewModel());
+    await act(async () => result.current.setAvatar('file:///nova.jpg', 'YWJj'));
+    await act(async () => result.current.handleFinishOnboarding());
+    expect(companyService.createCompany).not.toHaveBeenCalled();
+    expect(companyService.uploadProfilePhoto).not.toHaveBeenCalled();
+    expect(useOnboardingStore.getState().workplaceName).toBe('Studio Ana');
+    expect(jest.mocked(router.replace).mock.calls).toEqual([['/(private)/(tabs)/home']]);
+  });
+
+  it('[TDD-05] sem conseguir conferir a empresa, não grava', async () => {
+    jest.mocked(companyService.getCompanyByOwner).mockRejectedValueOnce(new Error('sem rede'));
+    const { result } = await renderHook(() => useOnboardingViewModel());
+    await act(async () => result.current.handleFinishOnboarding());
+    expect(companyService.createCompany).not.toHaveBeenCalled();
+    expect(router.replace).not.toHaveBeenCalled();
+    expect(Alert.alert).toHaveBeenCalledWith('Erro na Conexão', expect.any(String));
+  });
+
+  it.each([
+    ['sem foto, envia só a foto', null, 1],
+    ['com foto, não envia nada', 'https://cdn/outra.jpg', 0],
+  ])('[TDD-05] repetir depois de uma falha com a empresa já pronta e %s', async (_case, avatar_url, photos) => {
+    // Mesmos nomes de propósito: pode ser o primeiro envio daqui ou outro aparelho do mesmo dono
+    const company = { id: 'company-1', first_name: 'Ana', company_name: 'Studio Ana', avatar_url, onboarding_completed: true } as Awaited<
+      ReturnType<typeof companyService.createCompany>
+    >;
+    const alert = jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+    const create = jest.mocked(companyService.createCompany);
+    create.mockReset().mockRejectedValueOnce(new Error('sem rede')).mockResolvedValue(company);
+    jest.mocked(companyService.uploadProfilePhoto).mockReset().mockResolvedValue('https://cdn/ana.jpg');
+    const { result } = await renderHook(() => useOnboardingViewModel());
+    await act(async () => {
+      result.current.setFirstName('Ana');
+      result.current.setWorkplaceName('Studio Ana');
+      result.current.setAvatar('file:///nova.jpg', 'YWJj');
+    });
+    await act(async () => result.current.handleFinishOnboarding());
+    await act(async () => result.current.setAddress('Rua Nova, 10'));
+    jest.mocked(companyService.getCompanyByOwner).mockResolvedValueOnce(company);
+    await act(async () => result.current.handleFinishOnboarding());
+    expect(create).toHaveBeenCalledTimes(1);
+    expect(companyService.uploadProfilePhoto).toHaveBeenCalledTimes(photos);
+    expect(alert).toHaveBeenLastCalledWith('Conta já concluída', expect.stringContaining('Mais'));
+    expect(router.replace).toHaveBeenCalledWith('/(private)/(tabs)/home');
+    alert.mockRestore();
   });
 });

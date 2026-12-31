@@ -499,6 +499,10 @@ export interface Database {
       [_ in never]: never;
     };
     Functions: {
+      account_purge_date: { Args: Record<string, never>; Returns: string | null };
+      account_future_appointments: { Args: Record<string, never>; Returns: number };
+      request_account_deletion: { Args: Record<string, never>; Returns: string };
+      cancel_account_deletion: { Args: Record<string, never>; Returns: undefined };
       save_appointment: {
         Args: {
           p_id: string | null;

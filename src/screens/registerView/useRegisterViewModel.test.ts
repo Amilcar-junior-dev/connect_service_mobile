@@ -40,6 +40,7 @@ describe('useRegisterViewModel', () => {
       result.current.methods.setValue('confirmPassword', 'senha123');
     });
 
+    jest.mocked(router.canDismiss).mockReturnValueOnce(true);
     await act(async () => {
       await result.current.onSubmit();
     });
@@ -52,7 +53,8 @@ describe('useRegisterViewModel', () => {
     expect(toastState.visible).toBe(true);
     expect(toastState.type).toBe('success');
     expect(toastState.title).toBe('Boas-vindas!');
-    expect(router.push).toHaveBeenCalledWith('/onboarding');
+    expect(router.replace).toHaveBeenCalledWith('/onboarding');
+    expect(router.dismissAll).toHaveBeenCalledTimes(1);
   });
 
   it('deve cadastrar com sucesso (confirmação pendente), notificar via Toast e ir para login', async () => {

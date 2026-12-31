@@ -18,6 +18,8 @@ import { reminderService } from '~/services/reminderService';
 import { clearStoredSession, hasStoredSession, supabase } from '~/lib/supabase';
 
 const SIGN_OUT_LIMIT_MS = 5000;
+/** A saída de todos os aparelhos também derrubaria quem entrasse antes de ela chegar: espera mais. */
+const SIGN_OUT_EVERYWHERE_LIMIT_MS = 20000;
 
 export interface User {
   name: string;
@@ -27,11 +29,15 @@ export interface User {
 interface AuthState {
   token: string | null;
   user: User | null;
+  /** Quando a conta será apagada. Com data, só a tela de exclusão fica disponível. */
+  purgeAt: string | null;
   /** Login e cadastro esperam a saída anterior terminar. */
   isSigningOut: boolean;
   setToken: (token: string | null) => void;
   setUser: (user: User | null) => void;
-  logout: () => Promise<void>;
+  setPurgeAt: (purgeAt: string | null) => void;
+  /** Com `everywhere`, encerra a sessão também nos outros aparelhos. */
+  logout: (options?: { everywhere?: boolean }) => Promise<void>;
 }
 
 function clearAccountData() {
@@ -56,25 +62,27 @@ export const useAuthStore = create<AuthState>()(
     (set, get) => ({
       token: null,
       user: null,
+      purgeAt: null,
       isSigningOut: false,
       setToken: (token) => set({ token }),
       setUser: (user) => set({ user }),
-      logout: async () => {
+      setPurgeAt: (purgeAt) => set({ purgeAt }),
+      logout: async ({ everywhere = false } = {}) => {
         const { token, isSigningOut } = get();
         if (isSigningOut) return;
 
-        set({ token: null, user: null, isSigningOut: true });
+        set({ token: null, user: null, purgeAt: null, isSigningOut: true });
         clearAccountData();
         clearStoredSession();
 
         // Não usar supabase.auth.signOut(): se demorar, ele encerra a sessão de quem entrou depois.
-        // A revogação abaixo vale só para o token desta conta.
+        // A revogação abaixo vale só para a conta deste token.
         const leaving = token
-          ? supabase.auth.admin.signOut(token, 'local').catch(() => undefined)
+          ? supabase.auth.admin.signOut(token, everywhere ? 'global' : 'local').catch(() => undefined)
           : Promise.resolve();
         let timer: ReturnType<typeof setTimeout> | undefined;
         const limit = new Promise((resolve) => {
-          timer = setTimeout(resolve, SIGN_OUT_LIMIT_MS);
+          timer = setTimeout(resolve, everywhere ? SIGN_OUT_EVERYWHERE_LIMIT_MS : SIGN_OUT_LIMIT_MS);
         });
         await Promise.race([leaving, limit]);
         clearTimeout(timer);
@@ -93,7 +101,10 @@ export const useAuthStore = create<AuthState>()(
 supabase.auth.onAuthStateChange((event, session) => {
   if (session) {
     const email = session.user.email ?? '';
-    if (useAuthStore.getState().user?.email !== email) clearAccountData();
+    if (useAuthStore.getState().user?.email !== email) {
+      clearAccountData();
+      useAuthStore.getState().setPurgeAt(null);
+    }
     useAuthStore.getState().setToken(session.access_token);
     useAuthStore.getState().setUser({
       name: session.user.email?.split('@')[0] ?? 'Usuário',
@@ -107,5 +118,6 @@ supabase.auth.onAuthStateChange((event, session) => {
     clearAccountData();
     useAuthStore.getState().setToken(null);
     useAuthStore.getState().setUser(null);
+    useAuthStore.getState().setPurgeAt(null);
   }
 });

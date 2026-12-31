@@ -63,3 +63,18 @@ Não há migration. Basta abrir o app na branch `feat/melhorias-agenda`. **Tudo 
 - [ ] Com a página publicada, no iPhone (Safari): repetir o passo 27 e percorrer com leitor de tela (AC13)
 - [ ] VoiceOver no sino e na seção "Agendamento pelo link"
 - [ ] Android, se houver aparelho: ícone do aviso
+
+## 8. Conta, entrega 1 (`conta`)
+Use uma conta criada só para isto: a exclusão cancela os atendimentos futuros, e eles não voltam. **Confirmados pelo desenvolvedor em 31/12/2026, menos 50 e 52.**
+- [x] 41. Rodar a migration `20261231100000_exclusao_conta.sql` no SQL Editor **antes** de abrir o app. Sem ela, entrar dá erro
+- [x] 42. Com sua conta de sempre: entrar, fechar e reabrir. Vai direto para a Home
+- [x] 43. Criar uma conta nova e, no meio da configuração, fechar o app por completo. Ao reabrir, volta para a configuração, não para a Home
+- [x] 44. Na configuração, tocar em "Sair": Cancelar não faz nada; Sair leva ao login
+- [x] 45. Entrar de novo, concluir, marcar 2 atendimentos futuros e ligar a página
+- [x] 46. "Mais" → "Excluir conta": mostra a data e os 2 atendimentos; o botão só libera com EXCLUIR digitado
+- [x] 47. Confirmar: volta ao login com o aviso, e o link da página não abre mais
+- [x] 48. Entrar de novo: aparece só "Sua conta será excluída em…", e voltar não abre a Home
+- [x] 49. "Cancelar exclusão": clientes, equipe, serviços e página voltam; os 2 atendimentos continuam cancelados
+- [ ] 50. Se tiver outro aparelho com a mesma conta aberta: depois do pedido, ele sai das telas do app ao voltar para o primeiro plano
+- [x] 51. Telas novas legíveis nos temas claro e escuro (AC19)
+- [ ] 52. Função de limpeza e agendamento diário: `.sdd/features/conta/publicar-limpeza.md`, passos 2 a 4 (AC16)
