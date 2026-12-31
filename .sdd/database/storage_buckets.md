@@ -6,6 +6,7 @@ Existe um só bucket: `company-assets`, público para leitura pelo endereço da 
 |---|---|
 | `{company_id}/profile/` | foto do dono |
 | `{company_id}/services/` | capas de serviços |
+| `{company_id}/employees/` | fotos da equipe |
 | `{company_id}/clients/` | fotos de clientes |
 | `{company_id}/branding/` | logo e capa da empresa |
 

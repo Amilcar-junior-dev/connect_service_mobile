@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { bumpAccountVersion } from './accountVersion';
 import { mmkvStorage } from './mmkvStorage';
+import { useAgendaStore } from './useAgendaStore';
 import { useAppointmentStore } from './useAppointmentStore';
 import { useClientStore } from './useClientStore';
 import { useCompanyStore } from './useCompanyStore';
@@ -10,6 +11,7 @@ import { useModalStore } from './useModalStore';
 import { useOnboardingStore } from './useOnboardingStore';
 import { useServiceStore } from './useServiceStore';
 import { toast } from './useToastStore';
+import { reminderService } from '~/services/reminderService';
 import { clearStoredSession, hasStoredSession, supabase } from '~/lib/supabase';
 
 const SIGN_OUT_LIMIT_MS = 5000;
@@ -29,16 +31,18 @@ interface AuthState {
   logout: () => Promise<void>;
 }
 
-// Agenda e equipe ainda só existem no aparelho: sair as apaga de vez
 function clearAccountData() {
   bumpAccountVersion();
   useClientStore.getState().clearClients();
   useCompanyStore.getState().clearCompany();
   useServiceStore.getState().clearServices();
   useAppointmentStore.getState().clearAppointments();
+  useAgendaStore.getState().resetAgenda();
   useEmployeeStore.getState().clearEmployees();
   useOnboardingStore.getState().resetOnboarding();
   useModalStore.getState().closeModal();
+  // Os avisos trazem nomes de clientes
+  reminderService.clear().catch(() => undefined);
 }
 
 export const useAuthStore = create<AuthState>()(

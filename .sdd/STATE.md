@@ -1,16 +1,17 @@
 # Estado atual do projeto
 
 > Única fonte sobre progresso. Mantenha curto: substitua o que mudou, não acumule histórico.
-> **Atualizado em:** 24/12/2026. Baseado em leitura do código e execução de testes. Estrutura do Supabase real conferida por exportação; Clientes foi testado no app pelo desenvolvedor.
+> **Atualizado em:** 28/12/2026. Baseado em leitura do código e execução de testes. Estrutura do Supabase real conferida por exportação; Clientes foi testado no app pelo desenvolvedor.
 
 ## Agora
 
-- **Trabalho atual:** revisão do harness, na branch `chore/harness-multi-ia`, criada a partir de `feat/clients-crud`.
-- **Git:** Clientes, base, Configurações e harness foram commitados em 24/12/2026 nesta branch.
+- **Trabalho atual:** entrega 2 de Agendamentos programada na branch `feat/agendamentos-entrega-2`, com commit local e sem push; falta o desenvolvedor aplicar a migration e testar (T14).
+- **Git:** Clientes, base, Configurações e harness já estão na `main`. `feat/equipe` saiu de lá, e `feat/agendamentos` saiu de `feat/equipe`: abrir os PRs nessa ordem, e a entrega 2 por último. As duas primeiras estão no GitHub.
 - **Base da V1:** concluída, revisada e testada pelo desenvolvedor.
 - **Configurações e horários:** concluído; migration aplicada e app testado pelo desenvolvedor em 24/12/2026.
-- **Equipe:** spec escrita em `.sdd/features/equipe/`, aguardando aprovação; nenhum código.
-- **Próximo passo:** desenvolvedor aprova a spec de Equipe; depois, programar.
+- **Equipe:** migration aplicada e app testado pelo desenvolvedor em 24/12/2026.
+- **Testes do desenvolvedor:** adiados por ele em 28/12/2026 e guardados em `.sdd/TESTES_PENDENTES.md`.
+- **Próximo passo:** layout da Página de agendamento aprovado em 28/12/2026; dividida em banco, site e app; falta aprovar `.sdd/features/pagina-agendamento/banco.md` e programar o banco.
 
 ## Harness
 
@@ -26,8 +27,8 @@
 | Login, cadastro e onboarding | Integrados ao Supabase; falta o deep link de redefinição de senha (ADR 0003) |
 | Serviços | CRUD integrado; commits nesta branch |
 | Clientes | **Aprovado**: revisão independente, migration aplicada e teste do desenvolvedor em 22/12/2026 |
-| Equipe | Só local; spec aguardando aprovação |
-| Agendamentos | Só local; conflito de horário usa dados fictícios |
+| Equipe | Migration aplicada e teste do desenvolvedor em 24/12/2026 |
+| Agendamentos | Entrega 1 **aprovada**: revisão, migrations aplicadas e teste do desenvolvedor em 24/12/2026. Entrega 2 programada, falta o teste do desenvolvedor |
 | Configurações ("Mais") | **Aprovado**: revisão independente, migration aplicada e teste do desenvolvedor |
 | Financeiro | Fora da V1 como tela; só o faturamento do período na Home (decidido em 22/12/2026) |
 

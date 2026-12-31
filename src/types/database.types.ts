@@ -207,6 +207,39 @@ export interface Database {
         };
         Relationships: [];
       };
+      employee_services: {
+        Row: {
+          employee_id: string;
+          service_id: string;
+          company_id: string;
+        };
+        Insert: {
+          employee_id: string;
+          service_id: string;
+          company_id: string;
+        };
+        Update: {
+          employee_id?: string;
+          service_id?: string;
+          company_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'employee_services_employee_id_fkey';
+            columns: ['employee_id'];
+            isOneToOne: false;
+            referencedRelation: 'employees';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'employee_services_service_id_fkey';
+            columns: ['service_id'];
+            isOneToOne: false;
+            referencedRelation: 'services';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       employees: {
         Row: {
           id: string;
@@ -216,6 +249,9 @@ export interface Database {
           phone: string | null;
           avatar_url: string | null;
           active: boolean;
+          is_owner: boolean;
+          all_services: boolean;
+          working_hours: Json | null;
           created_at: string;
         };
         Insert: {
@@ -226,6 +262,9 @@ export interface Database {
           phone?: string | null;
           avatar_url?: string | null;
           active?: boolean;
+          is_owner?: boolean;
+          all_services?: boolean;
+          working_hours?: Json | null;
           created_at?: string;
         };
         Update: {
@@ -236,6 +275,9 @@ export interface Database {
           phone?: string | null;
           avatar_url?: string | null;
           active?: boolean;
+          is_owner?: boolean;
+          all_services?: boolean;
+          working_hours?: Json | null;
           created_at?: string;
         };
         Relationships: [];
@@ -282,6 +324,44 @@ export interface Database {
         };
         Relationships: [];
       };
+      appointment_services: {
+        Row: {
+          id: string;
+          appointment_id: string;
+          company_id: string;
+          service_id: string | null;
+          name: string;
+          price: number;
+          duration_minutes: number;
+        };
+        Insert: {
+          id?: string;
+          appointment_id: string;
+          company_id: string;
+          service_id?: string | null;
+          name: string;
+          price: number;
+          duration_minutes: number;
+        };
+        Update: {
+          id?: string;
+          appointment_id?: string;
+          company_id?: string;
+          service_id?: string | null;
+          name?: string;
+          price?: number;
+          duration_minutes?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'appointment_services_appointment_id_fkey';
+            columns: ['appointment_id'];
+            isOneToOne: false;
+            referencedRelation: 'appointments';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       appointments: {
         Row: {
           id: string;
@@ -292,6 +372,10 @@ export interface Database {
           start_time: string;
           end_time: string;
           total_price: number;
+          original_price: number;
+          allow_conflict: boolean;
+          payment_method: string | null;
+          series_id: string | null;
           status: string;
           notes: string | null;
           reminder_option: string | null;
@@ -308,6 +392,10 @@ export interface Database {
           start_time: string;
           end_time: string;
           total_price?: number;
+          original_price?: number;
+          allow_conflict?: boolean;
+          payment_method?: string | null;
+          series_id?: string | null;
           status?: string;
           notes?: string | null;
           reminder_option?: string | null;
@@ -324,6 +412,10 @@ export interface Database {
           start_time?: string;
           end_time?: string;
           total_price?: number;
+          original_price?: number;
+          allow_conflict?: boolean;
+          payment_method?: string | null;
+          series_id?: string | null;
           status?: string;
           notes?: string | null;
           reminder_option?: string | null;
@@ -331,14 +423,73 @@ export interface Database {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'appointments_client_id_fkey';
+            columns: ['client_id'];
+            isOneToOne: false;
+            referencedRelation: 'clients';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'appointments_employee_id_fkey';
+            columns: ['employee_id'];
+            isOneToOne: false;
+            referencedRelation: 'employees';
+            referencedColumns: ['id'];
+          },
+        ];
       };
     };
     Views: {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      save_appointment: {
+        Args: {
+          p_id: string | null;
+          p_company_id: string;
+          p_client_id: string;
+          p_employee_id: string;
+          p_date: string;
+          p_start: string;
+          p_service_ids: string[];
+          p_total: number | null;
+          p_notes: string | null;
+          p_allow_conflict: boolean;
+          p_updated_at?: string | null;
+          p_price?: number;
+          p_minutes?: number;
+        };
+        Returns: string;
+      };
+      save_appointment_series: {
+        Args: {
+          p_series_id: string;
+          p_main_id: string | null;
+          p_ids: string[];
+          p_dates: string[];
+          p_versions: (string | null)[];
+          p_company_id: string;
+          p_client_id: string;
+          p_employee_id: string;
+          p_start: string;
+          p_service_ids: string[];
+          p_total: number | null;
+          p_notes: string | null;
+          p_price: number;
+          p_minutes: number;
+        };
+        Returns: undefined;
+      };
+      cancel_appointments: {
+        Args: { p_company_id: string; p_ids: string[]; p_versions: string[] };
+        Returns: undefined;
+      };
+      set_employee_services: {
+        Args: { p_employee_id: string; p_all: boolean; p_service_ids: string[] };
+        Returns: undefined;
+      };
     };
     Enums: {
       [_ in never]: never;

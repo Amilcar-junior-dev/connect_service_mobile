@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Close from '~/assets/svg/Close.svg';
 import Phone from '~/assets/svg/Phone.svg';
 import Whatsapp from '~/assets/svg/Whatsapp.svg';
+import { FutureAppointments } from '~/components/futureAppointments/FutureAppointments.view';
 import { useActiveTheme } from '~/hooks/colorScheme';
 
 import { ModalClientProfileData, useModalClientProfileViewModel } from './modalClientProfile.viewModel';
@@ -119,6 +120,13 @@ export function ModalClientProfile({ data }: ModalClientProfileProps) {
             <Text className={`text-danger font-bold`}>Excluir Cliente</Text>
           )}
         </TouchableOpacity>
+        <FutureAppointments
+          list={vm.futureAppointments}
+          message="Toque em cada um para cancelar:"
+          doneMessage="Nenhum agendamento futuro. Já dá para excluir."
+          showEmployee
+          onOpen={vm.closeModal}
+        />
       </View>
     </Modalize>
   );

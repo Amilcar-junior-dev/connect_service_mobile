@@ -1,22 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef } from 'react';
 
-import { Company, DayHours, WeekHours } from '~/models/company.model';
+import { useFutureAppointments } from '~/components/futureAppointments/useFutureAppointments';
+import { Company, WeekHours } from '~/models/company.model';
 import { companyService } from '~/services/companyService';
 import { getAccountVersion } from '~/store/accountVersion';
+import { useEmployeeStore } from '~/store/useEmployeeStore';
 import { toast } from '~/store/useToastStore';
-import {
-  copyToOtherDays,
-  getTime,
-  readWeekHours,
-  setTime,
-  Time,
-  TimeField,
-  toggleBreak,
-  validateWeek,
-  WEEK_DAYS,
-} from '~/utils/workingHours';
+import { leftHours } from '~/utils/affected';
+import { getHoursOfDate } from '~/utils/availability';
+import { readWeekHours } from '~/utils/workingHours';
 
 import { useSectionSave } from '../useSectionSave';
+import { useWeekDraft } from './useWeekDraft';
 
 /** Troca só os dias alterados na semana que está no banco, que pode ter mudado em outro aparelho. */
 async function mergeWithSavedWeek(days: WeekHours): Promise<WeekHours> {
@@ -29,55 +24,41 @@ async function mergeWithSavedWeek(days: WeekHours): Promise<WeekHours> {
 export function useHoursSectionViewModel(company: Company) {
   const { save, isSaving, canSave } = useSectionSave();
   const saved = useMemo(() => readWeekHours(company.operating_hours), [company.operating_hours]);
-  const [draft, setDraft] = useState<WeekHours>({});
-  const [target, setTarget] = useState<{ dayKey: string; field: TimeField } | null>(null);
-  const [lastDayKey, setLastDayKey] = useState('segunda');
+  const editor = useWeekDraft(saved);
 
-  const week = useMemo(() => ({ ...saved, ...draft }), [saved, draft]);
-  const changedDays = Object.fromEntries(
-    Object.entries(draft).filter(([key, day]) => JSON.stringify(day) !== JSON.stringify(saved[key]))
-  );
-  const isDirty = Object.keys(changedDays).length > 0;
-  // Um dia fechado não serve de modelo para copiar
-  const copyFrom = [lastDayKey, ...WEEK_DAYS.map(({ key }) => key)].find((key) => week[key].active);
-  const errors = useMemo(() => validateWeek(week), [week]);
+  const affected = useFutureAppointments({});
+  // Horário de antes da primeira mudança. Quem ainda está na lista não pode sumir ao salvar outro dia
+  const baseHours = useRef<unknown>(null);
 
-  const changeDay = (dayKey: string, change: (day: DayHours) => DayHours) => {
-    setLastDayKey(dayKey);
-    setDraft((current) => ({ ...current, [dayKey]: change(current[dayKey] ?? saved[dayKey]) }));
-  };
+  /** Quem ficou fora do horário novo, contando o horário próprio de cada profissional. */
+  const showAffected = (before: unknown, after: unknown) =>
+    affected.show(async (appointments) => {
+      if (!useEmployeeStore.getState().isFresh) await useEmployeeStore.getState().fetchEmployees();
+      const { employees, isFresh } = useEmployeeStore.getState();
+      if (!isFresh) throw new Error('Equipe indisponível');
+      return appointments.filter((item) => {
+        const own = employees.find(({ id }) => id === item.employee_id)?.working_hours ?? null;
+        const hoursIn = (week: unknown) => getHoursOfDate(item.appointment_date, week, own);
+        return leftHours(item, hoursIn(before), hoursIn(after));
+      });
+    });
 
   const onSave = async () => {
-    if (Object.keys(errors).length > 0) {
+    if (editor.hasErrors) {
       toast.error('Corrija os dias com erro para salvar.');
       return;
     }
     await save({
-      changes: async () => (isDirty ? { operating_hours: await mergeWithSavedWeek(changedDays) } : {}),
-      request: ({ operating_hours }) => companyService.updateHours(operating_hours ?? week),
+      changes: async () => (editor.isDirty ? { operating_hours: await mergeWithSavedWeek(editor.changedDays) } : {}),
+      request: ({ operating_hours }) => companyService.updateHours(operating_hours ?? editor.week),
       success: 'Horários salvos!',
-      onSaved: () => setDraft({}),
+      onSaved: ({ operating_hours }) => {
+        editor.reset();
+        if (affected.isClear) baseHours.current = company.operating_hours;
+        showAffected(baseHours.current, operating_hours);
+      },
     });
   };
 
-  return {
-    week,
-    errors,
-    isAllClosed: Object.values(week).every((day) => !day.active),
-    copyFromLabel: WEEK_DAYS.find(({ key }) => key === copyFrom)?.label,
-    toggleDay: (dayKey: string) => changeDay(dayKey, (day) => ({ ...day, active: !day.active })),
-    toggleBreak: (dayKey: string) => changeDay(dayKey, toggleBreak),
-    copyToOthers: () => copyFrom && setDraft(copyToOtherDays(week, copyFrom)),
-    target,
-    targetTime: target ? getTime(week[target.dayKey], target.field) : null,
-    openPicker: (dayKey: string, field: TimeField) => setTarget({ dayKey, field }),
-    closePicker: () => setTarget(null),
-    pickTime: (time: Time) => {
-      if (target) changeDay(target.dayKey, (day) => setTime(day, target.field, time));
-    },
-    onSave,
-    isSaving,
-    canSave,
-    isDirty,
-  };
+  return { affected, editor, onSave, isSaving, canSave, isDirty: editor.isDirty };
 }

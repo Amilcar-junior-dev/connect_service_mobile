@@ -21,3 +21,4 @@
 
 ## 📜 Histórico de Atualizações
 - 22/12/2026 - Tela documentada na correção da feature `clients-crud`.
+- 24/12/2026 - Cliente com agenda futura não pode ser excluído; o perfil lista os agendamentos.

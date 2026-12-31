@@ -1,5 +1,6 @@
-import { render } from '@testing-library/react-native';
 import { ReactElement } from 'react';
+
+import { render } from '@testing-library/react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 const METRICS = {

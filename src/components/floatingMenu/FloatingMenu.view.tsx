@@ -10,7 +10,9 @@ import Line from '~/assets/svg/Line.svg';
 
 import { useActiveTheme } from '~/hooks/colorScheme';
 import { useFloatingMenuViewModel } from './floatingMenu.viewModel';
+import { useAgendaStore } from '~/store/useAgendaStore';
 import { useModalStore } from '~/store/useModalStore';
+import { openNewAppointment } from '~/utils/openNewAppointment';
 
 
 export function FloatingMenu() {
@@ -24,7 +26,7 @@ export function FloatingMenu() {
     // { action: ()=> {}, id: 'reuniao', label: 'Reunião', icon:<Meet height={20} width={20} color={colors.ink}/> , width: 125 },
     // { action: ()=> {}, id: 'evento', label: 'Evento', icon: <Event  height={22} width={22} color={colors.ink}/>, width: 140 },
     { action: ()=> openModal('CLIENT', { origin: 'Floating Menu' }), id: 'clientes', label: 'Clientes', icon: <Contact height={20} width={20} color={colors.ink}/>, width: 155 },
-    { action: ()=> {}, id: 'agendamento', label: 'Agendamento', icon:<Event  height={22} width={22} color={colors.ink}/>, width: 170 },
+    { action: ()=> openNewAppointment(useAgendaStore.getState().selectedDate), id: 'agendamento', label: 'Agendamento', icon:<Event  height={22} width={22} color={colors.ink}/>, width: 170 },
     { action: ()=> openModal('SERVICE', {origin: 'Floating Menu'}), id: 'servico', label: 'Serviço', icon:<Agend height={18} width={18}  color={colors.ink}/> , width: 185 },
   ];
 

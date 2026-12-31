@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { Modalize } from 'react-native-modalize';
 
+import { useFutureAppointments } from '~/components/futureAppointments/useFutureAppointments';
 import { useIsMounted } from '~/hooks/useIsMounted';
 import { Client } from '~/models/client.model';
+import { APPOINTMENT_ERROR, hasErrorCode } from '~/services/appointmentService';
 import { clientService } from '~/services/clientService';
 import { getAccountVersion } from '~/store/accountVersion';
 import { useClientStore } from '~/store/useClientStore';
@@ -34,6 +36,7 @@ export const useModalClientProfileViewModel = (data?: ModalClientProfileData | n
   const openModal = useModalStore((state) => state.openModal);
   const removeClient = useClientStore((state) => state.removeClient);
   const client = data?.client;
+  const futureAppointments = useFutureAppointments({ clientId: client?.id });
 
   useEffect(() => {
     modalRef.current?.open();
@@ -49,10 +52,15 @@ export const useModalClientProfileViewModel = (data?: ModalClientProfileData | n
       removeClient(id);
       if (isMounted()) closeModal();
       toast.success('Cliente excluído com sucesso!');
-    } catch {
+    } catch (error) {
       if (account !== getAccountVersion()) return;
       isBusy.current = false;
       setIsDeleting(false);
+      if (hasErrorCode(error, APPOINTMENT_ERROR.hasFuture)) {
+        toast.error('Este cliente tem agendamentos futuros. Cancele cada um antes de excluir.');
+        futureAppointments.show();
+        return;
+      }
       toast.error('Não foi possível excluir o cliente');
     }
   };
@@ -71,6 +79,8 @@ export const useModalClientProfileViewModel = (data?: ModalClientProfileData | n
     phoneLabel: formatPhone(client?.phone),
     birthDateLabel: describeBirthDate(client?.birth_date),
     isDeleting,
+    futureAppointments,
+    closeModal,
     handleClose: () => {
       if (!isBusy.current) modalRef.current?.close();
     },
