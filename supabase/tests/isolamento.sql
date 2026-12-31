@@ -191,6 +191,7 @@ begin
   perform pg_temp.recusa_regra('cancelar agendamento de B', 'AG004', format('select public.cancel_appointments(%L, array[''b0000000-0000-4000-8000-000000000007'']::uuid[], array[now()])', de_b));
   perform pg_temp.recusa_regra('mudar repetição de B', 'AG004', format('select public.save_appointment_series(gen_random_uuid(), null, array[''b0000000-0000-4000-8000-000000000007'']::uuid[], array[current_date + 60], array[now()], %L, ''a0000000-0000-4000-8000-000000000006'', ''a0000000-0000-4000-8000-000000000005'', ''09:00'', array[''a0000000-0000-4000-8000-000000000004'']::uuid[], null, null, 1, 1)', de_a));
   perform pg_temp.recusa('serviço em agendamento de B', format('insert into public.appointment_services (appointment_id, company_id, name, price, duration_minutes) values (''b0000000-0000-4000-8000-000000000007'', %L, ''x'', 1, 1)', de_a));
+  perform pg_temp.recusa('ler tentativas da página', 'select 1 from public.booking_attempts');
   perform pg_temp.recusa('ler empresa', format('select 1 from public.companies where id = %L', de_b));
   perform pg_temp.recusa('alterar empresa', format('update public.companies set company_name = ''x'' where id = %L', de_b));
   perform pg_temp.recusa('apagar empresa', format('delete from public.companies where id = %L', de_b));
@@ -223,7 +224,7 @@ begin
   perform set_config('request.jwt.claim.sub', '', true);
   perform set_config('request.jwt.claims', '{"role":"anon"}', true);
   execute 'set local role anon';
-  foreach t in array array['public.users', 'public.companies', 'public.service_categories', 'public.services', 'public.employees', 'public.clients', 'public.appointments', 'public.schedule_blocks', 'public.employee_services', 'public.appointment_services', 'storage.objects'] loop
+  foreach t in array array['public.users', 'public.companies', 'public.service_categories', 'public.services', 'public.employees', 'public.clients', 'public.appointments', 'public.schedule_blocks', 'public.employee_services', 'public.appointment_services', 'public.booking_attempts', 'storage.objects'] loop
     perform pg_temp.recusa('visitante lê ' || t, format('select 1 from %s', t));
   end loop;
   perform pg_temp.recusa('visitante cria empresa', $q$insert into public.companies (company_name, slug, segment, team_size, service_type) values ('x', 'teste-isolamento-f', 'x', 'solo', 'fixed')$q$);

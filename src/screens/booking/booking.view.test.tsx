@@ -195,3 +195,85 @@ describe('repetição', () => {
     expect(toastText()).toMatch(/Não foi possível/);
   });
 });
+
+describe('pelo link', () => {
+  const fromLink: Partial<Appointment> = {
+    source: 'link', client_name_given: 'Aninha', client_notes: 'Franja mais comprida', notes: 'Trazer a cera',
+    client_question: 'Máquina ou tesoura?', client_answer: 'Tesoura', expected_payment_method: 'pix',
+  };
+  const canceledByClient: Partial<Appointment> = { ...fromLink, status: 'canceled', link_canceled_at: '2027-01-04T15:10:00' };
+
+  it('[TDD-11] a etiqueta só aparece no que veio do link', async () => {
+    await open(fromLink);
+    expect(screen.getByText('Pelo link')).toBeTruthy();
+  });
+
+  it('[TDD-11] agendamento feito no app não mostra nada do link', async () => {
+    await open({ source: 'app' });
+    for (const text of ['Pelo link', 'Nome informado', 'Observação do cliente', 'Pagamento previsto', 'Cancelado pelo cliente em']) {
+      expect(screen.queryByText(text)).toBeNull();
+    }
+  });
+
+  it('[TDD-14] mostra nome informado, observação e resposta, separados da nota do dono', async () => {
+    await open(fromLink);
+    for (const text of ['Nome informado', 'Aninha', 'Observação do cliente', 'Franja mais comprida', 'Máquina ou tesoura?', 'Tesoura', 'Nota', 'Trazer a cera']) {
+      expect(screen.getByText(text)).toBeTruthy();
+    }
+  });
+
+  it('[TDD-14] pergunta sem resposta não aparece', async () => {
+    await open({ ...fromLink, client_answer: null });
+    expect(screen.queryByText('Máquina ou tesoura?')).toBeNull();
+  });
+
+  it('[TDD-19] a forma prevista já vem marcada e é gravada ao concluir', async () => {
+    await open(fromLink);
+    expect(screen.getByText('Pagamento previsto')).toBeTruthy();
+    expect(screen.getByLabelText('Pix').props.accessibilityState.selected).toBe(true);
+    await press('Concluir');
+    expect(service.changeStatus).toHaveBeenCalledWith(expect.objectContaining({ to: 'completed', paymentMethod: 'pix' }));
+  });
+
+  it('[TDD-19] desmarcar vale mesmo se a tela recarregar', async () => {
+    await open(fromLink);
+    await press('Pix');
+    await act(async () => useAppointmentStore.getState().refresh());
+    await waitFor(() => expect(isDisabled('Concluir')).toBe(false));
+    expect(screen.getByLabelText('Pix').props.accessibilityState.selected).toBe(false);
+    await press('Concluir');
+    expect(service.changeStatus).toHaveBeenCalledWith(expect.objectContaining({ paymentMethod: null }));
+  });
+
+  it('[TDD-19] trocar a forma vale', async () => {
+    await open(fromLink);
+    await press('Dinheiro');
+    await press('Concluir');
+    expect(service.changeStatus).toHaveBeenCalledWith(expect.objectContaining({ paymentMethod: 'cash' }));
+  });
+
+  it('[TDD-19] fora do atendimento em aberto, a forma prevista não aparece', async () => {
+    await open({ ...fromLink, status: 'completed', payment_method: 'cash' });
+    expect(screen.queryByText('Pagamento previsto')).toBeNull();
+    expect(screen.getByText('Dinheiro')).toBeTruthy();
+  });
+
+  it('[TDD-35] desfazer o cancelamento do cliente pede confirmação', async () => {
+    await open(canceledByClient);
+    expect(screen.getByText('Cancelado pelo cliente em')).toBeTruthy();
+    expect(screen.getByText('4 de janeiro, 15:10')).toBeTruthy();
+    await press('Desfazer e voltar para confirmado');
+    expect(lastAlert()?.[1]).toBe('Foi o cliente que cancelou. Combine com ele antes. O link dele volta a mostrar o agendamento como confirmado.');
+    await answerAlert('Voltar');
+    expect(service.changeStatus).not.toHaveBeenCalled();
+    await press('Desfazer e voltar para confirmado');
+    await answerAlert('Confirmar');
+    expect(service.changeStatus).toHaveBeenCalledWith(expect.objectContaining({ from: 'canceled', to: 'confirmed' }));
+  });
+
+  it('[TDD-35] cancelado pelo dono volta sem perguntar', async () => {
+    await open({ ...fromLink, status: 'canceled', link_canceled_at: null });
+    await press('Desfazer e voltar para confirmado');
+    expect(service.changeStatus).toHaveBeenCalled();
+  });
+});

@@ -9,7 +9,23 @@ export interface AppointmentService {
   duration_minutes: number;
 }
 
-export interface Appointment {
+/** O que vem da página de agendamento. Falta no que foi salvo no aparelho por uma versão anterior. */
+export interface LinkDetails {
+  source: 'app' | 'link';
+  created_at: string;
+  /** O que o cliente pretende usar. payment_method é o que foi pago. */
+  expected_payment_method: PaymentMethod | null;
+  /** Nome digitado, quando difere do cadastro. */
+  client_name_given: string | null;
+  client_notes: string | null;
+  /** A pergunta como estava no dia. */
+  client_question: string | null;
+  client_answer: string | null;
+  /** Quando o cliente cancelou pelo link. */
+  link_canceled_at: string | null;
+}
+
+export interface Appointment extends Partial<LinkDetails> {
   id: string;
   client_id: string | null;
   client_name: string;

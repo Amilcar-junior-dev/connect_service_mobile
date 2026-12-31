@@ -24,5 +24,9 @@ jobs:
         with:
           node-version: 24
           cache: yarn
+          cache-dependency-path: |
+            yarn.lock
+            web/yarn.lock
       - run: yarn install --frozen-lockfile --ignore-scripts
+      - run: yarn --cwd web install --frozen-lockfile --ignore-scripts
       - run: node scripts/verify.mjs

@@ -1,3 +1,5 @@
+import { PaymentMethod } from './appointment.model';
+
 // type, e não interface, para o TypeScript aceitar como JSON do banco
 export type TimeRange = {
   startHours: number;
@@ -21,6 +23,24 @@ export interface BookingRules {
   cancel_deadline_minutes: number;
 }
 
+export type FieldMode = 'off' | 'optional' | 'required';
+
+/** O que a página de agendamento mostra e pergunta. */
+export interface PageSettings {
+  booking_show_prices: boolean;
+  booking_choose_employee: boolean;
+  booking_email_field: FieldMode;
+  booking_birth_field: FieldMode;
+  booking_notes_field: FieldMode;
+  booking_question_field: FieldMode;
+  booking_question: string | null;
+  booking_payment_methods: PaymentMethod[];
+}
+
+export interface PageStatus {
+  booking_page_enabled: boolean;
+}
+
 export interface CompanyProfile {
   company_name: string;
   slug: string;
@@ -41,7 +61,8 @@ export interface CompanyProfile {
   avatar_url: string | null;
 }
 
-export interface Company extends CompanyProfile, BookingRules {
+/** Os dados da página faltam na empresa salva no aparelho por uma versão anterior. */
+export interface Company extends CompanyProfile, BookingRules, Partial<PageSettings & PageStatus> {
   id: string;
   operating_hours: unknown;
 }

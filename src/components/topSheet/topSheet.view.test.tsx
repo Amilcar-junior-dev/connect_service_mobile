@@ -1,9 +1,12 @@
 import React from 'react';
-import { act, render } from '@testing-library/react-native';
+import { router } from 'expo-router';
+import { act, fireEvent, render } from '@testing-library/react-native';
 // @ts-ignore
 import { __triggerAuthStateChange, supabase } from '~/lib/supabase';
 import '~/store/useAuthStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
+import { useBookingInboxStore } from '~/store/useBookingInboxStore';
+import { booking } from '~/utils/testing/appointmentFixtures';
 import { TopSheet } from './topSheet.view';
 
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0 }) }));
@@ -40,5 +43,33 @@ describe('TopSheet', () => {
   it('[TDD-14] não mostra valores fictícios', async () => {
     const view = await render(<TopSheet translateY={translateY} />);
     expect(JSON.stringify(view.toJSON())).not.toMatch(/580|R\$/);
+  });
+
+  describe('sino', () => {
+    const show = (count: number, seenAt: string | null = null) =>
+      useBookingInboxStore.setState({
+        entries: Array.from({ length: count }, (_item, index) => ({
+          kind: 'created' as const, at: `2027-01-04T09:00:0${index % 10}+00:00`, appointment: { ...booking, id: `a${index}` },
+        })),
+        seenAt,
+      });
+
+    it.each([[3, '3', 'Avisos da página, 3 novos'], [1, '1', 'Avisos da página, 1 novo'], [10, '9+', 'Avisos da página, 10 novos']])(
+      '[TDD-10] %i novos', async (count, text, label) => {
+        show(count);
+        const view = await render(<TopSheet translateY={translateY} />);
+        expect(view.getByText(text)).toBeTruthy();
+        await fireEvent.press(view.getByLabelText(label));
+        expect(router.navigate).toHaveBeenCalledWith('/booking-inbox');
+      }
+    );
+
+    it('[TDD-10] sem novos, mostra só o ícone', async () => {
+      show(3, '2027-01-05T00:00:00+00:00');
+      const view = await render(<TopSheet translateY={translateY} />);
+      expect(view.getByLabelText('Avisos da página')).toBeTruthy();
+      expect(view.queryByText('3')).toBeNull();
+      expect(view.queryByText('0')).toBeNull();
+    });
   });
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React from "react";
 
 import { View, Dimensions, Text, TouchableOpacity, Platform, Image } from "react-native";
 
@@ -20,14 +20,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Notification from '~/assets/svg/Notification.svg';
 import { useActiveTheme } from "~/hooks/colorScheme";
-import { supabase } from "~/lib/supabase";
-import { useAuthStore } from "~/store/useAuthStore";
-import { useCompanyStore } from "~/store/useCompanyStore";
-import { useOnboardingStore } from "~/store/useOnboardingStore";
-import { remoteImage } from "~/utils/remoteImage";
 
 import { AgendaSummary } from './AgendaSummary.view';
-
+import { useTopSheetViewModel } from './topSheet.viewModel';
 
 interface TopSheetProps {
   translateY: SharedValue<number>;
@@ -38,35 +33,7 @@ export function TopSheet({ translateY }: TopSheetProps) {
   const insets = useSafeAreaInsets();
   const { colors } = useActiveTheme();
 
-  const email = useAuthStore((state) => state.user?.email);
-  const company = useCompanyStore((state) => state.company);
-  const storeAvatar = useOnboardingStore((state) => state.avatarUrl);
-  const storeName = useOnboardingStore((state) => state.firstName);
-  const storeWorkplace = useOnboardingStore((state) => state.workplaceName);
-
-  const [metaAvatar, setMetaAvatar] = useState('');
-  const [metaName, setMetaName] = useState('');
-
-  useEffect(() => {
-    let isCurrent = true;
-    const loadUserProfile = async () => {
-      setMetaAvatar('');
-      setMetaName('');
-      const { data } = await supabase.auth.getUser();
-      if (!isCurrent) return;
-      setMetaAvatar(data?.user?.user_metadata?.avatar_url ?? '');
-      setMetaName(data?.user?.user_metadata?.full_name ?? '');
-    };
-    // Sem o perfil, o topo mostra o nome padrão
-    loadUserProfile().catch(() => undefined);
-    return () => {
-      isCurrent = false;
-    };
-  }, [email]);
-
-  // Com a empresa carregada, ela manda: uma foto removida não pode voltar pelo perfil antigo
-  const avatarUri = company ? remoteImage(company.avatar_url) : remoteImage(storeAvatar) || remoteImage(metaAvatar);
-  const displayName = company?.company_name || storeWorkplace || storeName || metaName || 'Connect Service';
+  const vm = useTopSheetViewModel();
 
   const statusBarHeight = insets.top;
   const EXPANDED_HEIGHT = height * (Platform.OS === 'android' ? 0.27 : 0.25);
@@ -164,23 +131,37 @@ export function TopSheet({ translateY }: TopSheetProps) {
           <Animated.View className="w-full h-14 flex-row items-center" style={headerAnimatedStyle}>
             <View className="w-[20%] h-full items-center justify-center">
               <View className="w-[45px] h-[45px] rounded-full items-center justify-center bg-tintBlue overflow-hidden">
-                {avatarUri ? (
-                  <Image source={{ uri: avatarUri }} className="w-full h-full" resizeMode="cover" />
+                {vm.avatarUri ? (
+                  <Image source={{ uri: vm.avatarUri }} className="w-full h-full" resizeMode="cover" />
                 ) : (
                   <Text className="text-lg font-robotoBold text-ink">
-                    {displayName.charAt(0).toUpperCase()}
+                    {vm.displayName.charAt(0).toUpperCase()}
                   </Text>
                 )}
               </View>
             </View>
             <View className="w-[60%] h-full justify-center">
               <Text className="text-xl font-robotoBold text-ink" numberOfLines={1}>
-                {displayName}
+                {vm.displayName}
               </Text>
             </View>
             <View className="w-[20%] h-full items-end justify-center">
-              <TouchableOpacity onPress={() => console.log('clicou no icone de notificação')}>
+              <TouchableOpacity
+                onPress={vm.openInbox}
+                hitSlop={8}
+                activeOpacity={0.7}
+                accessibilityRole="button"
+                accessibilityLabel={vm.inboxLabel}
+                className={`p-3`}
+              >
                 <Notification color={colors.ink} height={20} width={20} />
+                {vm.newText && (
+                  <View
+                    className={`absolute top-1 right-0 min-w-[18px] h-[18px] px-1 rounded-full items-center justify-center bg-action`}
+                  >
+                    <Text className={`text-onAction text-[11px] font-robotoBold`}>{vm.newText}</Text>
+                  </View>
+                )}
               </TouchableOpacity>
             </View>
           </Animated.View>

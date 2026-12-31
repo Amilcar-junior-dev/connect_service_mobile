@@ -1966,7 +1966,7 @@
   {
    "n": "Página de agendamento",
    "m": "pagina",
-   "s": "depois",
+   "s": "agora",
    "i": [
     {
      "t": "Registrar o domínio",
@@ -1978,10 +1978,12 @@
     },
     {
      "t": "Aprovar as regras",
-     "q": "Você"
+     "q": "Você",
+     "f": true
     },
     {
-     "t": "Programar, testar e revisar"
+     "t": "Programar, testar e revisar",
+     "f": true
     },
     {
      "t": "Testar pelo link",

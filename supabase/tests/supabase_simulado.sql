@@ -11,4 +11,6 @@ create function storage.foldername(name text) returns text[] language sql immuta
   select (string_to_array(name, '/'))[1:array_length(string_to_array(name, '/'), 1) - 1] $$;
 grant usage on schema public, auth, storage to anon, authenticated, service_role;
 grant select, insert, update, delete on storage.objects, storage.buckets to anon, authenticated, service_role;
+-- Funções novas, sim: as migrations precisam de revoke.
+alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 -- Como nos projetos novos, as tabelas de public não são liberadas sozinhas: as migrations precisam de grant.

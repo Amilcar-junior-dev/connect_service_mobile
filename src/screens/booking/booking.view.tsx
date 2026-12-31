@@ -91,7 +91,16 @@ export function BookingScreen({ appointmentId }: { appointmentId: string }) {
           {appointment && (
             <View pointerEvents={vm.isSaving ? 'none' : 'auto'}>
               <Text className={`text-ink text-2xl font-robotoBold`}>{appointment.client_name}</Text>
-              <Text className={`text-muted text-sm font-robotoMedium mb-2`}>{STATUS_LABELS[appointment.status]}</Text>
+              <View className={`flex-row items-center gap-x-2 mb-2`}>
+                <Text className={`text-muted text-sm font-robotoMedium`}>{STATUS_LABELS[appointment.status]}</Text>
+                {vm.isFromLink && (
+                  <View className={`px-2 py-0.5 rounded-full border border-stone`}>
+                    <Text className={`text-ink text-xs font-robotoMedium`}>Pelo link</Text>
+                  </View>
+                )}
+              </View>
+              {vm.clientCanceledAt && <Field label="Cancelado pelo cliente em" value={vm.clientCanceledAt} />}
+              {appointment.client_name_given && <Field label="Nome informado" value={appointment.client_name_given} />}
               <Field
                 label="Quando"
                 value={`${describeDate(appointment.appointment_date)}, ${appointment.start_time} às ${appointment.end_time}`}
@@ -112,6 +121,11 @@ export function BookingScreen({ appointmentId }: { appointmentId: string }) {
               />
               {appointment.payment_method && (
                 <Field label="Pagamento" value={PAYMENT_LABELS[appointment.payment_method]} />
+              )}
+              {vm.expectedPayment && <Field label="Pagamento previsto" value={PAYMENT_LABELS[vm.expectedPayment]} />}
+              {appointment.client_notes && <Field label="Observação do cliente" value={appointment.client_notes} />}
+              {appointment.client_question && appointment.client_answer && (
+                <Field label={appointment.client_question} value={appointment.client_answer} />
               )}
               {appointment.notes && <Field label="Nota" value={appointment.notes} />}
 

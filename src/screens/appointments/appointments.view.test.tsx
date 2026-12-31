@@ -11,6 +11,13 @@ jest.mock('~/services/serviceCatalogService', () => ({
 }));
 
 describe('Tela de Agendamentos', () => {
+  it('[TDD-08] dia sugerido sem hora aparece como campo por preencher', async () => {
+    await render(<ApointmentScreen initialDate="2099-01-15" requestId="1" />);
+    const text = await screen.findByText('15/01/2099, escolha a hora');
+    expect(text.props.className).toContain('text-muted');
+    expect(text.props.className).not.toContain('text-ink');
+  });
+
   it('[TDD-55] cadastra um cliente pelo botão e o mostra selecionado', async () => {
     await render(<ApointmentScreen />);
     expect(screen.queryByText('Ana Carolina')).toBeNull();

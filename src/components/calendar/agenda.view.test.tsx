@@ -1,4 +1,5 @@
 import React from 'react';
+import { AppState } from 'react-native';
 
 import { router } from 'expo-router';
 
@@ -8,6 +9,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-
 import { AgendaSummary } from '~/components/topSheet/AgendaSummary.view';
 import { Employee } from '~/models/employee.model';
 import { appointmentService } from '~/services/appointmentService';
+import { bookingInboxService } from '~/services/bookingInboxService';
 import { employeeService } from '~/services/employeeService';
 import { useAgendaStore } from '~/store/useAgendaStore';
 import { useAppointmentStore } from '~/store/useAppointmentStore';
@@ -24,6 +26,7 @@ jest.mock('react-native-calendars', () => ({
 }));
 jest.mock('~/contexts/TabBarContext', () => ({ useTabBar: () => ({ tabBarOffset: { value: 0 } }) }));
 jest.mock('~/services/appointmentService', () => ({ appointmentService: { fetchAppointments: jest.fn() } }));
+jest.mock('~/services/bookingInboxService', () => ({ bookingInboxService: { fetchInbox: jest.fn(async () => ({ entries: [], seenAt: null })) } }));
 jest.mock('~/services/employeeService', () => ({ employeeService: { fetchEmployees: jest.fn() } }));
 jest.mock('~/utils/localDate', () => ({ ...jest.requireActual('~/utils/localDate'), todayIso: () => '2027-01-05' }));
 
@@ -154,4 +157,122 @@ it('[TDD-16] o resumo conta o valor ajustado', async () => {
   await open([bruno]);
   expect(screen.getAllByText(/40,00/).length).toBeGreaterThan(0);
   expect(screen.queryByText(/50,00/)).toBeNull();
+});
+
+it('[TDD-10] busca os avisos da página ao abrir a Home, ao voltar para o app e ao puxar a lista', async () => {
+  const listen = jest.spyOn(AppState, 'addEventListener');
+  const fetchInbox = jest.mocked(bookingInboxService.fetchInbox);
+  await open();
+  expect(fetchInbox).toHaveBeenCalledTimes(1);
+  await act(async () => listen.mock.calls.forEach(([, onChange]) => onChange('active')));
+  expect(fetchInbox).toHaveBeenCalledTimes(2);
+  const [list] = screen.container.queryAll((node) => Boolean(node.props.refreshControl));
+  await act(async () => list.props.refreshControl.props.onRefresh());
+  expect(fetchInbox).toHaveBeenCalledTimes(3);
+});
+
+it('[TDD-10] voltar para a Home busca de novo a agenda e os avisos', async () => {
+  const focus = jest.spyOn(jest.requireMock('expo-router'), 'useFocusEffect');
+  await open();
+  const onFocus = focus.mock.calls.at(-1)?.[0] as () => void;
+  jest.mocked(bookingInboxService.fetchInbox).mockClear();
+  fetchMock.mockClear();
+  await act(async () => onFocus());
+  expect(bookingInboxService.fetchInbox).toHaveBeenCalledTimes(1);
+  expect(fetchMock).toHaveBeenCalled();
+});
+
+it('[TDD-21] só puxar a agenda mostra a rodinha; busca automática não, porque ficaria presa no iPhone', async () => {
+  await open();
+  const pull = () => screen.container.queryAll((node) => Boolean(node.props.refreshControl))[0].props.refreshControl.props;
+  let finish: (value: never[]) => void = () => undefined;
+  fetchMock.mockReturnValue(new Promise((resolve) => (finish = resolve)));
+  await act(async () => {
+    useAppointmentStore.getState().refresh();
+  });
+  expect(useAppointmentStore.getState().isLoading).toBe(true);
+  expect(pull().refreshing).toBe(false);
+  await act(async () => {
+    pull().onRefresh();
+  });
+  expect(pull().refreshing).toBe(true);
+  await act(async () => finish([]));
+  expect(pull().refreshing).toBe(false);
+});
+
+describe('busca a cada minuto, com a Home aberta', () => {
+  const fetchInbox = jest.mocked(bookingInboxService.fetchInbox);
+  const originalState = AppState.currentState;
+  const setAppState = (state: string) => Object.defineProperty(AppState, 'currentState', { value: state, configurable: true, writable: true });
+  let ticks: (() => void)[] = [];
+  const minute = () => act(async () => ticks.forEach((tick) => tick()));
+
+  beforeEach(() => {
+    ticks = [];
+    setAppState('active');
+    const realSetInterval = global.setInterval;
+    jest.spyOn(global, 'setInterval').mockImplementation(((run: () => void, delay: number) => {
+      if (delay !== 60_000) return realSetInterval(run, delay);
+      ticks.push(run);
+      return run;
+    }) as never);
+    const realClearInterval = global.clearInterval;
+    jest.spyOn(global, 'clearInterval').mockImplementation(((id: never) => {
+      if (typeof id !== 'function') return realClearInterval(id);
+      ticks = ticks.filter((tick) => tick !== id);
+    }) as never);
+  });
+  afterEach(() => {
+    jest.restoreAllMocks();
+    setAppState(originalState);
+  });
+
+  it('[TDD-10] mostra o que chegou pela página, sem redesenhar o calendário à toa', async () => {
+    await open();
+    fetchInbox.mockClear();
+    const drawn = mockCalendar.mock.calls.length;
+    fetchMock.mockImplementation(async ({ onlyOpen }) => (onlyOpen ? [] : [...list, { ...booking, id: 'a11', client_name: 'Pelo link' }]));
+    await minute();
+    expect(fetchInbox).toHaveBeenCalledTimes(1);
+    expect(await screen.findByText('Pelo link')).toBeTruthy();
+    expect(mockCalendar.mock.calls.length).toBe(drawn);
+  });
+
+  it('[TDD-10] não busca com o app em segundo plano nem com outra busca em andamento', async () => {
+    await open();
+    fetchInbox.mockClear();
+    setAppState('background');
+    await minute();
+    expect(fetchInbox).not.toHaveBeenCalled();
+    setAppState('active');
+    useAppointmentStore.setState({ isLoading: true });
+    await minute();
+    expect(fetchInbox).not.toHaveBeenCalled();
+  });
+
+  it('[TDD-10] para ao sair da Home', async () => {
+    let leave: (() => void) | void = undefined;
+    const { useEffect } = jest.requireActual<typeof React>('react');
+    jest.spyOn(jest.requireMock('expo-router'), 'useFocusEffect').mockImplementation(((effect: () => (() => void) | void) => {
+      useEffect(() => {
+        leave = effect();
+      }, [effect]);
+    }) as never);
+    await open();
+    fetchInbox.mockClear();
+    await act(async () => leave?.());
+    await minute();
+    expect(fetchInbox).not.toHaveBeenCalled();
+  });
+
+  it('[TDD-21] sem internet, a mensagem de erro não pisca a cada minuto', async () => {
+    fetchMock.mockRejectedValue(new Error('sem rede'));
+    await open();
+    expect(screen.getByText('Tentar novamente')).toBeTruthy();
+    fetchMock.mockReturnValue(new Promise(() => undefined));
+    await minute();
+    expect(useAppointmentStore.getState().isLoading).toBe(true);
+    expect(screen.getByText('Tentar novamente')).toBeTruthy();
+    expect(screen.queryByLabelText('Carregando agenda')).toBeNull();
+  });
 });

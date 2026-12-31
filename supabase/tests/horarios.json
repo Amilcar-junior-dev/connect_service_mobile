@@ -1,0 +1,698 @@
+{
+ "date": "2030-01-08",
+ "cases": [
+  {
+   "name": "A: atendimento no meio da manhã",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [
+    {
+     "start": "10:00",
+     "end": "10:30",
+     "status": "confirmed"
+    }
+   ],
+   "blocks": [],
+   "expected": [
+    "09:00",
+    "10:30",
+    "10:45",
+    "11:00",
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "14:15",
+    "14:30",
+    "14:45",
+    "15:00",
+    "15:15",
+    "15:30",
+    "15:45",
+    "16:00",
+    "16:15",
+    "16:30",
+    "16:45",
+    "17:00"
+   ]
+  },
+  {
+   "name": "A: concluído também ocupa",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [
+    {
+     "start": "10:00",
+     "end": "10:30",
+     "status": "completed"
+    }
+   ],
+   "blocks": [],
+   "expected": [
+    "09:00",
+    "10:30",
+    "10:45",
+    "11:00",
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "14:15",
+    "14:30",
+    "14:45",
+    "15:00",
+    "15:15",
+    "15:30",
+    "15:45",
+    "16:00",
+    "16:15",
+    "16:30",
+    "16:45",
+    "17:00"
+   ]
+  },
+  {
+   "name": "B: cancelado e falta liberam",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [
+    {
+     "start": "10:00",
+     "end": "10:30",
+     "status": "canceled"
+    },
+    {
+     "start": "14:00",
+     "end": "15:00",
+     "status": "no_show"
+    }
+   ],
+   "blocks": [],
+   "expected": [
+    "09:00",
+    "09:15",
+    "09:30",
+    "09:45",
+    "10:00",
+    "10:15",
+    "10:30",
+    "10:45",
+    "11:00",
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "14:15",
+    "14:30",
+    "14:45",
+    "15:00",
+    "15:15",
+    "15:30",
+    "15:45",
+    "16:00",
+    "16:15",
+    "16:30",
+    "16:45",
+    "17:00"
+   ]
+  },
+  {
+   "name": "C: horário próprio menor",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": null
+    }
+   },
+   "employee": {
+    "terca": {
+     "active": true,
+     "startHours": 8,
+     "startMinutes": 0,
+     "endHours": 14,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": [
+    "09:00",
+    "09:15",
+    "09:30",
+    "09:45",
+    "10:00",
+    "10:15",
+    "10:30",
+    "10:45",
+    "11:00",
+    "13:00"
+   ]
+  },
+  {
+   "name": "D: intervalo na ponta vira começo",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 12,
+     "startMinutes": 30,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": null
+    }
+   },
+   "employee": {
+    "terca": {
+     "active": true,
+     "startHours": 8,
+     "startMinutes": 0,
+     "endHours": 17,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": [
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "14:15",
+    "14:30",
+    "14:45",
+    "15:00",
+    "15:15",
+    "15:30",
+    "15:45",
+    "16:00"
+   ]
+  },
+  {
+   "name": "D: intervalo na ponta, com abertura quebrada",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 12,
+     "startMinutes": 35,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": null
+    }
+   },
+   "employee": {
+    "terca": {
+     "active": true,
+     "startHours": 8,
+     "startMinutes": 0,
+     "endHours": 17,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": [
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "14:15",
+    "14:30",
+    "14:45",
+    "15:00",
+    "15:15",
+    "15:30",
+    "15:45",
+    "16:00"
+   ]
+  },
+  {
+   "name": "D: intervalo na ponta vira fim",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 8,
+     "startMinutes": 0,
+     "endHours": 12,
+     "endMinutes": 30,
+     "break": null
+    }
+   },
+   "employee": {
+    "terca": {
+     "active": true,
+     "startHours": 8,
+     "startMinutes": 0,
+     "endHours": 17,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": [
+    "08:00",
+    "08:15",
+    "08:30",
+    "08:45",
+    "09:00",
+    "09:15",
+    "09:30",
+    "09:45",
+    "10:00",
+    "10:15",
+    "10:30",
+    "10:45",
+    "11:00"
+   ]
+  },
+  {
+   "name": "E: folga por período",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [
+    {
+     "start": "15:00:00",
+     "end": "16:00:00"
+    }
+   ],
+   "expected": [
+    "09:00",
+    "09:15",
+    "09:30",
+    "09:45",
+    "10:00",
+    "10:15",
+    "10:30",
+    "10:45",
+    "11:00",
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "16:00",
+    "16:15",
+    "16:30",
+    "16:45",
+    "17:00"
+   ]
+  },
+  {
+   "name": "F: folga o dia todo",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [
+    {
+     "start": null,
+     "end": null
+    }
+   ],
+   "expected": []
+  },
+  {
+   "name": "F: empresa fechada",
+   "company": {
+    "terca": {
+     "active": false,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "employee": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": null
+    }
+   },
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": []
+  },
+  {
+   "name": "F: profissional não atende no dia",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "employee": {
+    "terca": {
+     "active": false,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": null
+    }
+   },
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": []
+  },
+  {
+   "name": "F: horário inválido",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": "9"
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": []
+  },
+  {
+   "name": "F: dia ausente",
+   "company": {
+    "terca": null
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": []
+  },
+  {
+   "name": "G: começo quebrado",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 10,
+     "endHours": 11,
+     "endMinutes": 0,
+     "break": null
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": [
+    "09:10",
+    "09:25",
+    "09:40",
+    "09:55"
+   ]
+  },
+  {
+   "name": "H: sem intervalo próprio atende no almoço",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12,
+      "startMinutes": 0,
+      "endHours": 13,
+      "endMinutes": 0
+     }
+    }
+   },
+   "employee": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": null
+    }
+   },
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": [
+    "09:00",
+    "09:15",
+    "09:30",
+    "09:45",
+    "10:00",
+    "10:15",
+    "10:30",
+    "10:45",
+    "11:00",
+    "11:15",
+    "11:30",
+    "11:45",
+    "12:00",
+    "12:15",
+    "12:30",
+    "12:45",
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "14:15",
+    "14:30",
+    "14:45",
+    "15:00",
+    "15:15",
+    "15:30",
+    "15:45",
+    "16:00",
+    "16:15",
+    "16:30",
+    "16:45",
+    "17:00"
+   ]
+  },
+  {
+   "name": "Intervalo inválido é ignorado",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 18,
+     "endMinutes": 0,
+     "break": {
+      "startHours": 12
+     }
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": [
+    "09:00",
+    "09:15",
+    "09:30",
+    "09:45",
+    "10:00",
+    "10:15",
+    "10:30",
+    "10:45",
+    "11:00",
+    "11:15",
+    "11:30",
+    "11:45",
+    "12:00",
+    "12:15",
+    "12:30",
+    "12:45",
+    "13:00",
+    "13:15",
+    "13:30",
+    "13:45",
+    "14:00",
+    "14:15",
+    "14:30",
+    "14:45",
+    "15:00",
+    "15:15",
+    "15:30",
+    "15:45",
+    "16:00",
+    "16:15",
+    "16:30",
+    "16:45",
+    "17:00"
+   ]
+  },
+  {
+   "name": "Termina antes da meia-noite",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 22,
+     "startMinutes": 0,
+     "endHours": 23,
+     "endMinutes": 59,
+     "break": null
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": [
+    "22:00",
+    "22:15",
+    "22:30",
+    "22:45"
+   ]
+  },
+  {
+   "name": "Não cabe no expediente",
+   "company": {
+    "terca": {
+     "active": true,
+     "startHours": 9,
+     "startMinutes": 0,
+     "endHours": 9,
+     "endMinutes": 45,
+     "break": null
+    }
+   },
+   "employee": null,
+   "minutes": 60,
+   "appointments": [],
+   "blocks": [],
+   "expected": []
+  }
+ ]
+}

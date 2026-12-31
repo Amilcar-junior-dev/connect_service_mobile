@@ -35,6 +35,7 @@ jest.mock('~/store/useToastStore', () => ({
   toast: {
     success: jest.fn(),
     error: jest.fn(),
+    info: jest.fn(),
   },
 }));
 
@@ -144,68 +145,39 @@ describe('useServiceScreenViewModel', () => {
     expect(result.current.filteredServices[0].service_name).toBe('Corte Degradê');
   });
 
-  describe('[TDD-14] Compartilhamento de links', () => {
-    it('deve copiar o link da página de agendamento usando o slug da empresa', async () => {
+  describe('[TDD-09] Compartilhamento de links', () => {
+    const setup = async (company: Partial<Company>) => {
+      process.env.EXPO_PUBLIC_BOOKING_URL = 'https://site.teste';
       (serviceCatalogService.fetchServices as jest.Mock).mockResolvedValueOnce([]);
-      (companyService.getCompanyByOwner as jest.Mock).mockResolvedValueOnce({ slug: 'barbearia-do-ze' });
-
+      (companyService.getCompanyByOwner as jest.Mock).mockResolvedValueOnce(company);
       const { result } = await renderHook(() => useServiceScreenViewModel());
+      await waitFor(() => expect(useCompanyStore.getState().isFresh).toBe(true));
+      return result;
+    };
 
-      await waitFor(() => {
-        expect(companyService.getCompanyByOwner).toHaveBeenCalled();
-      });
-
-      await act(async () => {
-        result.current.handleShareCompanyLink();
-      });
-
-      expect(Clipboard.setString).toHaveBeenCalledWith('https://connectservice.com.br/barbearia-do-ze');
-      expect(toast.success).toHaveBeenCalledWith('Link da página de agendamento copiado! (Disponível em breve)');
+    it('copia o link da página e o de um serviço', async () => {
+      const result = await setup({ slug: 'salao-da-maria', booking_page_enabled: true });
+      await act(async () => result.current.handleShareCompanyLink());
+      expect(Clipboard.setString).toHaveBeenLastCalledWith('https://site.teste/salao-da-maria');
+      expect(toast.success).toHaveBeenCalledWith('Link copiado!');
+      await act(async () => result.current.handleShareServiceLink('srv-123'));
+      expect(Clipboard.setString).toHaveBeenLastCalledWith('https://site.teste/salao-da-maria?service=srv-123');
     });
 
     it('usa o endereço do banco quando o guardado no aparelho está velho', async () => {
-      useCompanyStore.setState({ company: { slug: 'velho' } as Company });
-      (serviceCatalogService.fetchServices as jest.Mock).mockResolvedValueOnce([]);
-      (companyService.getCompanyByOwner as jest.Mock).mockResolvedValueOnce({ slug: 'novo' });
-      const { result } = await renderHook(() => useServiceScreenViewModel());
-      await waitFor(() => expect(useCompanyStore.getState().isFresh).toBe(true));
+      useCompanyStore.setState({ company: { slug: 'velho', booking_page_enabled: true } as Company });
+      const result = await setup({ slug: 'novo', booking_page_enabled: true });
       await act(async () => result.current.handleShareCompanyLink());
-      expect(Clipboard.setString).toHaveBeenCalledWith('https://connectservice.com.br/novo');
+      expect(Clipboard.setString).toHaveBeenCalledWith('https://site.teste/novo');
     });
 
-    it('deve copiar o link do serviço específico usando o slug da empresa', async () => {
-      (serviceCatalogService.fetchServices as jest.Mock).mockResolvedValueOnce([]);
-      (companyService.getCompanyByOwner as jest.Mock).mockResolvedValueOnce({ slug: 'salao-da-maria' });
-
-      const { result } = await renderHook(() => useServiceScreenViewModel());
-
-      await waitFor(() => {
-        expect(companyService.getCompanyByOwner).toHaveBeenCalled();
-      });
-
-      await act(async () => {
-        result.current.handleShareServiceLink('srv-123');
-      });
-
-      expect(Clipboard.setString).toHaveBeenCalledWith('https://connectservice.com.br/salao-da-maria?service=srv-123');
-      expect(toast.success).toHaveBeenCalledWith('Link do serviço copiado! (Disponível em breve)');
-    });
-    
-    it('deve usar o slug padrao caso empresa nao possua slug', async () => {
-      (serviceCatalogService.fetchServices as jest.Mock).mockResolvedValueOnce([]);
-      (companyService.getCompanyByOwner as jest.Mock).mockResolvedValueOnce({});
-
-      const { result } = await renderHook(() => useServiceScreenViewModel());
-
-      await waitFor(() => {
-        expect(companyService.getCompanyByOwner).toHaveBeenCalled();
-      });
-
-      await act(async () => {
-        result.current.handleShareCompanyLink();
-      });
-
-      expect(Clipboard.setString).toHaveBeenCalledWith('https://connectservice.com.br/agendamento');
+    it('com a página desligada, avisa e não copia', async () => {
+      const result = await setup({ slug: 'salao-da-maria', booking_page_enabled: false });
+      await act(async () => result.current.handleShareCompanyLink());
+      await act(async () => result.current.handleShareServiceLink('srv-123'));
+      expect(Clipboard.setString).not.toHaveBeenCalled();
+      expect(toast.info).toHaveBeenCalledTimes(2);
+      expect(toast.info).toHaveBeenCalledWith('Ligue a página em "Mais" para usar o link.');
     });
   });
 

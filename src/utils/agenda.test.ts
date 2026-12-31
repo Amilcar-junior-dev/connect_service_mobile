@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 
 import { Appointment } from '~/models/appointment.model';
 
-import { describeDate, getMonthRange, getPeriodRange, isOverdue, summarize } from './agenda';
+import { describeDate, describeShortDate, getMonthRange, getPeriodRange, isOverdue, summarize, timeAgo } from './agenda';
 
 const item = (appointment_date: string, status = 'confirmed', total_price = 50) =>
   ({ appointment_date, status, total_price, end_time: '10:30' }) as Appointment;
@@ -34,4 +34,24 @@ it('[TDD-17] só falta concluir o que terminou e segue em aberto', () => {
 
 it('[TDD-14] mostra o dia por extenso', () => {
   expect(describeDate('2027-01-05')).toBe('Terça-feira, 5 de janeiro');
+});
+
+describe('avisos da página', () => {
+  const now = dayjs('2027-01-05T12:00:00');
+
+  it.each([
+    ['2027-01-05T12:00:30', 'agora'],
+    ['2027-01-05T11:59:30', 'agora'],
+    ['2027-01-05T11:55:00', 'há 5 min'],
+    ['2027-01-05T11:00:00', 'há 1 h'],
+    ['2027-01-04T13:00:00', 'há 23 h'],
+    ['2027-01-04T11:00:00', 'ontem'],
+    ['2027-01-03T23:00:00', 'há 2 dias'],
+  ])('[TDD-10] %s: %s', (at, text) => {
+    expect(timeAgo(at, now)).toBe(text);
+  });
+
+  it('[TDD-10] dia curto', () => {
+    expect(describeShortDate('2027-01-02')).toBe('Sáb, 2 jan');
+  });
 });

@@ -12,14 +12,14 @@ import { useActiveTheme } from '~/hooks/colorScheme';
 import { BlocksSection } from './blocks/BlocksSection.view';
 import { BookingRulesSection } from './bookingRules/BookingRulesSection.view';
 import { HoursSection } from './hours/HoursSection.view';
-import { SectionKey, useMoreScreenViewModel } from './moreScreen.viewModel';
+import { MoreScreenProps, SectionKey, useMoreScreenViewModel } from './moreScreen.viewModel';
 import { ProfileSection } from './profile/ProfileSection.view';
 import { RemindersSection } from './reminders/RemindersSection.view';
 import { TeamSection } from './team/TeamSection.view';
 
-export function MoreScreen() {
+export function MoreScreen(props: MoreScreenProps) {
   const { colors, vars } = useActiveTheme();
-  const vm = useMoreScreenViewModel();
+  const vm = useMoreScreenViewModel(props);
   const section = (key: SectionKey) => ({
     isOpen: vm.openSection === key,
     onToggle: () => vm.toggleSection(key),
@@ -50,7 +50,7 @@ export function MoreScreen() {
                 <ProfileSection company={vm.company} {...section('dados')} />
                 <HoursSection company={vm.company} {...section('horarios')} />
                 <BlocksSection {...section('folgas')} />
-                <BookingRulesSection company={vm.company} {...section('link')} />
+                <BookingRulesSection company={vm.company} {...section('link')} onOpenSection={vm.showSection} />
               </React.Fragment>
             ) : (
               !vm.hasLoadError && (

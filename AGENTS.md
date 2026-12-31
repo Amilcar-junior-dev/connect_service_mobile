@@ -30,14 +30,14 @@ Login, permissões, banco, exclusão de dados, valores e agenda nunca vão pela 
 
 ## Código
 
-- MVVM: a View só renderiza; estado e regras ficam no ViewModel; Supabase só em `src/services/`.
+- MVVM em **todo front-end** do projeto (app em `src/`, site em `web/` e os próximos): a View só renderiza; estado e regras ficam no ViewModel; Supabase só na pasta `src/services/` de cada projeto.
 - TypeScript estrito, sem `any`.
 - `className` sempre com template string: ``className={`flex-1`}``.
 - Use `?.` quando o valor puder ser nulo ou indefinido. Não use em valores garantidos pelo tipo: isso esconde erros.
 - Funções com mais de 2 parâmetros recebem um objeto.
 - Sem `console.log`. Erro que afeta o usuário precisa aparecer para ele.
 - Antes de criar um componente, consulte `.sdd/COMPONENTS_CATALOG.md`.
-- Dependências com Yarn (`yarn install`), não npm.
+- Dependências com Yarn, não npm: `yarn install` no app e `yarn --cwd web install` no site.
 - Toda mudança de banco entra como migration em `supabase/migrations/`.
 
 ## Antes de dizer que terminou
@@ -49,7 +49,7 @@ yarn verify
 yarn verify --feature <nome>   # ao concluir uma feature: exige prova de todos os critérios
 ```
 
-- O `verify` roda TypeScript, ESLint, testes, links, migrations e provas. O pre-push e o GitHub Actions rodam o mesmo comando.
+- O `verify` roda TypeScript, ESLint, testes, links, migrations e provas, do app e do site em `web/`. O pre-push e o GitHub Actions rodam o mesmo comando.
 - Nunca contorne a trava: não use `--no-verify`, não aumente `scripts/verify-baseline.json` nem enfraqueça o `verify` para passar.
 - `scripts/verify-baseline.json` lista problemas antigos tolerados. Só pode diminuir, com `yarn verify --update-baseline`.
 - As provas ficam em `.sdd/features/<feature>/provas.json` (formato em `.agents/rules/00-behavior.md`). Prova manual só entra depois que o desenvolvedor confirmar que testou.

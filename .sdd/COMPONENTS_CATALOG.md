@@ -62,6 +62,15 @@ Este catálogo documenta os componentes de interface e padrões visuais já cria
 ### Opção em linha: `Chip`
 - **Caminho:** `~/components/chip/Chip.view`. Uma opção selecionável entre poucas.
 
+### Puxar para atualizar: `usePullToRefresh`
+- **Caminho:** `~/hooks/usePullToRefresh`. Recebe a função de busca e devolve `isRefreshing` e `onRefresh` para o `RefreshControl`. Nunca ligar a rodinha com o `isLoading` do store: em busca automática ela fica presa no iPhone.
+
+### Link da página: `useBookingLink`
+- **Caminho:** `~/hooks/useBookingLink`. Copia, compartilha e abre o link; quando não dá, avisa o motivo. O endereço é montado só em `~/utils/bookingLink`.
+
+### Pergunta com opções: `OptionGroup`
+- **Caminho:** `~/screens/more/bookingRules/OptionGroup.view`. Título, ajuda e uma linha de `Chip`, com escolha única ou múltipla.
+
 ### Semana com expediente e intervalo: `WeekEditor`
 - **Caminho:** `~/screens/more/hours/WeekEditor.view`, com o rascunho de `useWeekDraft`
 - Usado pela empresa e por cada profissional; a validação é recebida pelo rascunho.
