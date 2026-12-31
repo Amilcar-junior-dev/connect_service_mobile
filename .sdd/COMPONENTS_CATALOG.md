@@ -105,7 +105,6 @@ Todas as modais da aplicação usam o `react-native-modalize` e são gerenciadas
 3. **`SELECT_DATE_TIME` (`ModalSelectDateTime`)**: Seleção de Data e Hora no calendário.
 4. **`EMPLOYEE` (`ModalNewEmployee`)**: Cadastro de profissional (nome, telefone e foto); ao salvar, abre a tela dele.
 5. **`RECOVER_PASSWORD` (`ModalRecoverPassword`)**: Solicitação de recuperação de senha.
-6. **`REGISTER_BIOMETRICS` (`ModalRegisterBiometrics`)**: Oferta de ativação da biometria nativa.
 
 ### Como abrir uma modal via ViewModel:
 ```typescript
@@ -156,3 +155,10 @@ toast.info('Seu link de confirmação foi enviado por e-mail.', {
 - **`~/utils/phone`**: `normalizePhone` (gravar e comparar), `formatPhone` (exibir) e `isValidPhone`.
 - **`~/utils/birthDate`**: `isValidBirthDate` e `calculateAge`.
 - **`~/utils/contact`**: `openWhatsApp` e `openPhoneCall`, com aviso ao usuário se falhar.
+
+---
+
+## 🔐 Conta
+- **`ActionButton`** (`~/components/buttons/ActionButton.view`): botão de largura total (`primary`, `outline`, `danger`), com `isLoading` e `disabled`.
+- **`useAccountAccess`** (`~/hooks/useAccountAccess`): quais telas a conta pode abrir agora. Tela nova que exige sessão e fica fora de `(private)` entra no `Stack.Protected` de `src/app/_layout.tsx`.
+- **`~/store/accountEntry`**: `checkAccount` e `openAccount`, a única regra de destino. Não navegue para a Home por outro caminho ao entrar na conta.

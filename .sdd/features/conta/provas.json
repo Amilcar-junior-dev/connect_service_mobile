@@ -1,0 +1,205 @@
+{
+  "status": "em-andamento",
+  "provas": {
+    "AC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountEntry.view.test.tsx",
+        "teste": "[TDD-02] sem ter concluído a configuração, volta para ela"
+      }
+    ],
+    "AC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/loginView/useLoginViewModel.test.ts",
+        "teste": "[TDD-01] com a exclusão pedida, entra só na tela de exclusão"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountEntry.view.test.tsx",
+        "teste": "[TDD-01] com a exclusão pedida, abre a tela de exclusão mesmo com a empresa salva"
+      }
+    ],
+    "AC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountEntry.view.test.tsx",
+        "teste": "[TDD-01] sem internet e com a empresa salva, abre a Home"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountEntry.view.test.tsx",
+        "teste": "[TDD-03] sem nada salvo, mostra o erro, tenta de novo e permite sair"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountEntry.view.test.tsx",
+        "teste": "[TDD-03] sair do erro limpa a conta e leva ao login"
+      }
+    ],
+    "AC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/onboarding.view.test.tsx",
+        "teste": "[TDD-04] \"Sair\" limpa a conta ou leva à exclusão, e desistir não muda nada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountRoutes.test.tsx",
+        "teste": "[TDD-04] sem sessão, /onboarding leva ao login"
+      }
+    ],
+    "AC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+        "teste": "[TDD-05] com a empresa já pronta em outro aparelho, abre a Home sem gravar nada"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+        "teste": "[TDD-05] sem conseguir conferir a empresa, não grava"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/useOnboardingViewModel.test.ts",
+        "teste": "[TDD-05] repetir depois de uma falha com a empresa já pronta e sem foto, envia só a foto"
+      }
+    ],
+    "AC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/deleteAccount/deleteAccount.view.test.tsx",
+        "teste": "[TDD-06] mostra a data, o que será apagado e quantos atendimentos serão cancelados"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/deleteAccount/deleteAccount.view.test.tsx",
+        "teste": "[TDD-06] avisa dos cancelamentos mesmo sem a empresa salva neste aparelho"
+      }
+    ],
+    "AC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/deleteAccount/deleteAccount.view.test.tsx",
+        "teste": "[TDD-07] \"exclui\" deixa o botão bloqueado: true"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/deleteAccount/deleteAccount.view.test.tsx",
+        "teste": "[TDD-07] \"excluir\" deixa o botão bloqueado: false"
+      }
+    ],
+    "AC10": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/deleteAccount/deleteAccount.view.test.tsx",
+        "teste": "[TDD-08] pedido aceito limpa a conta, encerra todos os aparelhos e avisa até quando desistir"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountRoutes.test.tsx",
+        "teste": "[TDD-10] excluir a partir da Home, entrar de novo e voltar não reabre as telas da conta"
+      }
+    ],
+    "AC11": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/deleteAccount/deleteAccount.view.test.tsx",
+        "teste": "[TDD-09] falha mantém a conta aberta e permite repetir"
+      }
+    ],
+    "AC13": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountRoutes.test.tsx",
+        "teste": "[TDD-10] excluir a partir da Home, entrar de novo e voltar não reabre as telas da conta"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountDeletion/accountDeletion.view.test.tsx",
+        "teste": "[TDD-10] mostra a data e só duas saídas"
+      }
+    ],
+    "AC14": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountRoutes.test.tsx",
+        "teste": "[TDD-10] desistir abre a Home, e sair leva ao login"
+      }
+    ],
+    "AC17": [
+      {
+        "tipo": "teste",
+        "arquivo": "supabase/functions/limpar-contas/purge.test.ts",
+        "teste": "[TDD-12] falha nas imagens mantém a conta e continua com as outras"
+      }
+    ],
+    "ERR-CON-01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/deleteAccount/deleteAccount.view.test.tsx",
+        "teste": "[TDD-09] depois de uma falha, \"Manter conta\" confere a conta: o pedido pode ter sido gravado"
+      }
+    ],
+    "ERR-CON-02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountDeletion/accountDeletion.view.test.tsx",
+        "teste": "[TDD-10] recusa explica o motivo e continua na tela (0)"
+      }
+    ],
+    "ERR-CON-03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountRoutes.test.tsx",
+        "teste": "[TDD-01] com a Home aberta sem internet, a exclusão pedida em outro aparelho aparece quando ela volta"
+      }
+    ],
+    "ERR-CON-05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/onboardingView/onboarding.view.test.tsx",
+        "teste": "[TDD-04] \"Sair\" limpa a conta ou leva à exclusão, e desistir não muda nada"
+      }
+    ],
+    "ERR-CON-06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/deleteAccount/deleteAccount.view.test.tsx",
+        "teste": "[TDD-11] resposta da exclusão de outra conta não encerra a sessão atual"
+      }
+    ],
+    "UC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountEntry.view.test.tsx",
+        "teste": "[TDD-02] sem ter concluído a configuração, volta para ela"
+      }
+    ],
+    "UC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountRoutes.test.tsx",
+        "teste": "[TDD-10] excluir a partir da Home, entrar de novo e voltar não reabre as telas da conta"
+      }
+    ],
+    "UC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/accountEntry/accountRoutes.test.tsx",
+        "teste": "[TDD-10] desistir abre a Home, e sair leva ao login"
+      }
+    ],
+    "AC19": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-31",
+        "por": "Amílcar Júnior",
+        "ambiente": "app, conta criada para o teste",
+        "verificado": "Desenvolvedor respondeu \"Deu tudo certo nos testes\" ao roteiro, que pedia para ver as telas novas nos temas claro e escuro",
+        "resultado": "aprovado"
+      }
+    ]
+  }
+}

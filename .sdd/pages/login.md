@@ -22,7 +22,6 @@
 ### Recursos Vetoriais (SVGs):
 - `LogoConnect.svg`: Logotipo principal da marca.
 - `Eye.svg` / `CloseEye.svg`: Alternância de visibilidade da senha.
-- `GoogleLogo.svg`: Ícone para o botão de autenticação social com o Google.
 
 ---
 
@@ -43,7 +42,7 @@
 4. **Navegações Secundárias:**
    - **"Esqueci minha senha"**: Dispara `useModalStore.getState().openModal('RECOVER_PASSWORD')`.
    - **"Criar conta"**: Executa `router.push('/register')`.
-   - **"Entrar com o Google"**: Botão preparado para futura integração OAuth.
+   - **Google e Apple**: em espera desde 31/12/2026. O botão está comentado no código e não aparece.
 
 ---
 

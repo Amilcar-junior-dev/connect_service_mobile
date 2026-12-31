@@ -18,3 +18,4 @@ Fonte: `supabase/migrations/`. Este arquivo só explica a intenção.
 `supabase/tests/rodar.sh` cria um Postgres local descartável, aplica as migrations duas vezes e roda `isolamento.sql` com duas contas e um visitante, e `pagina.sql`, com as regras da página (este só no banco local). Também confirma que o teste acusa as regras antigas.
 Tabela nova precisa de `grant` para `authenticated` e `service_role`: projetos novos do Supabase não liberam sozinhos.
 Toda tabela nova entra em uma migration e em `isolamento.sql`.
+- `account_deletions` não tem regra de acesso de propósito: só as funções de exclusão leem e gravam. Com o pedido feito, regras restritivas em todas as tabelas da empresa e nas imagens recusam criar, alterar e apagar. **Tabela nova com dados da empresa precisa entrar nessa lista** (`20261231100000_exclusao_conta.sql`).
