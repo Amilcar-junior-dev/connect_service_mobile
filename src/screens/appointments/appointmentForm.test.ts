@@ -13,6 +13,7 @@ import { employeeService } from '~/services/employeeService';
 import { scheduleBlockService } from '~/services/scheduleBlockService';
 import { serviceCatalogService } from '~/services/serviceCatalogService';
 import { bumpAccountVersion } from '~/store/accountVersion';
+import { discardDraft } from '~/store/draftReminder';
 import { useAgendaStore } from '~/store/useAgendaStore';
 import { useCompanyStore } from '~/store/useCompanyStore';
 import { useEmployeeStore } from '~/store/useEmployeeStore';
@@ -79,6 +80,7 @@ const filled = async (warnings: string[] = []) => {
 
 beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => undefined);
+  discardDraft();
   useEmployeeStore.getState().clearEmployees();
   useServiceStore.setState({ services: [] });
   useCompanyStore.setState({ company, isFresh: true, hasLoadError: false, isLoading: false });

@@ -6,6 +6,7 @@ import { router } from 'expo-router';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 
 
+import { GlobalModalManager } from '~/components/modals/GlobalModalManager';
 import { AgendaSummary } from '~/components/topSheet/AgendaSummary.view';
 import { Employee } from '~/models/employee.model';
 import { appointmentService } from '~/services/appointmentService';
@@ -14,6 +15,7 @@ import { employeeService } from '~/services/employeeService';
 import { useAgendaStore } from '~/store/useAgendaStore';
 import { useAppointmentStore } from '~/store/useAppointmentStore';
 import { useEmployeeStore } from '~/store/useEmployeeStore';
+import { useModalStore } from '~/store/useModalStore';
 import { booking, bruno, caio, TODAY } from '~/utils/testing/appointmentFixtures';
 
 import { ExpandableCalendarScreen } from './ExpandableCalendar.view';
@@ -24,6 +26,7 @@ jest.mock('react-native-calendars', () => ({
   ExpandableCalendar: (props: { markedDates: object }) => mockCalendar(props),
   LocaleConfig: { locales: {} },
 }));
+jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) }));
 jest.mock('~/contexts/TabBarContext', () => ({ useTabBar: () => ({ tabBarOffset: { value: 0 } }) }));
 jest.mock('~/services/appointmentService', () => ({ appointmentService: { fetchAppointments: jest.fn() } }));
 jest.mock('~/services/bookingInboxService', () => ({ bookingInboxService: { fetchInbox: jest.fn(async () => ({ entries: [], seenAt: null })) } }));
@@ -48,6 +51,7 @@ const open = async (team: Employee[] = [bruno, caio]) => {
     <>
       <AgendaSummary />
       <ExpandableCalendarScreen />
+      <GlobalModalManager />
     </>
   );
   await waitFor(() => expect(useAppointmentStore.getState().isLoading).toBe(false));
@@ -60,11 +64,12 @@ beforeEach(() => {
   useAppointmentStore.getState().clearAppointments();
   useEmployeeStore.getState().clearEmployees();
   useAgendaStore.getState().resetAgenda();
+  useModalStore.getState().closeModal();
   useAgendaStore.setState({ selectedDate: TODAY });
   fetchMock.mockImplementation(async ({ onlyOpen }) => (onlyOpen ? [old, later] : list));
 });
 
-it('[TDD-14] mostra só o dia tocado e marca os dias com atendimento', async () => {
+it('[TDD-14] mostra os agendamentos do dia tocado e marca os dias com atendimento', async () => {
   await open();
   expect(screen.getByText('Terça-feira, 5 de janeiro')).toBeTruthy();
   expect(screen.getByText('Ana')).toBeTruthy();
@@ -81,7 +86,7 @@ it('[TDD-14] mostra só o dia tocado e marca os dias com atendimento', async () 
 
 it('[TDD-14] marcar pelo dia leva a data', async () => {
   await open();
-  await press('Novo agendamento neste dia');
+  await press('Novo agendamento: Terça-feira, 5 de janeiro');
   expect(router.navigate).toHaveBeenCalledWith(
     expect.objectContaining({ params: expect.objectContaining({ date: TODAY }) })
   );
@@ -89,15 +94,20 @@ it('[TDD-14] marcar pelo dia leva a data', async () => {
 
 it('[TDD-15] filtro só com mais de um profissional ativo', async () => {
   await open([bruno, { ...caio, active: false }]);
-  expect(screen.queryByLabelText('Filtrar: Todos')).toBeNull();
+  await press('Filtros');
+  expect(screen.queryByLabelText(/^Profissional: /)).toBeNull();
 });
 
 it('[TDD-15] filtrar muda a lista e o resumo', async () => {
   await open();
-  await press('Filtrar: Caio');
+  await press('Filtros');
+  await press('Profissional: Todos os profissionais');
+  await press('Filtrar: Caio, 1 atendimento');
+  await fireEvent.press(screen.getByText('Ver 1 agendamento'));
   expect(screen.queryByText('Ana')).toBeNull();
   expect(screen.getByText('Rui')).toBeTruthy();
-  expect(screen.getByText('1')).toBeTruthy();
+  // No botão de filtro e no resumo do topo
+  expect(screen.getAllByText('1')).toHaveLength(2);
 });
 
 it('[TDD-16] dia, semana e mês somam sem cancelados e faltas, e o valor pode sumir', async () => {
@@ -109,7 +119,7 @@ it('[TDD-16] dia, semana e mês somam sem cancelados e faltas, e o valor pode su
   await press('Resumo: Mês');
   expect(screen.getByText('4')).toBeTruthy();
   expect(screen.getByText(/200,00/)).toBeTruthy();
-  await press('Esconder valores');
+  await act(async () => useAgendaStore.getState().toggleValue());
   expect(JSON.stringify(screen.toJSON(), (key, value) => (key === 'refreshControl' ? undefined : value))).not.toContain('R$');
 });
 

@@ -1,0 +1,471 @@
+{
+  "status": "aprovada",
+  "provas": {
+    "AC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "dropdown mostra as quantidades, filtra e recolhe na mesma janela"
+      }
+    ],
+    "AC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "busca só a partir de 6 profissionais, sem ligar para acento nem maiúscula"
+      }
+    ],
+    "AC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "com um só ativo não há \"Profissional\", e quem é desativado sai do filtro"
+      }
+    ],
+    "AC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "profissional vale para a lista, as pendências, os dias marcados e o resumo"
+      }
+    ],
+    "AC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "situações se somam entre si e se cruzam com origem e profissional"
+      }
+    ],
+    "AC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "situação e origem não mudam o resumo, os dias marcados nem as pendências"
+      }
+    ],
+    "AC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "o botão conta os filtros, a etiqueta tira um e limpar tira todos"
+      }
+    ],
+    "AC08": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "diz quantos de quantos e, sem resultado, oferece limpar"
+      }
+    ],
+    "AC09": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "os filtros continuam ao trocar de dia e não ficam gravados no aparelho"
+      }
+    ],
+    "AC10": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "reabrir o app traz de volta tudo o que foi preenchido, sem aviso"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "cada mudança fica gravada no aparelho"
+      }
+    ],
+    "AC11": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "data sugerida e profissional escolhido pelo app não criam rascunho; o escolhido pelo dono cria"
+      }
+    ],
+    "AC12": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "reabrir o app traz de volta tudo o que foi preenchido, sem aviso"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "Limpar confirma antes: cancelar mantém, confirmar esvazia"
+      }
+    ],
+    "AC13": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "Cancelar não muda nada, e Continuar mantém a data do rascunho"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "Começar outro abre vazio, com a data tocada"
+      }
+    ],
+    "AC14": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "sair da tela marca o aviso para dali a 10 minutos"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "ir para segundo plano com o formulário aberto também marca, e voltar cancela"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "voltar cancela, e sair de novo recomeça a contagem"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "salvar ou começar outro cancela o aviso, inclusive o que já apareceu"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "esvaziar o rascunho fora do formulário cancela o aviso"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "sair da tela começa a contagem do aviso, e voltar cancela"
+      }
+    ],
+    "AC15": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "com o app aberto, só o alerta, uma vez, e tocar abre o formulário"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "com o app em segundo plano, só a notificação: ao voltar, nada se repete"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "a notificação do rascunho não aparece com o app aberto; a do atendimento aparece"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "prazo vence com a Central de Controle aberta: o alerta aparece ao fechá-la"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/hooks/useReminders.test.ts",
+        "teste": "tocar no aviso do rascunho abre o formulário, mesmo que ele não exista mais"
+      }
+    ],
+    "AC16": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "avisos desligados: sem notificação nem pedido, e o alerta aparece ao voltar ao app"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "permissão negada: sem notificação nem pedido, e o alerta aparece ao voltar ao app"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "permissão nunca pedida: sem notificação nem pedido, e o alerta aparece ao voltar ao app"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "permissão retirada com o prazo correndo: o alerta aparece ao voltar"
+      }
+    ],
+    "AC17": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/syncReminders.test.ts",
+        "teste": "[TDD-26] refaz os avisos quando a agenda muda"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "salvar ou começar outro cancela o aviso, inclusive o que já apareceu"
+      }
+    ],
+    "AC18": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "a notificação não traz o nome do cliente, não toca som e diz que o horário não está reservado"
+      }
+    ],
+    "AC19": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "dura 24 horas sem mudança"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "salvar apaga o rascunho e esvazia o formulário"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "sair da conta apaga o rascunho e o aviso"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "vencido com o app fechado: ao abrir, a notificação sai da tela do celular"
+      }
+    ],
+    "AC20": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "conta trocada enquanto o aviso é marcado não deixa rascunho nem aviso"
+      }
+    ],
+    "AC21": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "dia que já passou sai com aviso; hoje continua"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "cliente e serviço que não existem mais saem, com um aviso só"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentForm.test.ts",
+        "teste": "[TDD-10] horário que ficou ocupado explica e não grava"
+      }
+    ],
+    "AC22": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "sem resposta e com o app reaberto, o novo envio usa os mesmos ids"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "repetição sem resposta e com o app fechado durante o envio usa os mesmos ids"
+      }
+    ],
+    "AC23": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "a edição não cria rascunho nem mexe no que existe"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "sair da edição com mudança não salva pede confirmação"
+      }
+    ],
+    "AC25": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "mostra o dia tocado aberto e os seguintes fechados, até domingo"
+      }
+    ],
+    "AC26": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "dia sem agendamento só aparece se for o tocado"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "com filtro, dia sem resultado some"
+      }
+    ],
+    "AC27": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "ver próxima semana atravessa o ano, sem repetir quem está nas pontas dos dois meses"
+      }
+    ],
+    "AC28": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "o + de cada dia leva a data dele"
+      }
+    ],
+    "AC29": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/topSheet/topSheet.view.test.tsx",
+        "teste": "o olho fica no cabeçalho, junto do sino, esconde os valores e grava a escolha"
+      }
+    ],
+    "AC30": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "escondidos, nenhum valor aparece nem é lido em voz alta"
+      }
+    ],
+    "AC31": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "a atualização busca os dois meses e mantém aberto o dia que o dono abriu"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAppointmentStore.test.ts",
+        "teste": "[TDD-34] gravar busca de novo todos os meses da lista"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "com a Home parada, a busca de cada minuto cobre os dois meses"
+      }
+    ],
+    "UC01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "dropdown mostra as quantidades, filtra e recolhe na mesma janela"
+      }
+    ],
+    "UC02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "situações se somam entre si e se cruzam com origem e profissional"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "situação e origem não mudam o resumo, os dias marcados nem as pendências"
+      }
+    ],
+    "UC03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "reabrir o app traz de volta tudo o que foi preenchido, sem aviso"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "voltar cancela, e sair de novo recomeça a contagem"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "sair da tela começa a contagem do aviso, e voltar cancela"
+      }
+    ],
+    "UC04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "com o app aberto, só o alerta, uma vez, e tocar abre o formulário"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "sair da tela começa a contagem do aviso, e voltar cancela"
+      }
+    ],
+    "UC05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "Começar outro abre vazio, com a data tocada"
+      }
+    ],
+    "UC06": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "mostra o dia tocado aberto e os seguintes fechados, até domingo"
+      }
+    ],
+    "UC07": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "escondidos, nenhum valor aparece nem é lido em voz alta"
+      }
+    ],
+    "ERR-AGE-01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/components/calendar/agendaDays.view.test.tsx",
+        "teste": "o mês seguinte falha: mantém o que já existe e oferece tentar de novo"
+      },
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/useAppointmentStore.test.ts",
+        "teste": "[TDD-35] um mês que falha não apaga o outro, e a falha é avisada"
+      }
+    ],
+    "ERR-RAS-01": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "rascunho ilegível ou de outra versão é descartado"
+      }
+    ],
+    "ERR-RAS-02": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "o celular recusa o aviso: o alerta do app continua"
+      }
+    ],
+    "ERR-RAS-03": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/store/draftReminder.test.ts",
+        "teste": "sair e voltar antes de o celular terminar de marcar não deixa aviso"
+      }
+    ],
+    "ERR-RAS-04": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/hooks/useReminders.test.ts",
+        "teste": "tocar no aviso do rascunho abre o formulário, mesmo que ele não exista mais"
+      }
+    ],
+    "ERR-RAS-05": [
+      {
+        "tipo": "teste",
+        "arquivo": "src/screens/appointments/appointmentDraft.test.tsx",
+        "teste": "sem internet, nada é removido"
+      }
+    ],
+    "AC24": [
+      {
+        "tipo": "manual",
+        "data": "2026-12-31",
+        "por": "Amílcar Júnior",
+        "ambiente": "App na branch feat/melhorias-agenda",
+        "verificado": "Home, filtro e alerta conferidos nos temas claro e escuro, junto dos passos 31 a 40 de TESTES_PENDENTES.md",
+        "resultado": "aprovado"
+      }
+    ]
+  }
+}

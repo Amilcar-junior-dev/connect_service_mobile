@@ -12,6 +12,7 @@ import { Client } from '~/models/client.model';
 import { Employee } from '~/models/employee.model';
 import { APPOINTMENT_ERROR, appointmentService, getBusyDate, hasErrorCode } from '~/services/appointmentService';
 import { getAccountVersion } from '~/store/accountVersion';
+import { discardDraft } from '~/store/draftReminder';
 import { loadDaySchedule } from '~/store/loadDaySchedule';
 import { loadServices } from '~/store/loadServices';
 import { askForReminders } from '~/store/syncReminders';
@@ -33,6 +34,7 @@ import { addDays, daysBetween, addMonths, getLastRepeatDate, getRepeatDates, Rep
 
 import { AppointmentFormValues, AppointmentSchema } from './appointmentScreen.scheme';
 import { resolveSeries, SeriesTarget } from './resolveSeries';
+import { useAppointmentDraft, useSavedDraft } from './useAppointmentDraft';
 
 export interface AppointmentFormOptions {
   /** Agendamento em edição. */
@@ -102,7 +104,10 @@ const toEmployeeOption = ({ id, name, avatar_url }: Employee): CustomSelectOptio
 });
 
 export function useAppointmentViewModel({ appointment, initialDate, requestId }: AppointmentFormOptions = {}) {
-  const methods = useAppForm({ schema: AppointmentSchema, mode: 'onSubmit', defaultValues: toForm(appointment) });
+  const restored = useSavedDraft(!appointment);
+  const methods = useAppForm({
+    schema: AppointmentSchema, mode: 'onSubmit', defaultValues: restored?.form ?? toForm(appointment),
+  });
   const { watch, setValue, getValues, reset } = methods;
   const [client, services, employee, date, time, total, repeat, repeatUntil] = watch([
     'client', 'services', 'employee', 'date', 'time', 'total', 'repeat', 'repeatUntil',
@@ -121,15 +126,31 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
   // Avisos que o dono já confirmou para o horário escolhido
   const accepted = useRef<string[]>([]);
   // O mesmo em novas tentativas: se só a resposta se perdeu, o banco não duplica
-  const draftId = useRef(appointment?.id ?? newId());
+  const draftId = useRef(appointment?.id ?? restored?.mainId ?? newId());
   // Uma repetição nova e o id de cada agendamento depois do primeiro, pelo mesmo motivo
-  const draftSeries = useRef<{ id: string; others: string[]; mayBeSaved: boolean }>({
-    id: newId(), others: [], mayBeSaved: false,
-  });
+  const draftSeries = useRef<{ id: string; others: string[]; mayBeSaved: boolean }>(
+    restored?.series ?? { id: newId(), others: [], mayBeSaved: false }
+  );
+  // Falso quando foi o app que escolheu, por só haver um
+  const isEmployeeChosen = useRef(restored?.isEmployeeChosen ?? false);
   const renewDraft = () => {
     draftId.current = newId();
     draftSeries.current = { id: newId(), others: [], mayBeSaved: false };
   };
+  const { hasDraft, persist, dropMissing, askToClear } = useAppointmentDraft({
+    isNew: !appointment,
+    wasRestored: restored !== null,
+    methods,
+    getExtras: () => ({
+      isEmployeeChosen: isEmployeeChosen.current, mainId: draftId.current, series: { ...draftSeries.current },
+    }),
+    onDiscard: () => {
+      accepted.current = [];
+      isEmployeeChosen.current = false;
+      renewDraft();
+      reset(EMPTY);
+    },
+  });
   useUnsavedGuard(Boolean(appointment) && methods.formState.isDirty && !isDone);
 
   // O cache pode estar vazio: ele é limpo ao sair ou trocar de conta
@@ -141,7 +162,8 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
       useCompanyStore.getState().isFresh ? undefined : useCompanyStore.getState().fetchCompany(),
     ]);
     if (loaded.includes(false)) toast.error('Não foi possível atualizar clientes e serviços');
-  }, []);
+    dropMissing({ clients: loaded[0], services: loaded[1] });
+  }, [dropMissing]);
 
   useEffect(() => {
     load();
@@ -205,6 +227,7 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
     const next = eligible.length === 1 ? toEmployeeOption(eligible[0]) : null;
     if (!next && !employeeId) return;
     accepted.current = [];
+    isEmployeeChosen.current = false;
     setValue('employee', next, { shouldDirty: true });
   }, [eligible, employeeId, isTeamFresh, setValue]);
 
@@ -306,6 +329,7 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
     } else if (hasErrorCode(error, APPOINTMENT_ERROR.alreadySaved)) {
       // Só a resposta da tentativa anterior se perdeu. O formulário atual é outro agendamento
       renewDraft();
+      persist();
       useAppointmentStore.getState().refresh();
       toast.error('A tentativa anterior já tinha sido salva. Confira na agenda antes de salvar este.');
     } else if (hasErrorCode(error, APPOINTMENT_ERROR.changed)) {
@@ -395,6 +419,10 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
       accepted: { date: slot.date, warnings: accepted.current },
     });
     if (!chosen || account !== getAccountVersion()) return [];
+    const { mayBeSaved } = draftSeries.current;
+    // Gravado antes do envio: o app pode fechar enquanto espera a resposta
+    draftSeries.current.mayBeSaved = true;
+    persist();
     try {
       await appointmentService.saveSeries({
         ...values,
@@ -405,7 +433,8 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
     } catch (error) {
       // Recusa do banco garante que nada foi gravado. Sem resposta, não dá para saber
       const isRefused = Object.values(APPOINTMENT_ERROR).some((code) => hasErrorCode(error, code));
-      if (!isRefused) draftSeries.current.mayBeSaved = true;
+      if (isRefused) draftSeries.current.mayBeSaved = mayBeSaved;
+      if (isRefused && account === getAccountVersion()) persist();
       throw error;
     }
     return chosen.map(({ date: day }) => day).sort();
@@ -449,9 +478,7 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
       toast.success(dates.length > 1 ? `${dates.length} agendamentos ${action}s!` : `Agendamento ${action}!`);
       if (appointment) setIsDone(true);
       else {
-        accepted.current = [];
-        renewDraft();
-        reset(EMPTY);
+        discardDraft();
         router.navigate('/(private)/(tabs)/home');
       }
     } catch (error) {
@@ -504,6 +531,7 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
     hasNoEmployee: isTeamFresh && services.length > 0 && eligible.length === 0,
     onSelectEmployee: (chosen: CustomSelectOption | CustomSelectOption[] | null) => {
       accepted.current = [];
+      isEmployeeChosen.current = true;
       setValue('employee', Array.isArray(chosen) ? null : chosen, { shouldDirty: true, shouldValidate: true });
     },
     onChangeServices,
@@ -532,6 +560,8 @@ export function useAppointmentViewModel({ appointment, initialDate, requestId }:
     load,
     canSave: isTeamFresh && isCompanyFresh,
     isSaving,
+    hasDraft,
+    askToClear,
     onSubmit,
     goBack: () => router.back(),
   };

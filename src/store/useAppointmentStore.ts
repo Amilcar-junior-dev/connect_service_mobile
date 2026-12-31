@@ -21,15 +21,15 @@ interface AppointmentState {
   /** Aumenta a cada gravação: telas abertas buscam de novo. */
   changes: number;
   /** Busca automática mantém a mensagem de erro até dar certo, para ela não piscar. */
-  fetchMonth: (month: string, options?: { isAutomatic?: boolean }) => Promise<void>;
-  /** Avisa que algo foi gravado e busca o mês em exibição de novo. */
+  fetchMonths: (months: string[], options?: { isAutomatic?: boolean }) => Promise<void>;
+  /** Avisa que algo foi gravado e busca os meses em exibição de novo. */
   refresh: () => Promise<void>;
   clearAppointments: () => void;
 }
 
 // Só vale a resposta da busca mais recente
 let revision = 0;
-let shownMonth: string | null = null;
+let shownMonths: string[] = [];
 
 const EMPTY = { months: {}, openUntilToday: [], isLoading: false, hasLoadError: false };
 
@@ -38,39 +38,41 @@ export const useAppointmentStore = create<AppointmentState>()(
     (set, get) => ({
       ...EMPTY,
       changes: 0,
-      fetchMonth: async (month, { isAutomatic = false } = {}) => {
+      fetchMonths: async (wanted, { isAutomatic = false } = {}) => {
         const account = getAccountVersion();
         const startedAt = ++revision;
-        shownMonth = month;
+        shownMonths = wanted;
         set({ isLoading: true, ...(!isAutomatic && { hasLoadError: false }) });
         const isCurrent = () => account === getAccountVersion() && startedAt === revision;
-        try {
-          const [appointments, openUntilToday] = await Promise.all([
-            appointmentService.fetchAppointments(getMonthRange(month)),
-            appointmentService.fetchAppointments({ to: todayIso(), onlyOpen: true }),
-          ]);
-          if (!isCurrent()) return;
-          const others = Object.entries(get().months).filter(([key]) => key !== month);
-          set({
-            months: Object.fromEntries([...others.slice(1 - MONTHS_KEPT), [month, appointments]]),
-            openUntilToday,
-            isLoading: false,
-            hasLoadError: false,
-          });
-        } catch {
-          if (isCurrent()) set({ isLoading: false, hasLoadError: true });
-        }
+        const [open, ...answers] = await Promise.allSettled([
+          appointmentService.fetchAppointments({ to: todayIso(), onlyOpen: true }),
+          ...wanted.map((month) => appointmentService.fetchAppointments(getMonthRange(month))),
+        ]);
+        if (!isCurrent()) return;
+        // O mês que falhou continua com o que já estava salvo
+        const found = wanted.flatMap((month, index) => {
+          const answer = answers[index];
+          return answer.status === 'fulfilled' ? [[month, answer.value] as const] : [];
+        });
+        const others = Object.entries(get().months).filter(([key]) => !found.some(([month]) => month === key));
+        const room = Math.max(MONTHS_KEPT, wanted.length) - found.length;
+        set({
+          months: Object.fromEntries([...(room > 0 ? others.slice(-room) : []), ...found]),
+          ...(open.status === 'fulfilled' && { openUntilToday: open.value }),
+          isLoading: false,
+          hasLoadError: [open, ...answers].some(({ status }) => status === 'rejected'),
+        });
       },
       refresh: async () => {
         // Os outros meses podem ter mudado também: serão buscados quando aparecerem
         set(({ changes, months }) => ({
           changes: changes + 1,
-          months: Object.fromEntries(Object.entries(months).filter(([month]) => month === shownMonth)),
+          months: Object.fromEntries(Object.entries(months).filter(([month]) => shownMonths.includes(month))),
         }));
-        await get().fetchMonth(shownMonth ?? todayIso().slice(0, 7));
+        await get().fetchMonths(shownMonths.length > 0 ? shownMonths : [todayIso().slice(0, 7)]);
       },
       clearAppointments: () => {
-        shownMonth = null;
+        shownMonths = [];
         set(EMPTY);
       },
     }),

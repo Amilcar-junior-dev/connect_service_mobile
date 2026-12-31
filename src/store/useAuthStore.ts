@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { bumpAccountVersion } from './accountVersion';
+import { discardDraft } from './draftReminder';
 import { mmkvStorage } from './mmkvStorage';
 import { useAgendaStore } from './useAgendaStore';
 import { useAppointmentStore } from './useAppointmentStore';
@@ -45,6 +46,7 @@ function clearAccountData() {
   useTeamReviewStore.getState().clearReviews();
   useOnboardingStore.getState().resetOnboarding();
   useModalStore.getState().closeModal();
+  discardDraft();
   // Os avisos trazem nomes de clientes
   reminderService.clear().catch(() => undefined);
 }

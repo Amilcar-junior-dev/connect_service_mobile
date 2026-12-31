@@ -1,26 +1,29 @@
 # Estado atual do projeto
 
 > Única fonte sobre progresso. Mantenha curto: substitua o que mudou, não acumule histórico.
-> **Atualizado em:** 28/12/2026. Baseado em leitura do código e execução de testes. Estrutura do Supabase real conferida por exportação; Clientes foi testado no app pelo desenvolvedor.
+> **Atualizado em:** 31/12/2026. Baseado em leitura do código e execução de testes. Estrutura do Supabase real conferida por exportação; Clientes foi testado no app pelo desenvolvedor.
 
 ## Agora
 
-- **Trabalho atual:** Página de agendamento (banco, site e app) programada e aprovada na revisão independente, com migrations aplicadas em 29/12/2026. Em teste pelo desenvolvedor. Branch `feat/pagina-agendamento`, sem commit e sem publicação.
-- **Agendamentos, entrega 2:** migration aplicada em 29/12/2026, em teste pelo desenvolvedor; commit local em `feat/agendamentos-entrega-2`, sem push.
-- **Git:** Clientes, base, Configurações e harness já estão na `main`. `feat/equipe` saiu de lá, e `feat/agendamentos` saiu de `feat/equipe`: abrir os PRs nessa ordem, depois a entrega 2 e, por último, `feat/pagina-agendamento`. As duas primeiras estão no GitHub.
+- **Trabalho atual:** Conta, branch `feat/conta` (criada e vazia); falta escrever os artefatos.
+- **Melhorias da agenda:** programadas, aprovadas pelos revisores e testadas pelo desenvolvedor em 31/12/2026, na branch `feat/melhorias-agenda`; falta o PR para `Developer`.
+- **Página de agendamento:** banco, site e app programados, revisados e na `main`; migrations aplicadas em 29/12/2026. Em teste pelo desenvolvedor; site não publicado.
+- **Agendamentos, entrega 2:** na `main`, com migration aplicada em 29/12/2026; em teste pelo desenvolvedor.
+- **Git:** tudo até a página de agendamento está na `Developer` e na `main`.
 - **Base da V1:** concluída, revisada e testada pelo desenvolvedor.
 - **Configurações e horários:** concluído; migration aplicada e app testado pelo desenvolvedor em 24/12/2026.
 - **Equipe:** migration aplicada e app testado pelo desenvolvedor em 24/12/2026.
 - **Testes do desenvolvedor:** em andamento, na ordem de `.sdd/TESTES_PENDENTES.md`. Só o banco (passos 1 a 3) está confirmado.
-- **Etapa 2 (site):** aprovada e programada em `web/` em 28/12/2026, sem commit e sem publicação. Conferida no navegador com Postgres local e aprovada pelos revisores técnico (2ª rodada) e de QA (3ª rodada). Na hospedagem: reprovar a geração do site sem o endereço do banco.
+- **Etapa 2 (site):** aprovada e programada em `web/` em 28/12/2026, sem publicação. Conferida no navegador com Postgres local e aprovada pelos revisores técnico (2ª rodada) e de QA (3ª rodada). Na hospedagem: reprovar a geração do site sem o endereço do banco.
 - **Etapa 3 (app):** programada em 28/12/2026, aprovada pelos revisores técnico e de QA na 2ª rodada. Conferida no simulador com servidor falso, nunca com o banco real. Observação da QA: a Home mostra o indicador de atualização a cada volta; ver no aparelho se incomoda.
-- **Próximo passo:** o desenvolvedor informa o que passou e o que falhou; corrigir as falhas e só então registrar as provas. Commit e push só com pedido dele. Para publicar a página, falta o domínio. Critérios só de banco seguem sem prova em `provas.json`, porque o `verify` não aceita teste de banco.
+- **Próximo passo:** PR das melhorias da agenda; depois, artefatos de Conta. Em paralelo, o desenvolvedor informa, da página de agendamento e da entrega 2, o que passou e o que falhou; corrigir as falhas e só então registrar as provas. Commit e push só com pedido dele. Para publicar a página, falta o domínio. Critérios só de banco seguem sem prova em `provas.json`, porque o `verify` não aceita teste de banco.
 
 ## Harness
 
 - [x] Fase 1: base comum (`AGENTS.md`, regras unificadas, versionamento)
 - [x] Fase 2: `verify` e pre-push funcionando localmente; GitHub Actions criado, ainda não executado no GitHub
 - [x] Fase 3: skills em `.agents/skills/` (com links em `.claude/skills/`), três trilhas e `yarn review:pack`; reconhecidas pelo Claude; falta testar no Codex
+- [x] Skill `publicar`: PR, `verify` do GitHub e merge feitos pela IA, com uma ordem para a `Developer` e outra para a `main` (31/12/2026)
 - [ ] Fase 4: prova real com Clientes, em Claude e Codex
 
 ## Módulos
@@ -64,4 +67,4 @@ Reprovado em 22/12/2026 por dois revisores independentes, com 16 bloqueantes; o 
 
 ## Ordem sugerida
 
-Harness → Clientes → limpeza no logout e migrations → Configurações e horários → Equipe → Agendamentos e Home → Página de agendamento → Conta (Google/Apple, senha por link, exclusão) → Planos → Lançamento → Lembretes pelo WhatsApp (depois do lançamento). Acompanhamento em `.sdd/v1/index.html`, página Andamento: ao concluir uma tarefa, atualize `etapas` em `v1.json` e rode `node .sdd/v1/build.mjs`
+Harness → Clientes → limpeza no logout e migrations → Configurações e horários → Equipe → Agendamentos e Home → Página de agendamento → Melhorias da agenda → Conta (Google/Apple, senha por link, exclusão) → Planos → Lançamento → Lembretes pelo WhatsApp (depois do lançamento). Acompanhamento em `.sdd/v1/index.html`, página Andamento: ao concluir uma tarefa, atualize `etapas` em `v1.json` e rode `node .sdd/v1/build.mjs`

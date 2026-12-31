@@ -4,6 +4,7 @@ import { act, fireEvent, render } from '@testing-library/react-native';
 // @ts-ignore
 import { __triggerAuthStateChange, supabase } from '~/lib/supabase';
 import '~/store/useAuthStore';
+import { useAgendaStore } from '~/store/useAgendaStore';
 import { useOnboardingStore } from '~/store/useOnboardingStore';
 import { useBookingInboxStore } from '~/store/useBookingInboxStore';
 import { booking } from '~/utils/testing/appointmentFixtures';
@@ -43,6 +44,17 @@ describe('TopSheet', () => {
   it('[TDD-14] não mostra valores fictícios', async () => {
     const view = await render(<TopSheet translateY={translateY} />);
     expect(JSON.stringify(view.toJSON())).not.toMatch(/580|R\$/);
+  });
+
+  it('o olho fica no cabeçalho, junto do sino, esconde os valores e grava a escolha', async () => {
+    const view = await render(<TopSheet translateY={translateY} />);
+    await fireEvent.press(view.getByLabelText('Esconder valores'));
+    expect(view.getByLabelText('Mostrar valores')).toBeTruthy();
+    // O pai do sino é o cabeçalho, que não some com o topo recolhido
+    expect(view.getByLabelText('Mostrar valores').parent).toBe(view.getByLabelText('Avisos da página').parent);
+    await act(async () => useAgendaStore.persist.rehydrate());
+    expect(useAgendaStore.getState().isValueHidden).toBe(true);
+    await act(async () => useAgendaStore.getState().resetAgenda());
   });
 
   describe('sino', () => {
